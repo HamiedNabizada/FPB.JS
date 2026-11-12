@@ -100,6 +100,24 @@ test.describe('AutomationML import and export', () => {
     expect(fehler).toEqual([]);
   });
 
+  // the engine is about 1 MB minified: a chunk of its own, loaded with the
+  // first AML file (tests/unit/build/amlEngineChunk.test.js)
+  test('the engine loads with the first AML file, not with the page', async ({ page }) => {
+    const engine = [];
+    page.on('request', (r) => {
+      if (/aml-engine/.test(r.url())) {
+        engine.push(r.url());
+      }
+    });
+    const { fehler } = await start(page);
+    expect(engine).toEqual([]);
+
+    await importAml(page, MIXED);
+    await indexReady(page);
+    expect(engine).toHaveLength(1);
+    expect(fehler).toEqual([]);
+  });
+
   test('asks which process view to open when the file has several', async ({ page }) => {
     const { fehler } = await start(page);
     await openImportDialog(page);

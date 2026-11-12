@@ -1,6 +1,5 @@
 import { serializeModel } from '../export/serializeModel.js';
 
-import { buildAmlIndex, buildAmlOverview } from './amlIndex.js';
 import { findForeignLinks, buildFpdElementIndex, amlLinkList } from './foreignLinks.js';
 import AmlLinks from '../context-pad/AmlLinks';
 import { isAmlText } from './detect.js';
@@ -77,14 +76,19 @@ export default function AmlSupport(eventBus, fpbjs, translate) {
 
 AmlSupport.$inject = ['eventBus', 'fpbjs', 'translate'];
 
-/** Loads engine and mapper once */
+/**
+ * Loads engine and mapper once. amlIndex.js imports the engine, so it comes
+ * along here: a static import of it would put the engine into the vendors
+ * chunk, which every page loads at the start (tests/unit/build/amlEngineChunk.test.js).
+ */
 AmlSupport.prototype._load = function () {
   if (!this._loading) {
     this._loading = Promise.all([
       import(/* webpackChunkName: "aml" */ 'amlengine-js'),
       import(/* webpackChunkName: "aml" */ './mapper/CaexToFpbJson.js'),
-      import(/* webpackChunkName: "aml" */ './mapper/FpbJsonToCaex.js')
-    ]).then(([engine, toJson, toCaex]) => ({ engine, toJson, toCaex }));
+      import(/* webpackChunkName: "aml" */ './mapper/FpbJsonToCaex.js'),
+      import(/* webpackChunkName: "aml" */ './amlIndex.js')
+    ]).then(([engine, toJson, toCaex, amlIndex]) => ({ engine, toJson, toCaex, amlIndex }));
     // a failed load may be retried
     this._loading.catch(() => {
       this._loading = null;
@@ -170,11 +174,11 @@ AmlSupport.prototype._useIndex = function ({ index, overview, links }) {
 };
 
 AmlSupport.prototype._buildIndex = function (source) {
-  return this._load().then(({ engine, toJson }) => {
+  return this._load().then(({ engine, toJson, amlIndex }) => {
     const doc = engine.CAEXDocument.loadFromString(source.text);
     const found = toJson.findFpdInstanceHierarchies(doc);
     const ih = source.hierarchyId ? found.find((h, i) => hierarchyKey(h, i) === source.hierarchyId) || null : null;
-    return describe(doc, ih, found, source);
+    return describe(amlIndex, doc, ih, found, source);
   });
 };
 
@@ -198,7 +202,7 @@ AmlSupport.prototype.inspect = function (text) {
  */
 AmlSupport.prototype.importAml = function (text, options = {}) {
   const fileName = options.fileName || 'model.aml';
-  return this._load().then(({ engine, toJson }) => {
+  return this._load().then(({ engine, toJson, amlIndex }) => {
     const doc = parse(engine, text);
     const found = toJson.findFpdInstanceHierarchies(doc);
     const hierarchies = found.map((ih, i) => ({ id: hierarchyKey(ih, i), name: ih.name }));
@@ -227,7 +231,7 @@ AmlSupport.prototype.importAml = function (text, options = {}) {
 
     // the document is loaded already: index and overview now, and a note for
     // the import report where to find what the file carries beyond FPD
-    this._prebuilt = { source: amlSource, ...describe(doc, ih, found, amlSource) };
+    this._prebuilt = { source: amlSource, ...describe(amlIndex, doc, ih, found, amlSource) };
     this._eventBus.fire('aml.importNotes', { notes: importNotes(this._prebuilt.overview, this._translate) });
 
     this._eventBus.fire('FPBJS.import', {
@@ -314,10 +318,10 @@ function parse(engine, text) {
   return doc;
 }
 
-/** Index and overview of a loaded document */
-function describe(doc, ih, found, source) {
-  const index = buildAmlIndex(doc, ih);
-  const overview = Object.assign(buildAmlOverview(doc, ih, index, found), { fileName: source.fileName });
+/** Index and overview of a loaded document (amlIndex: the module amlIndex.js) */
+function describe(amlIndex, doc, ih, found, source) {
+  const index = amlIndex.buildAmlIndex(doc, ih);
+  const overview = Object.assign(amlIndex.buildAmlOverview(doc, ih, index, found), { fileName: source.fileName });
   const links = new AmlLinks();
   links.set(ih ? amlLinkList(findForeignLinks(doc, ih), buildFpdElementIndex(ih)) : []);
   return { index, overview, links };
