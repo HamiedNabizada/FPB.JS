@@ -353,6 +353,58 @@ describe('AutoLayout', () => {
       expect(geometryProblems(laidOut)).toEqual([]);
     });
 
+    it('puts a state of a decomposed process on the border its own flows give', () => {
+      // An older Showcase A: "Geregelter Druck" only arrives in the decomposed
+      // process, but the parent does not connect it to the operator. It used to
+      // land inside the SystemLimit, where the model check calls it misplaced.
+      const file = path.join(__dirname, '..', 'aml', 'oracle', 'expected', 'tojson', 'Showcase-A-WaermetauscherMitRegelung__0.json');
+      const data = layoutImportData(JSON.parse(fs.readFileSync(file, 'utf8')), { mode: 'all' }).data;
+      const child = data.find((entry) => entry.process && entry.process.id.startsWith('6d37cff1'));
+      expect(edgeOf(child, dataByName(child, 'Geregelter Druck').id)).toBe('bottom');
+    });
+
+    it('joins the usage lines of one resource in one channel', () => {
+      // s0 -> op1 -> s1 -> op2 -> s2 -> op3 -> s3, all three operators use one resource
+      const elements = [];
+      const container = [];
+      const outer = ['sl'];
+      const add = (item, list) => {
+        elements.push(item);
+        list.push(item.id);
+      };
+      add({ $type: 'fpb:TechnicalResource', id: 'tr', name: 'Machine', incoming: [], outgoing: [] }, outer);
+      add({ $type: 'fpb:Product', id: 's0', name: 'S0', incoming: [], outgoing: [] }, container);
+      for (let i = 1; i <= 3; i++) {
+        add({ $type: 'fpb:ProcessOperator', id: `op${i}`, name: `Op${i}`, incoming: [], outgoing: [] }, container);
+        add({ $type: 'fpb:Product', id: `s${i}`, name: `S${i}`, incoming: [], outgoing: [] }, container);
+        add({ $type: 'fpb:Flow', id: `in${i}`, sourceRef: `s${i - 1}`, targetRef: `op${i}` }, container);
+        add({ $type: 'fpb:Flow', id: `out${i}`, sourceRef: `op${i}`, targetRef: `s${i}` }, container);
+        add({ $type: 'fpb:Usage', id: `u${i}`, sourceRef: `op${i}`, targetRef: 'tr' }, outer);
+      }
+      const data = [
+        { $type: 'fpb:Project', name: 'P', targetNamespace: 'x', entryPoint: 'p1' },
+        {
+          process: { $type: 'fpb:Process', id: 'p1', elementsContainer: outer, isDecomposedProcessOperator: null },
+          elementDataInformation: [{ $type: 'fpb:SystemLimit', id: 'sl', elementsContainer: container }, ...elements]
+        }
+      ];
+      const entry = layoutImportData(data).data[1];
+      const verticalXs = new Set();
+      ['u1', 'u2', 'u3'].forEach((id) => {
+        const points = visualOf(entry, id).waypoints;
+        for (let i = 0; i < points.length - 1; i++) {
+          if (Math.abs(points[i].x - points[i + 1].x) < 0.5) {
+            verticalXs.add(points[i].x);
+          }
+        }
+      });
+      // the resource sits level with the middle operator: that line is
+      // straight, the other two meet in one channel
+      expect(visualOf(entry, 'u2').waypoints).toHaveLength(2);
+      expect([...verticalXs]).toHaveLength(1);
+      expect(geometryProblems(entry)).toEqual([]);
+    });
+
     it('handles a process without SystemLimit and an isolated state', () => {
       const data = [
         { $type: 'fpb:Project', name: 'P', targetNamespace: 'x', entryPoint: 'p1' },
