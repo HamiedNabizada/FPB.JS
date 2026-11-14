@@ -113,3 +113,58 @@ export function scramble(laidOut, seed = 7) {
   });
   return model;
 }
+
+/**
+ * A model as somebody might draw it with care but by hand: every element of a
+ * laid out model moved by up to `amount` px (seeded), boundary states only
+ * along their border, lines straight from element to element.
+ */
+export function jitter(laidOut, seed = 7, amount = 35) {
+  let s = seed >>> 0;
+  const rnd = () => ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296);
+  const shift = () => Math.round((rnd() * 2 - 1) * amount);
+  const model = JSON.parse(JSON.stringify(laidOut));
+  model.filter((entry) => entry && entry.process).forEach((entry) => {
+    const vis = entry.elementVisualInformation;
+    const sl = vis.find((v) => v.type === 'fpb:SystemLimit');
+    if (!sl) {
+      return;
+    }
+    const onBorder = (v) => {
+      const cy = v.y + v.height / 2;
+      return STATES.includes(v.type) && (Math.abs(cy - sl.y) <= 30 || Math.abs(cy - sl.y - sl.height) <= 30);
+    };
+    vis.filter((v) => !v.waypoints && v.type !== 'fpb:SystemLimit').forEach((v) => {
+      v.x += shift();
+      if (!onBorder(v)) {
+        v.y += shift();
+      }
+    });
+    const data = new Map(entry.elementDataInformation.map((e) => [e.id, e]));
+    const byId = new Map(vis.map((v) => [v.id, v]));
+    const center = (v) => ({ x: v.x + v.width / 2, y: v.y + v.height / 2 });
+    const dock = (v, toward) => {
+      const c = center(v);
+      const dx = toward.x - c.x;
+      const dy = toward.y - c.y;
+      const len = Math.hypot(dx, dy) || 1;
+      if (STATES.includes(v.type)) {
+        return { x: c.x + dx / len * 25, y: c.y + dy / len * 25 };
+      }
+      const t = Math.min(dx ? (v.width / 2) / Math.abs(dx) : Infinity, dy ? (v.height / 2) / Math.abs(dy) : Infinity);
+      return { x: c.x + dx * t, y: c.y + dy * t };
+    };
+    vis.filter((v) => v.waypoints).forEach((v) => {
+      const e = data.get(v.id) || {};
+      const ref = (r) => (r && typeof r === 'object' ? r.id : r);
+      const src = byId.get(ref(e.sourceRef));
+      const tgt = byId.get(ref(e.targetRef));
+      if (src && tgt) {
+        const a = dock(src, center(tgt));
+        const b = dock(tgt, center(src));
+        v.waypoints = [{ x: Math.round(a.x), y: Math.round(a.y) }, { x: Math.round(b.x), y: Math.round(b.y) }];
+      }
+    });
+  });
+  return model;
+}

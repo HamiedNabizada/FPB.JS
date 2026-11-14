@@ -55,6 +55,10 @@ export const LAYOUT_CONSTANTS = {
   ORDERING_SWEEPS: 12,
   TRANSPOSE_PASSES: 20,
   ORDERING_RESTARTS: 12,
+  // Tidy mode: element centers this close in height form one row.
+  ROW_TOLERANCE: 60,
+  ROW_SIDE_BY_SIDE: 20,
+  KEPT_SWEEPS: 4,
   COORDINATE_SWEEPS: 16,
   // checkIfOnSystemBorder accepts a state center within 30px of an edge.
   BORDER_TOLERANCE: 30,
@@ -90,12 +94,19 @@ export function needsLayout(data) {
  *
  * @param {Array} data FPB.JS JSON (project definition and process entries)
  * @param {Object} [options]
- * @param {'missing'|'all'} [options.mode='missing'] 'missing' keeps existing
- *   visual information and only adds what is absent, 'all' replaces it.
+ * @param {'missing'|'all'|'tidy'} [options.mode='missing'] 'missing' keeps
+ *   existing visual information and only adds what is absent, 'all' replaces
+ *   it (the strict arrangement after VDI 3682), 'tidy' keeps the arrangement
+ *   of the drawing (rows, left to right order, sides) and tidies it up: no
+ *   overlaps, straight and right angled lines, states on the border they sit
+ *   on. A process without complete positions is arranged as with 'all'.
+ * @param {Array<string>} [options.processes] only these processes (ids); the
+ *   others stay as they are
  * @return {{ data: Array, changed: boolean, report: Array }}
  */
 export function layoutImportData(data, options = {}) {
-  const mode = options.mode === 'all' ? 'all' : 'missing';
+  const mode = ['all', 'tidy'].includes(options.mode) ? options.mode : 'missing';
+  const only = Array.isArray(options.processes) ? new Set(options.processes) : null;
   const result = cloneModelData(data);
   const report = [];
 
@@ -116,7 +127,9 @@ export function layoutImportData(data, options = {}) {
   orderTopDown(models, byProcessId, result).forEach((model) => {
     const parent = findParent(model, models);
     const boundaryOrder = parent ? parentBoundaryOrder(model, parent) : null;
-    const outcome = layoutProcess(model, mode, boundaryOrder, hints);
+    const outcome = only && !only.has(model.entry.process.id)
+      ? { mode: 'unchanged', placed: 0 }
+      : layoutProcess(model, mode, boundaryOrder, hints);
     const name = model.systemLimit && typeof model.systemLimit.name === 'string' ? model.systemLimit.name : '';
     report.push({ process: model.entry.process.id, name, ...outcome });
   });
@@ -344,7 +357,13 @@ function layoutProcess(model, mode, boundaryOrder, hints) {
     .every((id) => missingShapes.includes(id));
   const systemLimitMissing = model.systemLimit && missingShapes.includes(model.systemLimit.id);
 
-  if (mode === 'all' || nothingPlaced || systemLimitMissing || !model.systemLimit) {
+  if (mode === 'tidy' && model.systemLimit && !missingShapes.length) {
+    const geometry = computeFullLayout(model, null, null, true);
+    writeGeometry(model, geometry);
+    return { mode: 'tidy', placed: model.shapeIds.length + model.connectionIds.length };
+  }
+
+  if (mode === 'all' || mode === 'tidy' || nothingPlaced || systemLimitMissing || !model.systemLimit) {
     const geometry = computeFullLayout(model, boundaryOrder, hints);
     writeGeometry(model, geometry);
     return { mode: 'full', placed: model.shapeIds.length + model.connectionIds.length };
@@ -418,7 +437,7 @@ function round(value) {
 /**
  * @return {{ shapes: Map<string, {x,y,width,height}>, connections: Map<string, Array> }}
  */
-function computeFullLayout(model, boundaryOrder, hints) {
+function computeFullLayout(model, boundaryOrder, hints, keep = false) {
   const shapes = new Map();
   const connections = new Map();
 
@@ -427,8 +446,12 @@ function computeFullLayout(model, boundaryOrder, hints) {
     return { shapes, connections };
   }
 
-  const graph = buildGraph(model, boundaryOrder, hints);
-  orderLayers(graph);
+  const graph = buildGraph(model, boundaryOrder, hints, keep);
+  if (keep) {
+    orderKept(graph);
+  } else {
+    orderLayers(graph);
+  }
   assignX(graph);
   const usagePlan = planUsages(model, graph);
   assignY(graph, usagePlan);
@@ -495,15 +518,11 @@ function keepOnCanvas(shapes, connections) {
   }));
 }
 
-function buildGraph(model, boundaryOrder, hints) {
-  const documentIndex = new Map(model.nodes.map((node, index) => [node.id, index]));
-  const out = new Map(model.nodes.map((node) => [node.id, []]));
-  const incoming = new Map(model.nodes.map((node) => [node.id, []]));
-  model.flows.forEach((flow) => {
-    out.get(refId(flow.sourceRef)).push(flow);
-    incoming.get(refId(flow.targetRef)).push(flow);
-  });
-
+/**
+ * Levels from the flows (strict mode): whether a state sits on the border
+ * follows from the flows of this process, the rest by longest path.
+ */
+function flowLevels(model, out, incoming, boundaryOrder) {
   // Whether a state sits on the border follows from the flows of this
   // process: a state that only leaves is an input, one that only arrives is an
   // output. A state the parent connects to the decomposed operator but that
@@ -587,6 +606,87 @@ function buildGraph(model, boundaryOrder, hints) {
   const lastLevel = maxInterior + 1;
   inputs.forEach((id) => level.set(id, 0));
   outputs.forEach((id) => level.set(id, lastLevel));
+  return { inputs, outputs, level, lastLevel, backEdges };
+}
+
+/**
+ * Levels as drawn (tidy mode). States on the upper border form the first
+ * level, on the lower border the last; a state on the left or right border
+ * goes to the nearer of the two. The other elements form rows by height: an
+ * element whose center lies within ROW_TOLERANCE below the first of a row
+ * joins it, unless a flow connects it with an element of the row that it
+ * sits more than ROW_SIDE_BY_SIDE below (in a process drawn from top to
+ * bottom such two are one row apart; elements drawn by hand of one row
+ * spread as far as elements of two rows). drawnX keeps the left to right
+ * order of the drawing.
+ */
+function drawnLevels(model) {
+  const box = model.visual.get(model.systemLimit.id);
+  const centerOf = (id) => {
+    const visual = model.visual.get(id);
+    return { x: visual.x + visual.width / 2, y: visual.y + visual.height / 2 };
+  };
+  const top = box.y;
+  const bottom = box.y + box.height;
+  const left = box.x;
+  const right = box.x + box.width;
+  const near = C.BORDER_TOLERANCE;
+  const inputs = [];
+  const outputs = [];
+  const interior = [];
+  model.nodes.forEach((node) => {
+    const c = centerOf(node.id);
+    const withinX = c.x >= left - near && c.x <= right + near;
+    const withinY = c.y >= top - near && c.y <= bottom + near;
+    if (isState(node) && withinX && Math.abs(c.y - top) <= near) {
+      inputs.push(node.id);
+    } else if (isState(node) && withinX && Math.abs(c.y - bottom) <= near) {
+      outputs.push(node.id);
+    } else if (isState(node) && withinY && (Math.abs(c.x - left) <= near || Math.abs(c.x - right) <= near)) {
+      (c.y - top <= bottom - c.y ? inputs : outputs).push(node.id);
+    } else {
+      interior.push(node.id);
+    }
+  });
+  const linked = new Map(model.nodes.map((node) => [node.id, new Set()]));
+  model.flows.forEach((flow) => {
+    linked.get(refId(flow.sourceRef)).add(refId(flow.targetRef));
+    linked.get(refId(flow.targetRef)).add(refId(flow.sourceRef));
+  });
+  const rows = [];
+  interior.map((id, index) => ({ id, index, y: centerOf(id).y }))
+    .sort((a, b) => (a.y - b.y) || (a.index - b.index))
+    .forEach((item) => {
+      const row = rows[rows.length - 1];
+      const below = (other) => linked.get(item.id).has(other.id) && item.y - other.y > C.ROW_SIDE_BY_SIDE;
+      if (row && item.y - row.first <= C.ROW_TOLERANCE && !row.items.some(below)) {
+        row.items.push(item);
+      } else {
+        rows.push({ first: item.y, items: [item] });
+      }
+    });
+  const level = new Map();
+  inputs.forEach((id) => level.set(id, 0));
+  rows.forEach((row, i) => row.items.forEach((item) => level.set(item.id, i + 1)));
+  const lastLevel = rows.length + 1;
+  outputs.forEach((id) => level.set(id, lastLevel));
+  const drawnX = new Map(model.nodes.map((node) => [node.id, centerOf(node.id).x]));
+  return { inputs, outputs, level, lastLevel, backEdges: new Set(), drawnX };
+}
+
+function buildGraph(model, boundaryOrder, hints, keep = false) {
+  const documentIndex = new Map(model.nodes.map((node, index) => [node.id, index]));
+  const out = new Map(model.nodes.map((node) => [node.id, []]));
+  const incoming = new Map(model.nodes.map((node) => [node.id, []]));
+  model.flows.forEach((flow) => {
+    out.get(refId(flow.sourceRef)).push(flow);
+    incoming.get(refId(flow.targetRef)).push(flow);
+  });
+
+  const kept = keep ? drawnLevels(model) : null;
+  const { inputs, outputs, level, lastLevel, backEdges } = kept || flowLevels(model, out, incoming, boundaryOrder);
+  const inputSet = new Set(inputs);
+  const outputSet = new Set(outputs);
 
   const nodes = [];
   const nodeById = new Map();
@@ -607,7 +707,7 @@ function buildGraph(model, boundaryOrder, hints) {
       height: size.height,
       labelRoom: label.room,
       labelHeight: label.height,
-      order: documentIndex.get(item.id),
+      order: kept ? kept.drawnX.get(item.id) : documentIndex.get(item.id),
       dummy: false,
       up: [],
       down: []
@@ -626,36 +726,51 @@ function buildGraph(model, boundaryOrder, hints) {
     }
   });
 
-  // Forward segments (with dummy nodes for flows spanning several levels) and back edges.
+  // Forward segments (with dummy nodes for flows spanning several levels),
+  // flows within one row (tidy mode only) and back edges.
   const chains = new Map();
   const back = [];
+  const side = [];
   model.flows.forEach((flow) => {
     const source = nodeById.get(refId(flow.sourceRef));
     const target = nodeById.get(refId(flow.targetRef));
-    if (backEdges.has(flow.id) || target.level <= source.level) {
+    if (kept && target.level === source.level) {
+      side.push({ flow, source, target });
+      return;
+    }
+    // Tidy mode: a flow drawn upwards stays upwards. It is placed like a flow
+    // from its target down to its source and drawn the other way round,
+    // leaving the source at the top and entering the target from below.
+    const reversed = !!kept && target.level < source.level;
+    if (!reversed && (backEdges.has(flow.id) || target.level <= source.level)) {
       back.push({ flow, source, target });
       return;
     }
-    const chain = [source];
-    for (let k = source.level + 1; k < target.level; k++) {
+    const upper = reversed ? target : source;
+    const lower = reversed ? source : target;
+    const chain = [upper];
+    for (let k = upper.level + 1; k < lower.level; k++) {
       chain.push(addNode({
         id: `dummy:${flow.id}:${k}`,
         kind: 'dummy',
         level: k,
         width: C.DUMMY_WIDTH,
         height: 0,
-        order: source.order,
+        // as drawn, the line runs from its source to its target
+        order: kept
+          ? upper.order + (lower.order - upper.order) * (k - upper.level) / (lower.level - upper.level)
+          : source.order,
         dummy: true,
         up: [],
         down: []
       }));
     }
-    chain.push(target);
+    chain.push(lower);
     for (let i = 0; i < chain.length - 1; i++) {
       chain[i].down.push(chain[i + 1]);
       chain[i + 1].up.push(chain[i]);
     }
-    chains.set(flow.id, { flow, chain });
+    chains.set(flow.id, { flow, chain, reversed });
   });
 
   const layers = [];
@@ -665,7 +780,7 @@ function buildGraph(model, boundaryOrder, hints) {
   // The parent's left to right order is where the borders start; the crossing
   // reduction may still change it (it used to be fixed, which drew avoidable
   // crossings whenever the parent's order came from the document order).
-  if (boundaryOrder) {
+  if (boundaryOrder && !kept) {
     const rank = (list) => (node) => {
       const index = list.indexOf(node.id);
       return index === -1 ? list.length + node.order : index;
@@ -674,8 +789,22 @@ function buildGraph(model, boundaryOrder, hints) {
     layers[0].sort(byRank(rank(boundaryOrder.inputs)));
     layers[lastLevel].sort(byRank(rank(boundaryOrder.outputs)));
   }
-  if (hints) {
+  if (hints && !kept) {
     applyHints(layers, hints, model.entry.process.id);
+  }
+
+  // Tidy mode: a resource stays on the side and in the order it was drawn.
+  const drawnSide = new Map();
+  const drawnY = new Map();
+  if (kept) {
+    const box = model.visual.get(model.systemLimit.id);
+    model.resources.forEach((resource) => {
+      const visual = model.visual.get(resource.id);
+      if (hasShapeVisual(visual)) {
+        drawnSide.set(resource.id, visual.x + visual.width / 2 < box.x + box.width / 2 ? 'left' : 'right');
+        drawnY.set(resource.id, visual.y + visual.height / 2);
+      }
+    });
   }
 
   return {
@@ -685,7 +814,11 @@ function buildGraph(model, boundaryOrder, hints) {
     lastLevel,
     chains,
     back,
+    side,
     usageItems,
+    keep: !!kept,
+    drawnSide,
+    drawnY,
     fixedLayers: new Set(),
     systemLimitName: typeof model.systemLimit.name === 'string' ? model.systemLimit.name.trim() : '',
     channelX: [],
@@ -775,6 +908,72 @@ function orderLayers(graph) {
     layers[k] = layer;
   });
   graph.crossings = countAllCrossings(layers);
+}
+
+/**
+ * Tidy mode: the elements keep the left to right order of the drawing. Only
+ * the pieces of long flows (dummy nodes) find their places between them, by
+ * the barycenter of their neighbors, so the lines cross no more than the
+ * drawing makes them.
+ */
+function orderKept(graph) {
+  const { layers } = graph;
+  for (let sweep = 0; sweep < C.KEPT_SWEEPS; sweep++) {
+    for (let k = 1; k < layers.length; k++) {
+      mergeDummies(layers[k], layers[k - 1], 'up');
+    }
+    for (let k = layers.length - 2; k >= 0; k--) {
+      mergeDummies(layers[k], layers[k + 1], 'down');
+    }
+  }
+  graph.crossings = countAllCrossings(layers);
+}
+
+/**
+ * Sorts the dummy nodes of a level by the position of their neighbor in the
+ * reference level and merges them with the elements, which keep their order.
+ * An element without neighbor there takes the key of the element before it,
+ * keys never decrease along the elements.
+ */
+function mergeDummies(layer, reference, direction) {
+  if (!layer.some((node) => node.dummy)) {
+    return;
+  }
+  const position = new Map(reference.map((node, index) => [node, index]));
+  const keyOf = (node) => {
+    const neighbors = node[direction].filter((neighbor) => position.has(neighbor));
+    return neighbors.length
+      ? neighbors.reduce((sum, neighbor) => sum + position.get(neighbor), 0) / neighbors.length
+      : null;
+  };
+  let running = -Infinity;
+  const elements = layer.map((node, index) => ({ node, index }))
+    .filter((item) => !item.node.dummy)
+    .map((item) => {
+      const key = keyOf(item.node);
+      if (key !== null) {
+        running = Math.max(running, key);
+      }
+      return { ...item, key: running };
+    });
+  const dummies = layer.map((node, index) => ({ node, index, key: node.dummy ? keyOf(node) : null }))
+    .filter((item) => item.node.dummy)
+    .map((item) => ({ ...item, key: item.key === null ? item.index : item.key }))
+    .sort((a, b) => (a.key - b.key) || (a.index - b.index));
+  // on a tie the present order stands
+  const before = (dummy, element) => dummy.key < element.key || (dummy.key === element.key && dummy.index < element.index);
+  const result = [];
+  let next = 0;
+  elements.forEach((element) => {
+    while (next < dummies.length && before(dummies[next], element)) {
+      result.push(dummies[next++].node);
+    }
+    result.push(element.node);
+  });
+  while (next < dummies.length) {
+    result.push(dummies[next++].node);
+  }
+  layer.splice(0, layer.length, ...result);
 }
 
 /** Barycenter sweeps, then the local improvements, from the current order */
@@ -1016,6 +1215,12 @@ function separation(left, right) {
 function assignX(graph) {
   const { layers } = graph;
   layers.forEach((layer) => {
+    if (graph.keep) {
+      // Tidy mode: start where the drawing has them (node.order is the drawn
+      // x), so an element without lines to align with stays roughly there.
+      placeInOrder(layer, layer.map((node) => node.order), null);
+      return;
+    }
     let x = 0;
     layer.forEach((node, index) => {
       x = index === 0 ? 0 : x + separation(layer[index - 1], node);
@@ -1206,7 +1411,7 @@ function planUsages(model, graph) {
   };
   return graph.usageItems.map(({ usage, operator, resourceId, reversed }) => {
     const others = graph.layers[operator.level].filter((node) => !node.dummy && node !== operator);
-    const side = sideOf(resourceId);
+    const side = graph.drawnSide.get(resourceId) || sideOf(resourceId);
     const rightFree = !others.some((node) => node.x > operator.x);
     const leftFree = !others.some((node) => node.x < operator.x);
     return {
@@ -1254,14 +1459,15 @@ function assignY(graph, usagePlan) {
     }
   };
 
-  graph.chains.forEach(({ flow, chain }) => {
+  graph.chains.forEach((entry) => {
+    const { flow, chain } = entry;
     const straightAlternative = flow.$type === 'fpb:AlternativeFlow' && chain.length === 2;
     if (straightAlternative) {
       return;
     }
     for (let i = 0; i < chain.length - 1; i++) {
       if (segmentBends(chain, i)) {
-        addTrack(chain[i].level, trackKey(chain, i), chain[i].x, chain[i].x, chain[i + 1].x);
+        addTrack(chain[i].level, chainTrackKey(entry, i), chain[i].x, chain[i].x, chain[i + 1].x);
       }
     }
   });
@@ -1271,6 +1477,10 @@ function assignY(graph, usagePlan) {
   });
   usagePlan.filter((item) => item.blocked).forEach((item) => {
     addTrack(item.operator.level, `usage:${item.usage.id}`, item.operator.x, item.operator.x, undefined);
+  });
+  (graph.side || []).filter((item) => sideBlocked(graph, item)).forEach(({ flow, source, target }) => {
+    addTrack(source.level, `side:${flow.id}`, Math.min(source.x, target.x), source.x, undefined);
+    addTrack(source.level, `side:${flow.id}`, Math.min(source.x, target.x), target.x, undefined);
   });
 
   tracks.forEach((items, id) => tracks.set(id, orderTracks(items)));
@@ -1382,6 +1592,14 @@ function snapEnd(chain, i) {
  * Track of a bending segment: flows leaving one element share a bend (fork),
  * flows joining into one element share a bend (join), as in hand drawn FPBs.
  */
+/**
+ * A flow drawn upwards (tidy mode) bends on a track of its own: it must not
+ * share a fork or join with the flows that really leave or enter there.
+ */
+function chainTrackKey(entry, i) {
+  return entry.reversed ? `rev:${entry.flow.id}:${i}` : trackKey(entry.chain, i);
+}
+
 function trackKey(chain, i) {
   const from = chain[i];
   const to = chain[i + 1];
@@ -1443,14 +1661,17 @@ function systemLimitBounds(graph) {
 // --- Routing -------------------------------------------------------------------
 
 function routeFlows(graph, connections) {
-  graph.chains.forEach(({ flow, chain }) => {
+  graph.chains.forEach((entry) => {
+    const { flow, chain, reversed } = entry;
+    // chain[0] is the upper end; for a flow drawn upwards that is its target
     const source = chain[0];
     const target = chain[chain.length - 1];
     const start = { x: source.x, y: source.cy + source.height / 2 };
     const end = { x: target.x, y: target.cy - target.height / 2 };
+    const store = (points) => connections.set(flow.id, reversed ? points.reverse() : points);
 
     if (flow.$type === 'fpb:AlternativeFlow' && chain.length === 2) {
-      connections.set(flow.id, [start, end]);
+      store([start, end]);
       return;
     }
 
@@ -1459,7 +1680,7 @@ function routeFlows(graph, connections) {
     for (let i = 0; i < chain.length - 1; i++) {
       const to = chain[i + 1];
       if (segmentBends(chain, i)) {
-        const y = track(graph, chain[i].level, trackKey(chain, i));
+        const y = track(graph, chain[i].level, chainTrackKey(entry, i));
         points.push({ x, y }, { x: to.x, y });
         x = to.x;
       } else if (Math.abs(x - to.x) > 0.5 && snapEnd(chain, i) === 'source') {
@@ -1471,7 +1692,28 @@ function routeFlows(graph, connections) {
     // Snapped at the target (or straight): dock where the line arrives.
     end.x = x;
     points.push(end);
-    connections.set(flow.id, simplify(points));
+    store(simplify(points));
+  });
+
+  // Tidy mode: a flow to a neighbor in the same row runs level from side to
+  // side; with an element between them it goes around below the row.
+  (graph.side || []).forEach((item) => {
+    const { flow, source, target } = item;
+    if (!sideBlocked(graph, item)) {
+      const direction = Math.sign(target.x - source.x) || 1;
+      connections.set(flow.id, [
+        { x: source.x + direction * source.width / 2, y: source.cy },
+        { x: target.x - direction * target.width / 2, y: target.cy }
+      ]);
+      return;
+    }
+    const below = track(graph, source.level, `side:${flow.id}`);
+    connections.set(flow.id, simplify([
+      { x: source.x, y: source.cy + source.height / 2 },
+      { x: source.x, y: below },
+      { x: target.x, y: below },
+      { x: target.x, y: target.cy + target.height / 2 }
+    ]));
   });
 
   graph.back.forEach(({ flow, source, target }, index) => {
@@ -1487,6 +1729,14 @@ function routeFlows(graph, connections) {
       { x: target.x, y: target.cy - target.height / 2 }
     ]));
   });
+}
+
+/** Does an element stand between the two ends of a flow within one row? */
+function sideBlocked(graph, { source, target }) {
+  const layer = graph.layers[source.level];
+  const from = Math.min(layer.indexOf(source), layer.indexOf(target));
+  const to = Math.max(layer.indexOf(source), layer.indexOf(target));
+  return layer.slice(from + 1, to).some((node) => !node.dummy);
 }
 
 function simplify(points) {
@@ -1530,7 +1780,9 @@ function placeResources(model, graph, bounds, usagePlan, shapes, connections) {
       index,
       items,
       cy: ys.length ? ys[Math.floor((ys.length - 1) / 2)] : null,
-      side: items.length ? items[0].side : 'right'
+      // tidy mode: the order of the drawing, top to bottom
+      drawnY: graph.drawnY.has(resource.id) ? graph.drawnY.get(resource.id) : null,
+      side: items.length ? items[0].side : (graph.drawnSide.get(resource.id) || 'right')
     };
   });
   let fallback = bounds.y;
@@ -1541,8 +1793,9 @@ function placeResources(model, graph, bounds, usagePlan, shapes, connections) {
     fallback = Math.max(fallback, entry.cy + C.RESOURCE_SIZE.height);
   });
   ['right', 'left'].forEach((side) => {
+    const sortKey = (entry) => (graph.keep && entry.drawnY !== null ? entry.drawnY : entry.cy);
     const column = entries.filter((entry) => entry.side === side)
-      .sort((a, b) => (a.cy - b.cy) || (a.index - b.index));
+      .sort((a, b) => (sortKey(a) - sortKey(b)) || (a.index - b.index));
     const centers = placeVertically(column, column.map((entry) => entry.cy));
     column.forEach((entry, i) => {
       entry.y = centers[i];

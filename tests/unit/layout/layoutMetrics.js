@@ -314,12 +314,12 @@ export function measureModel(model) {
     .map((entry) => ({ process: entry.process.id, ...measureProcess(entry) }));
 }
 
-/** Centers of the shapes of a model by id (for comparing two layouts) */
+/** Centers of the shapes of a model by id, without the SystemLimit (for comparing two layouts) */
 export function centers(model) {
   const result = new Map();
   model.filter((entry) => entry && entry.process).forEach((entry) => {
     (entry.elementVisualInformation || []).forEach((v) => {
-      if (!v.waypoints && typeof v.x === 'number') {
+      if (!v.waypoints && typeof v.x === 'number' && v.type !== 'fpb:SystemLimit') {
         result.set(entry.process.id + '|' + v.id, { x: v.x + v.width / 2, y: v.y + v.height / 2 });
       }
     });
@@ -330,7 +330,8 @@ export function centers(model) {
 /**
  * Share of element pairs whose left/right and above/below relation is the
  * same in both layouts (1 = the arrangement is kept). Pairs closer than
- * `tolerance` on an axis count as level on that axis in the first layout.
+ * `tolerance` on an axis count as level on that axis in the first layout;
+ * pairs lined up in the second count as kept.
  */
 export function arrangementKept(before, after, tolerance = 40) {
   const a = centers(before);
@@ -350,7 +351,8 @@ export function arrangementKept(before, after, tolerance = 40) {
         }
         const d2 = b.get(ids[i])[axis] - b.get(ids[j])[axis];
         total++;
-        if (Math.sign(d1) === Math.sign(d2)) {
+        // lined up counts as kept: tidying lines things up
+        if (Math.abs(d2) < 1 || Math.sign(d1) === Math.sign(d2)) {
           same++;
         }
       });
