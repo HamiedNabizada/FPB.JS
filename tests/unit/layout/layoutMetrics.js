@@ -113,11 +113,13 @@ function boxesOverlap(a, b, margin = 0) {
 }
 
 /**
- * Metrics of one process entry of the JSON format.
+ * Metrics of one process entry of the JSON format. `boundary` (optional):
+ * ids of the inputs and outputs of the operator this process decomposes,
+ * which the model check (B6) wants on the upper or lower border.
  * @return {{ shapeOverlaps, labelOverlaps, linesThroughShapes, crossings,
  *   ambiguous, labelHits, bends, detour, offBorder, width, height, problems: string[] }}
  */
-export function measureProcess(entry) {
+export function measureProcess(entry, boundary = null) {
   const data = new Map((entry.elementDataInformation || []).map((item) => [item.id, item]));
   const visual = new Map((entry.elementVisualInformation || []).map((item) => [item.id, item]));
   const problems = [];
@@ -210,7 +212,9 @@ export function measureProcess(entry) {
 
   // Lines that share an end may meet (a fork, a join, one resource for
   // several operators); lines without a common end must not run on top of
-  // each other, and every crossing counts.
+  // each other, and every crossing counts. Two lines that only meet where one
+  // arrives and the other leaves must not share a piece either (`opposed`),
+  // nor may a usage line run on a flow.
   // Lines on top of each other (the usages of one resource share their
   // channel) cross another line once on the screen: count crossing points.
   const points = new Set();
@@ -221,11 +225,15 @@ export function measureProcess(entry) {
     return Math.round(p.x + u * (q.x - p.x)) + ',' + Math.round(p.y + u * (q.y - p.y));
   };
   let ambiguous = 0;
+  let opposed = 0;
   for (let i = 0; i < connections.length; i++) {
     for (let j = i + 1; j < connections.length; j++) {
       const a = connections[i];
       const b = connections[j];
       const related = a.ends.some((end) => b.ends.includes(end));
+      const sameSource = a.ends[0] === b.ends[0];
+      const sameTarget = a.ends[1] === b.ends[1];
+      const usageAndFlow = (a.item.$type === 'fpb:Usage') !== (b.item.$type === 'fpb:Usage');
       a.segments.forEach((s) => b.segments.forEach((t) => {
         if (crosses(s, t)) {
           const at = pointOf(s, t);
@@ -238,9 +246,13 @@ export function measureProcess(entry) {
             usagePoints.add(at);
           }
         }
-        if (!related && sharedLength(s, t) > 2) {
+        const shared = sharedLength(s, t);
+        if (shared > 2 && (!related || usageAndFlow)) {
           ambiguous++;
           problems.push(`shared line ${a.item.$type} / ${b.item.$type}`);
+        } else if (shared > 2 && related && !sameSource && !sameTarget) {
+          opposed++;
+          problems.push(`opposed lines ${a.item.$type} / ${b.item.$type}`);
         }
       }));
     }
@@ -255,20 +267,14 @@ export function measureProcess(entry) {
   const bends = connections.reduce((sum, c) => sum + c.bends, 0);
   const detour = Math.round(connections.reduce((sum, c) => sum + c.detour, 0));
 
+  // B6: in a decomposition, the inputs and outputs of the parent operator
   let offBorder = 0;
-  if (systemLimit) {
+  if (systemLimit && boundary) {
     const top = systemLimit.y;
     const bottom = systemLimit.y + systemLimit.height;
-    const limitItem = [...data.values()].find((d) => d.$type === 'fpb:SystemLimit');
-    const ids = new Set(((limitItem && limitItem.elementsContainer) || []).map(refId));
-    const flows = [...data.values()].filter((d) => FLOW_TYPES.includes(d.$type));
-    shapes.filter((s) => STATE_TYPES.includes(s.item.$type)).forEach((s) => {
+    shapes.filter((s) => boundary.has(s.id)).forEach((s) => {
       const cy = s.box.y + s.box.height / 2;
-      const hasIn = flows.some((f) => refId(f.targetRef) === s.id);
-      const hasOut = flows.some((f) => refId(f.sourceRef) === s.id);
-      // a state with flows on one side only; one without flows is no boundary state
-      const boundary = hasIn !== hasOut;
-      if (boundary && ids.has(s.id) && Math.abs(cy - top) > 30 && Math.abs(cy - bottom) > 30) {
+      if (Math.abs(cy - top) > 30 && Math.abs(cy - bottom) > 30) {
         offBorder++;
         problems.push(`boundary state ${s.item.name} off the upper and lower border`);
       }
@@ -297,6 +303,7 @@ export function measureProcess(entry) {
     crossings,
     usageCrossings,
     ambiguous,
+    opposed,
     labelHits,
     bends,
     diagonals,
@@ -310,8 +317,24 @@ export function measureProcess(entry) {
 
 /** Metrics of every process of a model, keyed by process id */
 export function measureModel(model) {
-  return model.filter((entry) => entry && entry.process)
-    .map((entry) => ({ process: entry.process.id, ...measureProcess(entry) }));
+  const entries = model.filter((entry) => entry && entry.process);
+  // inputs and outputs of every operator, over all processes
+  const ends = new Map();
+  entries.forEach((entry) => (entry.elementDataInformation || [])
+    .filter((item) => FLOW_TYPES.includes(item.$type))
+    .forEach((flow) => {
+      [refId(flow.sourceRef), refId(flow.targetRef)].forEach((id, i, both) => {
+        if (!ends.has(id)) {
+          ends.set(id, new Set());
+        }
+        ends.get(id).add(both[1 - i]);
+      });
+    }));
+  return entries.map((entry) => {
+    const operator = refId(entry.process.isDecomposedProcessOperator);
+    const boundary = operator ? (ends.get(operator) || new Set()) : null;
+    return { process: entry.process.id, ...measureProcess(entry, boundary) };
+  });
 }
 
 /** Centers of the shapes of a model by id, without the SystemLimit (for comparing two layouts) */

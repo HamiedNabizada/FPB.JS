@@ -57,6 +57,10 @@ export const LAYOUT_CONSTANTS = {
   ORDERING_RESTARTS: 12,
   // Tidy mode: element centers this close in height form one row.
   ROW_TOLERANCE: 60,
+  // Tidy mode: a flow drawn upwards, one going around below its row and a
+  // usage beside a flow in the row dock this far off the center, so they do
+  // not run on the lines that arrive and leave there.
+  PORT_OFFSET: 12,
   ROW_SIDE_BY_SIDE: 20,
   KEPT_SWEEPS: 4,
   COORDINATE_SWEEPS: 16,
@@ -122,14 +126,20 @@ export function layoutImportData(data, options = {}) {
   });
   const models = entries.map((entry) => readProcess(entry));
   const byProcessId = new Map(models.map((model) => [model.entry.process.id, model]));
-  const hints = childOrderHints(models);
+  // Only arranging a process anew asks its decomposed processes for their
+  // order, and only then (review 2026-11-14: building them for the whole
+  // project on every call cost seconds with large decompositions).
+  // A decomposed process that this call arranges anew as well has no order to
+  // keep; one that stays as it is gives the order it is drawn in.
+  const arrangedAnew = (child) => mode === 'all' && (!only || only.has(child.entry.process.id));
+  const hintsFor = (model) => childOrderHints(models.filter((child) => findParent(child, models) === model), model, arrangedAnew);
 
   orderTopDown(models, byProcessId, result).forEach((model) => {
     const parent = findParent(model, models);
     const boundaryOrder = parent ? parentBoundaryOrder(model, parent) : null;
     const outcome = only && !only.has(model.entry.process.id)
       ? { mode: 'unchanged', placed: 0 }
-      : layoutProcess(model, mode, boundaryOrder, hints);
+      : layoutProcess(model, mode, boundaryOrder, hintsFor);
     const name = model.systemLimit && typeof model.systemLimit.name === 'string' ? model.systemLimit.name : '';
     report.push({ process: model.entry.process.id, name, ...outcome });
   });
@@ -313,27 +323,40 @@ function unique(list) {
 }
 
 /**
- * The order in which each decomposed process would like its input and output
- * states, left to right, when nothing outside asks for another: state id to
- * rank. The parent places the states at the decomposed ProcessOperator in
- * this order where it costs no crossing, so both views read the same way.
+ * The left to right order the decomposed processes of `parent` have for
+ * their input and output states: state id to { group, rank }. The parent
+ * places the states at a decomposed ProcessOperator in this order where it
+ * costs no crossing, so both views read the same way. A decomposed process
+ * that keeps its drawing gives the order it is drawn in; one arranged anew in
+ * the same call, or without positions, the order its own layout would choose.
  */
-function childOrderHints(models) {
+function childOrderHints(children, parent, arrangedAnew) {
   const hints = new Map();
-  models.forEach((model) => {
-    if (!model.systemLimit || !findParent(model, models)) {
+  children.forEach((model) => {
+    if (!model.systemLimit) {
       return;
     }
-    const graph = buildGraph(model, null, null);
-    orderLayers(graph);
     const group = model.entry.process.id;
-    [graph.layers[0], graph.layers[graph.lastLevel]].forEach((layer) => {
-      layer.filter((node) => node.boundary).forEach((node, index) => {
-        if (!hints.has(node.id)) {
-          hints.set(node.id, { group, rank: index });
-        }
-      });
-    });
+    const order = parentBoundaryOrder(model, parent);
+    const ids = order ? [...order.inputs, ...order.outputs] : [];
+    const drawn = !arrangedAnew(model) && ids.length
+      && ids.every((id) => !model.data.has(id) || hasShapeVisual(model.visual.get(id)));
+    let lists;
+    if (drawn) {
+      const x = (id) => model.visual.get(id).x;
+      const present = (list) => list.filter((id) => model.data.has(id)).sort((a, b) => x(a) - x(b));
+      lists = [present(order.inputs), present(order.outputs)];
+    } else {
+      const graph = buildGraph(model, order, null);
+      orderLayers(graph);
+      lists = [graph.layers[0], graph.layers[graph.lastLevel]]
+        .map((layer) => layer.filter((node) => node.boundary).map((node) => node.id));
+    }
+    lists.forEach((list) => list.forEach((id, rank) => {
+      if (!hints.has(id)) {
+        hints.set(id, { group, rank });
+      }
+    }));
   });
   return hints;
 }
@@ -342,7 +365,7 @@ function childOrderHints(models) {
 // Process level decision
 // ---------------------------------------------------------------------------
 
-function layoutProcess(model, mode, boundaryOrder, hints) {
+function layoutProcess(model, mode, boundaryOrder, hintsFor) {
   const missingShapes = model.shapeIds.filter((id) => !hasShapeVisual(model.visual.get(id)));
   const missingConnections = model.connectionIds.filter((id) => !hasConnectionVisual(model.visual.get(id)));
 
@@ -364,7 +387,7 @@ function layoutProcess(model, mode, boundaryOrder, hints) {
   }
 
   if (mode === 'all' || mode === 'tidy' || nothingPlaced || systemLimitMissing || !model.systemLimit) {
-    const geometry = computeFullLayout(model, boundaryOrder, hints);
+    const geometry = computeFullLayout(model, boundaryOrder, model.systemLimit ? hintsFor(model) : null);
     writeGeometry(model, geometry);
     return { mode: 'full', placed: model.shapeIds.length + model.connectionIds.length };
   }
@@ -519,27 +542,27 @@ function keepOnCanvas(shapes, connections) {
 }
 
 /**
- * Levels from the flows (arranging anew): whether a state sits on the border
- * follows from the flows of this process, the rest by longest path.
+ * Levels from the flows (arranging anew), the interior by longest path. In a
+ * decomposed process the inputs and outputs of the parent operator are the
+ * boundary states, the ones the model check (B6) wants on the border, and no
+ * other state is; elsewhere a state that only leaves is an input, one that
+ * only arrives is an output. (Deciding by the flows inside a decomposition
+ * too put a parent output that is also used inside into the interior, and a
+ * state the parent lacks onto the border; review 2026-11-14.)
  */
 function flowLevels(model, out, incoming, boundaryOrder) {
-  // Whether a state sits on the border follows from the flows of this
-  // process: a state that only leaves is an input, one that only arrives is an
-  // output. A state the parent connects to the decomposed operator but that
-  // has no flow here stays on the border the parent gives it.
   const states = model.nodes.filter(isState);
-  const inputs = states.filter((node) => incoming.get(node.id).length === 0 && out.get(node.id).length > 0)
-    .map((node) => node.id);
-  const outputs = states.filter((node) => out.get(node.id).length === 0 && incoming.get(node.id).length > 0)
-    .map((node) => node.id);
+  let inputs;
+  let outputs;
   if (boundaryOrder) {
-    const isolated = new Set(states.filter((node) => !incoming.get(node.id).length && !out.get(node.id).length)
-      .map((node) => node.id));
-    boundaryOrder.inputs.filter((id) => isolated.has(id)).forEach((id) => {
-      inputs.push(id);
-      isolated.delete(id);
-    });
-    boundaryOrder.outputs.filter((id) => isolated.has(id)).forEach((id) => outputs.push(id));
+    const present = new Set(states.map((node) => node.id));
+    inputs = boundaryOrder.inputs.filter((id) => present.has(id));
+    outputs = boundaryOrder.outputs.filter((id) => present.has(id) && !inputs.includes(id));
+  } else {
+    inputs = states.filter((node) => incoming.get(node.id).length === 0 && out.get(node.id).length > 0)
+      .map((node) => node.id);
+    outputs = states.filter((node) => out.get(node.id).length === 0 && incoming.get(node.id).length > 0)
+      .map((node) => node.id);
   }
   const inputSet = new Set(inputs);
   const outputSet = new Set(outputs);
@@ -636,11 +659,12 @@ function drawnLevels(model) {
   const interior = [];
   model.nodes.forEach((node) => {
     const c = centerOf(node.id);
-    const withinX = c.x >= left - near && c.x <= right + near;
     const withinY = c.y >= top - near && c.y <= bottom + near;
-    if (isState(node) && withinX && Math.abs(c.y - top) <= near) {
+    // on the upper or lower border by height alone, as the editor decides
+    // (checkIfOnSystemBorder), also beside a narrowed system limit
+    if (isState(node) && Math.abs(c.y - top) <= near) {
       inputs.push(node.id);
-    } else if (isState(node) && withinX && Math.abs(c.y - bottom) <= near) {
+    } else if (isState(node) && Math.abs(c.y - bottom) <= near) {
       outputs.push(node.id);
     } else if (isState(node) && withinY && (Math.abs(c.x - left) <= near || Math.abs(c.x - right) <= near)) {
       (c.y - top <= bottom - c.y ? inputs : outputs).push(node.id);
@@ -1055,25 +1079,36 @@ function siftChains(graph) {
         }
       });
     };
-    const before = layers.map((layer) => layer.slice());
-    const current = orderCost(graph);
-    let bestCost = current;
+    // Only the levels of the moved pieces and their gaps change: count those
+    // (with all usage costs, a usage elsewhere may share their resource).
+    const levels = [...new Set(movable.map((node) => node.level))];
+    const gaps = new Set();
+    levels.forEach((k) => {
+      if (k > 0) {
+        gaps.add(k - 1);
+      }
+      if (k < layers.length - 1) {
+        gaps.add(k);
+      }
+    });
+    const cost = () => [...gaps].reduce((sum, k) => sum + countCrossings(layers[k], layers[k + 1]), 0) + usageCost(graph);
+    const before = new Map(levels.map((k) => [k, layers[k].slice()]));
+    const restore = (saved) => saved.forEach((layer, k) => {
+      layers[k] = layer.slice();
+    });
+    let bestCost = cost();
     let bestOrder = null;
     ['left', 'right'].forEach((side) => {
       place(side);
-      const cost = orderCost(graph);
-      if (cost < bestCost) {
-        bestCost = cost;
-        bestOrder = layers.map((layer) => layer.slice());
+      const value = cost();
+      if (value < bestCost) {
+        bestCost = value;
+        bestOrder = new Map(levels.map((k) => [k, layers[k].slice()]));
       }
-      before.forEach((layer, k) => {
-        layers[k] = layer.slice();
-      });
+      restore(before);
     });
     if (bestOrder) {
-      bestOrder.forEach((layer, k) => {
-        layers[k] = layer;
-      });
+      restore(bestOrder);
       changed = true;
     }
   });
@@ -1098,17 +1133,33 @@ function usageCost(graph) {
 }
 
 /**
+ * The part of usageCost that changes when level k is reordered: the
+ * resources used in level k, with what the other levels add (`base`,
+ * usageSides without level k) held fixed.
+ */
+function levelUsageCost(graph, k, base) {
+  const own = usageSides(graph, (level) => level === k);
+  let cost = 0;
+  own.forEach((sides, resourceId) => {
+    const other = base.get(resourceId) || { left: 0, right: 0 };
+    cost += Math.min(other.left + sides.left, other.right + sides.right);
+  });
+  return cost;
+}
+
+/**
  * Per TechnicalResource what its usage lines meet on the way to either side
  * of the SystemLimit: 1 for a line passing the level, 2 for an element (the
  * line has to go around it). All usages of a resource go to one side.
  */
-function usageSides(graph) {
-  const index = new Map();
-  graph.layers.forEach((layer) => layer.forEach((node, i) => index.set(node, i)));
+function usageSides(graph, levels = null) {
   const sides = new Map();
   graph.usageItems.forEach(({ operator, resourceId }) => {
+    if (levels && !levels(operator.level)) {
+      return;
+    }
     const layer = graph.layers[operator.level];
-    const at = index.get(operator);
+    const at = layer.indexOf(operator);
     let left = 0;
     let right = 0;
     layer.forEach((node, i) => {
@@ -1136,22 +1187,34 @@ function usageSides(graph) {
  */
 function transpose(graph) {
   const { layers } = graph;
-  const local = (k) => (k > 0 ? countCrossings(layers[k - 1], layers[k]) : 0)
-    + (k < layers.length - 1 ? countCrossings(layers[k], layers[k + 1]) : 0)
-    + usageCost(graph);
+  const users = new Set(graph.usageItems.map((item) => item.operator));
+  const usedIn = new Set(graph.usageItems.map((item) => item.operator.level));
   for (let pass = 0; pass < C.TRANSPOSE_PASSES; pass++) {
     let improved = false;
     layers.forEach((layer, k) => {
       if (graph.fixedLayers.has(k)) {
         return;
       }
+      // Swapping neighbors a and b changes only the crossings among their own
+      // lines; the neighbor levels stay as they are while this level is done.
+      const above = k > 0 ? new Map(layers[k - 1].map((node, index) => [node, index])) : null;
+      const below = k < layers.length - 1 ? new Map(layers[k + 1].map((node, index) => [node, index])) : null;
+      const between = (left, right) => pairCrossings(left, right, 'up', above) + pairCrossings(left, right, 'down', below);
+      // what the other levels add to the usage costs stays the same here
+      const base = usedIn.has(k) ? usageSides(graph, (level) => level !== k) : null;
       for (let i = 0; i < layer.length - 1; i++) {
-        const before = local(k);
-        [layer[i], layer[i + 1]] = [layer[i + 1], layer[i]];
-        if (local(k) < before) {
+        const a = layer[i];
+        const b = layer[i + 1];
+        const usage = base && (users.has(a) || users.has(b));
+        const before = between(a, b) + (usage ? levelUsageCost(graph, k, base) : 0);
+        layer[i] = b;
+        layer[i + 1] = a;
+        const after = between(b, a) + (usage ? levelUsageCost(graph, k, base) : 0);
+        if (after < before) {
           improved = true;
         } else {
-          [layer[i], layer[i + 1]] = [layer[i + 1], layer[i]];
+          layer[i] = a;
+          layer[i + 1] = b;
         }
       }
     });
@@ -1159,6 +1222,30 @@ function transpose(graph) {
       break;
     }
   }
+}
+
+/**
+ * Crossings among the lines of `left` and `right` (left standing left of
+ * right) towards the level indexed by `position` ('up' or 'down').
+ */
+function pairCrossings(left, right, direction, position) {
+  if (!position) {
+    return 0;
+  }
+  let crossings = 0;
+  left[direction].forEach((x) => {
+    const p = position.get(x);
+    if (p === undefined) {
+      return;
+    }
+    right[direction].forEach((y) => {
+      const q = position.get(y);
+      if (q !== undefined && p > q) {
+        crossings++;
+      }
+    });
+  });
+  return crossings;
 }
 
 function sortByBarycenter(layer, reference, direction) {
@@ -1182,25 +1269,47 @@ function countAllCrossings(layers) {
   return total;
 }
 
+/**
+ * Crossings between two levels: pairs of lines whose ends are in opposite
+ * order in the two levels (lines from one element or into one never cross).
+ * Counted as inversions with a Fenwick tree, O(E log V) instead of comparing
+ * every pair; the ordering calls this very often (review 2026-11-14).
+ */
 function countCrossings(upper, lower) {
-  const upperIndex = new Map(upper.map((node, index) => [node, index]));
   const lowerIndex = new Map(lower.map((node, index) => [node, index]));
-  const edges = [];
+  const tree = new Array(lower.length + 1).fill(0);
+  const add = (i) => {
+    for (let k = i + 1; k <= lower.length; k += k & -k) {
+      tree[k]++;
+    }
+  };
+  // how many inserted lines end at or left of lower index i
+  const upTo = (i) => {
+    let sum = 0;
+    for (let k = i + 1; k > 0; k -= k & -k) {
+      sum += tree[k];
+    }
+    return sum;
+  };
+  let inserted = 0;
+  let crossings = 0;
   upper.forEach((node) => {
+    const ends = [];
     node.down.forEach((neighbor) => {
-      if (lowerIndex.has(neighbor)) {
-        edges.push([upperIndex.get(node), lowerIndex.get(neighbor)]);
+      const index = lowerIndex.get(neighbor);
+      if (index !== undefined) {
+        ends.push(index);
       }
     });
+    // lines from elements further left that end further right cross these
+    ends.forEach((index) => {
+      crossings += inserted - upTo(index);
+    });
+    ends.forEach((index) => {
+      add(index);
+      inserted++;
+    });
   });
-  let crossings = 0;
-  for (let i = 0; i < edges.length; i++) {
-    for (let j = i + 1; j < edges.length; j++) {
-      if ((edges[i][0] - edges[j][0]) * (edges[i][1] - edges[j][1]) < 0) {
-        crossings++;
-      }
-    }
-  }
   return crossings;
 }
 
@@ -1214,13 +1323,11 @@ function separation(left, right) {
 
 function assignX(graph) {
   const { layers } = graph;
+  // Tidy mode too starts from the order alone, not from the drawn x: an
+  // element without lines to align with would keep its drawn place while the
+  // aligned rest moves, and every tidy would push the two further apart
+  // (review 2026-11-14). From the order alone a second tidy changes nothing.
   layers.forEach((layer) => {
-    if (graph.keep) {
-      // Tidy mode: start where the drawing has them (node.order is the drawn
-      // x), so an element without lines to align with stays roughly there.
-      placeInOrder(layer, layer.map((node) => node.order), null);
-      return;
-    }
     let x = 0;
     layer.forEach((node, index) => {
       x = index === 0 ? 0 : x + separation(layer[index - 1], node);
@@ -1668,7 +1775,7 @@ function routeFlows(graph, connections) {
     const target = chain[chain.length - 1];
     const start = { x: source.x, y: source.cy + source.height / 2 };
     const end = { x: target.x, y: target.cy - target.height / 2 };
-    const store = (points) => connections.set(flow.id, reversed ? points.reverse() : points);
+    const store = (points) => connections.set(flow.id, reversed ? offsetEnds(points).reverse() : points);
 
     if (flow.$type === 'fpb:AlternativeFlow' && chain.length === 2) {
       store([start, end]);
@@ -1708,11 +1815,13 @@ function routeFlows(graph, connections) {
       return;
     }
     const below = track(graph, source.level, `side:${flow.id}`);
+    // off the bottom center, where the flows of the next row leave and arrive
+    const off = C.PORT_OFFSET;
     connections.set(flow.id, simplify([
-      { x: source.x, y: source.cy + source.height / 2 },
-      { x: source.x, y: below },
-      { x: target.x, y: below },
-      { x: target.x, y: target.cy + target.height / 2 }
+      { x: source.x + off, y: source.cy + source.height / 2 },
+      { x: source.x + off, y: below },
+      { x: target.x + off, y: below },
+      { x: target.x + off, y: target.cy + target.height / 2 }
     ]));
   });
 
@@ -1729,6 +1838,31 @@ function routeFlows(graph, connections) {
       { x: target.x, y: target.cy - target.height / 2 }
     ]));
   });
+}
+
+/**
+ * A flow drawn upwards (tidy mode) leaves its source at the top and enters
+ * its target from below, where the other flows of those elements arrive and
+ * leave in the middle: its upright end pieces move PORT_OFFSET to the side.
+ */
+function offsetEnds(points) {
+  const result = points.map((point) => ({ x: point.x, y: point.y }));
+  const upright = (a, b) => Math.abs(a.x - b.x) < 0.01;
+  const shift = (i, j) => {
+    result[i].x += C.PORT_OFFSET;
+    result[j].x += C.PORT_OFFSET;
+  };
+  const last = result.length - 1;
+  if (last < 1) {
+    return result;
+  }
+  if (upright(result[0], result[1])) {
+    shift(0, 1);
+  }
+  if (last > 1 && upright(result[last - 1], result[last])) {
+    shift(last - 1, last);
+  }
+  return result;
 }
 
 /** Does an element stand between the two ends of a flow within one row? */
@@ -1830,6 +1964,10 @@ function placeResources(model, graph, bounds, usagePlan, shapes, connections) {
       entry.items.forEach((item) => {
         const { operator, usage } = item;
         const startX = operator.x + sign * operator.width / 2;
+        // tidy mode: a flow in the row may leave this side in the middle
+        const exitY = graph.keep && (graph.side || []).some((flow) => flow.source === operator || flow.target === operator)
+          ? operator.cy + C.PORT_OFFSET
+          : operator.cy;
         const channel = channelX.has(entry) ? channelX.get(entry) : null;
         let points;
         if (!item.blocked) {
@@ -1856,8 +1994,8 @@ function placeResources(model, graph, bounds, usagePlan, shapes, connections) {
           const trackValue = leaveY(item);
           const x = channel === null ? systemEdge + sign * C.RESOURCE_OFFSET / 2 : channel;
           points = [
-            { x: startX, y: operator.cy },
-            { x: detourX, y: operator.cy },
+            { x: startX, y: exitY },
+            { x: detourX, y: exitY },
             { x: detourX, y: trackValue },
             { x, y: trackValue },
             { x, y: entry.y },

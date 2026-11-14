@@ -353,14 +353,61 @@ describe('AutoLayout', () => {
       expect(geometryProblems(laidOut)).toEqual([]);
     });
 
-    it('puts a state of a decomposed process on the border its own flows give', () => {
-      // An older Showcase A: "Geregelter Druck" only arrives in the decomposed
-      // process, but the parent does not connect it to the operator. It used to
-      // land inside the SystemLimit, where the model check calls it misplaced.
-      const file = path.join(__dirname, '..', 'aml', 'oracle', 'expected', 'tojson', 'Showcase-A-WaermetauscherMitRegelung__0.json');
-      const data = layoutImportData(JSON.parse(fs.readFileSync(file, 'utf8')), { mode: 'all' }).data;
-      const child = data.find((entry) => entry.process && entry.process.id.startsWith('6d37cff1'));
-      expect(edgeOf(child, dataByName(child, 'Geregelter Druck').id)).toBe('bottom');
+    // Parent: Raw -> Make -> Heat, Product. Make is decomposed: Raw -> Heat up
+    // -> Hot raw -> Recover heat -> Product, Heat up -> Heat, and the heat is
+    // used inside (Heat -> Recover heat) before it leaves. In the
+    // decomposition the parent's inputs and outputs are the boundary states
+    // (model check B6), whatever the flows inside say.
+    function decomposition(extra = []) {
+      const parent = [
+        { $type: 'fpb:Product', id: 'sIn', name: 'Raw' },
+        { $type: 'fpb:ProcessOperator', id: 'O', name: 'Make', decomposedView: 'child' },
+        { $type: 'fpb:Energy', id: 'sOut', name: 'Heat' },
+        { $type: 'fpb:Product', id: 'sProd', name: 'Product' },
+        { $type: 'fpb:Flow', id: 'p1', sourceRef: 'sIn', targetRef: 'O' },
+        { $type: 'fpb:Flow', id: 'p2', sourceRef: 'O', targetRef: 'sOut' },
+        { $type: 'fpb:Flow', id: 'p3', sourceRef: 'O', targetRef: 'sProd' }
+      ];
+      parent.push({ $type: 'fpb:SystemLimit', id: 'psl', name: 'Parent', elementsContainer: parent.map((d) => d.id) });
+      const child = [
+        { $type: 'fpb:Product', id: 'sIn', name: 'Raw' },
+        { $type: 'fpb:Energy', id: 'sOut', name: 'Heat' },
+        { $type: 'fpb:Product', id: 'sProd', name: 'Product' },
+        { $type: 'fpb:ProcessOperator', id: 'O1', name: 'Heat up' },
+        { $type: 'fpb:ProcessOperator', id: 'O2', name: 'Recover heat' },
+        { $type: 'fpb:Product', id: 'sMid', name: 'Hot raw' },
+        { $type: 'fpb:Flow', id: 'c1', sourceRef: 'sIn', targetRef: 'O1' },
+        { $type: 'fpb:Flow', id: 'c2', sourceRef: 'O1', targetRef: 'sMid' },
+        { $type: 'fpb:Flow', id: 'c3', sourceRef: 'sMid', targetRef: 'O2' },
+        { $type: 'fpb:Flow', id: 'c4', sourceRef: 'O2', targetRef: 'sProd' },
+        { $type: 'fpb:Flow', id: 'c5', sourceRef: 'O1', targetRef: 'sOut' },
+        { $type: 'fpb:Flow', id: 'c6', sourceRef: 'sOut', targetRef: 'O2' },
+        ...extra
+      ];
+      child.push({ $type: 'fpb:SystemLimit', id: 'csl', name: 'Child', elementsContainer: child.map((d) => d.id) });
+      return [
+        { $type: 'fpb:Project', entryPoint: 'parent' },
+        { process: { $type: 'fpb:Process', id: 'parent', elementsContainer: ['psl'] }, elementDataInformation: parent, elementVisualInformation: [] },
+        { process: { $type: 'fpb:Process', id: 'child', elementsContainer: ['csl'], isDecomposedProcessOperator: 'O', parent: 'parent' }, elementDataInformation: child, elementVisualInformation: [] }
+      ];
+    }
+
+    it('keeps the inputs and outputs of the parent operator on the border of the decomposition', () => {
+      const child = layoutImportData(decomposition(), { mode: 'all' }).data[2];
+      expect(edgeOf(child, 'sIn')).toBe('top');
+      // Heat is also used inside, but it is an output of the parent operator
+      expect(edgeOf(child, 'sOut')).toBe('bottom');
+      expect(edgeOf(child, 'sProd')).toBe('bottom');
+    });
+
+    it('leaves a state the parent does not know inside the decomposition', () => {
+      // Compressed air only leaves, but the parent operator has no such input:
+      // on the border it would be a boundary state the parent lacks
+      const child = layoutImportData(decomposition([
+        { $type: 'fpb:Energy', id: 'sAir', name: 'Compressed air' },
+        { $type: 'fpb:Flow', id: 'c7', sourceRef: 'sAir', targetRef: 'O2' }
+      ]), { mode: 'all' }).data[2];
+      expect(edgeOf(child, 'sAir')).toBe('inside');
     });
 
     it('joins the usage lines of one resource in one channel', () => {

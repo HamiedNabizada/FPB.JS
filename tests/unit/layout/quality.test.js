@@ -71,6 +71,7 @@ describe('layout quality (strict)', () => {
     expect(sum('ambiguous')).toBe(0);
     expect(sum('labelHits')).toBe(0);
     expect(sum('labelOverlaps')).toBe(0);
-    expect(sum('bends')).toBeLessThanOrEqual(180);
+    expect(sum('bends')).toBeLessThanOrEqual(178);
+    expect(sum('opposed')).toBe(0);
   });
 });

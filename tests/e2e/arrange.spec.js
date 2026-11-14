@@ -126,6 +126,16 @@ test.describe('Arranging a layer', () => {
     await expect(button(page)).toHaveAttribute('aria-label', 'Tidy up the layer (the arrangement stays)');
   });
 
+  // some edits are confirmed in a dialog and do not go through the command stack
+  test('an edit confirmed in a dialog after tidying makes the next click tidy again', async ({ page }) => {
+    await open(page);
+    await disarrange(page);
+    await button(page).click();
+    await expect(button(page)).toHaveAttribute('aria-label', 'Arrange the layer anew');
+    await page.evaluate(() => window.fpbjs.get('eventBus').fire('confirmation.confirmed', { action: 'test' }));
+    await expect(button(page)).toHaveAttribute('aria-label', 'Tidy up the layer (the arrangement stays)');
+  });
+
   test('works on the layer shown and leaves the other layers as they are', async ({ page }) => {
     await open(page);
     const child = basis[2].process.id;
