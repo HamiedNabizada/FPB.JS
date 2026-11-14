@@ -96,7 +96,7 @@ export function needsLayout(data) {
  * @param {Object} [options]
  * @param {'missing'|'all'|'tidy'} [options.mode='missing'] 'missing' keeps
  *   existing visual information and only adds what is absent, 'all' replaces
- *   it (the strict arrangement after VDI 3682), 'tidy' keeps the arrangement
+ *   it (arranged anew from the flows), 'tidy' keeps the arrangement
  *   of the drawing (rows, left to right order, sides) and tidies it up: no
  *   overlaps, straight and right angled lines, states on the border they sit
  *   on. A process without complete positions is arranged as with 'all'.
@@ -519,7 +519,7 @@ function keepOnCanvas(shapes, connections) {
 }
 
 /**
- * Levels from the flows (strict mode): whether a state sits on the border
+ * Levels from the flows (arranging anew): whether a state sits on the border
  * follows from the flows of this process, the rest by longest path.
  */
 function flowLevels(model, out, incoming, boundaryOrder) {

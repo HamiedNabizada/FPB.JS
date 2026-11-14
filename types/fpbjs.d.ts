@@ -1081,9 +1081,14 @@ export const LayerOverview: any;
 export interface LayoutOptions {
   /**
    * 'missing' (default) keeps existing visual information and only adds what is
-   * absent; 'all' arranges every process from scratch.
+   * absent; 'all' arranges every process from scratch; 'tidy' keeps the
+   * arrangement of the drawing (rows, left to right order, sides of the
+   * resources) and removes overlaps and diagonal lines (since 2.2). A process
+   * without complete positions is arranged as with 'all'.
    */
-  mode?: 'missing' | 'all';
+  mode?: 'missing' | 'all' | 'tidy';
+  /** Only these processes (ids); the others stay as they are (since 2.2) */
+  processes?: string[];
 }
 
 /** Result of layoutImportData */
@@ -1093,7 +1098,7 @@ export interface LayoutResult {
   /** True if any process received new visual information */
   changed: boolean;
   /** Per process: how it was arranged and how many elements were placed */
-  report: { process: string; mode: 'unchanged' | 'connections' | 'incremental' | 'full'; placed: number }[];
+  report: { process: string; mode: 'unchanged' | 'connections' | 'incremental' | 'full' | 'tidy'; placed: number }[];
 }
 
 /**

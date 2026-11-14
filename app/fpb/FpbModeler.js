@@ -65,6 +65,7 @@ import ClipboardModule from './clipboard';
 import AccessibilityModule from './a11y';
 import PreviewModule from './preview';
 import AutosaveModule from './autosave';
+import LayoutModule from './layout';
 
 // the style sheet of the diagram-js package, not an old copy (016b T7, 016c T4)
 import 'diagram-js/assets/diagram-js.css';
@@ -178,6 +179,8 @@ FpbModeler.prototype._modules = [
     ValidationModule,
     AppendModule,
     ClipboardModule,
+    // arranging the layer: tidy up, arrange anew (010a)
+    LayoutModule,
     PreviewModule,
     AccessibilityModule,
     SnappingModule,

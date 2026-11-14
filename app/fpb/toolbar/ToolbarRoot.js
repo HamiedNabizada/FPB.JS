@@ -12,6 +12,7 @@ import { faFolder } from '@fortawesome/free-solid-svg-icons/faFolder';
 import { faFolderOpen } from '@fortawesome/free-solid-svg-icons/faFolderOpen';
 import { faListCheck } from '@fortawesome/free-solid-svg-icons/faListCheck';
 import { faMagnifyingGlass } from '@fortawesome/free-solid-svg-icons/faMagnifyingGlass';
+import { faBroom } from '@fortawesome/free-solid-svg-icons/faBroom';
 import { faMoon } from '@fortawesome/free-solid-svg-icons/faMoon';
 import { sunIcon } from './sunIcon';
 import { faEye } from '@fortawesome/free-solid-svg-icons/faEye';
@@ -218,7 +219,38 @@ function WorkGroup(props) {
         icon={faMagnifyingGlass}
         onClick={() => modeler.get('fpbSearch').open()}
       />
+      <ArrangeButton modeler={modeler} translate={translate} />
     </div>
+  );
+}
+
+/**
+ * Arranging the layer (010a): the first click tidies up and keeps the
+ * arrangement, a second click right after it arranges the layer anew. The
+ * label says what the next click does.
+ */
+function ArrangeButton(props) {
+  const { modeler, translate } = props;
+  const rearrange = modeler.get('fpbRearrange', false);
+  const state = useModelerState(
+    modeler,
+    ['rearrange.changed', 'readOnly.changed', 'layerPanel.processSwitched', 'import.done', 'elements.changed'],
+    () => ({ next: rearrange ? rearrange.nextMode() : 'tidy', enabled: !!(rearrange && rearrange.canRun()) })
+  );
+  if (!rearrange) {
+    return null;
+  }
+  const label = state.next === 'anew'
+    ? translate('Arrange the layer anew')
+    : translate('Tidy up the layer (the arrangement stays)');
+  return (
+    <ToolbarButton
+      id="arrangeButton"
+      label={label}
+      icon={faBroom}
+      disabled={!state.enabled}
+      onClick={() => rearrange.run()}
+    />
   );
 }
 

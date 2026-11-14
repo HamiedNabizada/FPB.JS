@@ -26,6 +26,8 @@ const de = {
   'Show layers': 'Ebenen einblenden',
   'Search all layers': 'Alle Ebenen durchsuchen',
   'Search all layers ({key}+F)': 'Alle Ebenen durchsuchen ({key}+F)',
+  'Tidy up the layer (the arrangement stays)': 'Ebene aufräumen (Anordnung bleibt)',
+  'Arrange the layer anew': 'Ebene neu anordnen',
   'Project': 'Projekt',
   'Switch to Light Mode': 'Helle Darstellung',
   'Switch to Dark Mode': 'Dunkle Darstellung',
@@ -570,6 +572,13 @@ const de = {
   'Search layers': 'Ebenen durchsuchen',
   'unnamed': 'ohne Namen',
   'Height of the sheet': 'Höhe des Blatts',
+
+  // --- arranging a layer (layout/Rearrange.js, 010a) ---
+  'Layer tidied up. Click again to arrange it anew.': 'Ebene aufgeräumt. Ein weiterer Klick ordnet sie ganz neu an.',
+  'The layer is tidy already. Click again to arrange it anew.': 'Die Ebene ist schon aufgeräumt. Ein weiterer Klick ordnet sie ganz neu an.',
+  'Layer arranged anew.': 'Ebene neu angeordnet.',
+  'Arranged anew, the layer looks as before.': 'Neu angeordnet sieht die Ebene aus wie vorher.',
+  '{key}+Z brings the old drawing back.': '{key}+Z holt die alte Zeichnung zurück.',
 
   // --- JSON import (importer/) ---
   'Invalid import data structure': 'Ungültige Struktur der Importdaten',
