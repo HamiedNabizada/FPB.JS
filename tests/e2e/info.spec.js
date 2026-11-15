@@ -4,6 +4,8 @@ import fs from 'fs';
 import path from 'path';
 
 const PACKAGE = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../package.json'), 'utf-8'));
+// a model with parallel and alternative flows, operators below states and a resource
+const MODEL = JSON.parse(fs.readFileSync(path.resolve(__dirname, 'fixtures/temperieren.json'), 'utf-8'));
 
 /**
  * The dialog "FPB.js Information" reworked (033): it keeps its size, About
@@ -114,6 +116,94 @@ test.describe('Information (033)', () => {
     await expect(panel).toContainText('Nabizada, H.; Köcher, A.; Hildebrandt, C.; Fay, A. (2020)');
     await expect(panel).toContainText('In Automation 2020 (pp. 443-454). VDI Verlag.');
     expect(errors).toEqual([]);
+  });
+
+  test('Help leads through the first steps', async ({ page }) => {
+    const { errors } = await start(page);
+    await open(page, 'help');
+    const panel = dialog(page).getByRole('tabpanel');
+    await expect(panel.getByRole('heading', { level: 3 })).toHaveText('First steps');
+    const steps = panel.locator('ol.fpb-info-steps > li');
+    await expect(steps).toHaveCount(6);
+    await expect(steps.first()).toHaveText('Place a system limit on the canvas. It is the first tool on the left.');
+    await expect(steps.first().locator('strong')).toHaveText('system limit');
+    await expect(steps.nth(5)).toContainText('Ctrl+S saves');
+    const issues = panel.getByRole('link', { name: 'Report an issue', exact: true });
+    await expect(issues).toHaveAttribute('href', 'https://github.com/HamiedNabizada/FPB.JS/issues');
+    await expect(issues).toHaveAttribute('rel', 'noopener noreferrer');
+    expect(errors).toEqual([]);
+  });
+
+  // Review Focus 3
+  test('Help in German', async ({ page }) => {
+    await start(page);
+    await page.evaluate(() => window.fpbjs.get('fpbI18n').set('de'));
+    await open(page, 'help');
+    const panel = dialog(page).getByRole('tabpanel');
+    await expect(panel.getByRole('heading', { level: 3 })).toHaveText('Erste Schritte');
+    const steps = panel.locator('ol.fpb-info-steps > li');
+    await expect(steps.first()).toHaveText('Leg eine Systemgrenze auf die Fläche. Sie ist das erste Werkzeug links.');
+    await expect(steps.first().locator('strong')).toHaveText('Systemgrenze');
+    await expect(steps.nth(5)).toContainText('Strg+S speichert');
+    const wide = await panel.evaluate((p) => Array.from(p.querySelectorAll('*')).filter((e) => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflowX !== 'visible').length
+      + (p.scrollWidth > p.clientWidth + 1 ? 1 : 0));
+    expect(wide).toBe(0);
+  });
+
+  // Review Focus 4
+  test('the links of Help work by keyboard', async ({ page }) => {
+    await start(page);
+    await open(page, 'help');
+    const notation = dialog(page).getByRole('button', { name: 'Symbols of VDI 3682', exact: true });
+    await notation.focus();
+    await expect(notation).toBeFocused();
+    await page.keyboard.press('Enter');
+    const tab = dialog(page).getByRole('tab', { name: 'Notation' });
+    await expect(tab).toHaveAttribute('aria-selected', 'true');
+    await expect(tab).toBeFocused();
+    // the link to the issues comes by Tab from the button
+    await dialog(page).getByRole('tab', { name: 'Help' }).click();
+    await dialog(page).getByRole('button', { name: 'Symbols of VDI 3682', exact: true }).focus();
+    await page.keyboard.press('Tab');
+    await expect(dialog(page).getByRole('link', { name: 'Report an issue' })).toBeFocused();
+  });
+
+  // Review Focus 5: what the steps name is there and called so
+  test('the first steps name what the screen shows', async ({ page }) => {
+    await start(page);
+    const first = await page.locator('.djs-palette .entry').first().getAttribute('aria-label');
+    expect(first).toBe('Add System Limit');
+    await new ImportPage(page).import(MODEL);
+    const titles = await page.evaluate(() => {
+      const registry = window.fpbjs.get('elementRegistry');
+      const contextPad = window.fpbjs.get('contextPad');
+      const seen = {};
+      const look = (filter, name) => {
+        seen[name] = registry.filter(filter).map((element) => {
+          contextPad.open(element);
+          const found = Array.from(document.querySelectorAll('.djs-context-pad .entry')).map((e) => e.getAttribute('title') || e.getAttribute('aria-label'));
+          contextPad.close();
+          return found;
+        });
+      };
+      look((e) => e.type === 'fpb:ProcessOperator', 'operators');
+      look((e) => e.type === 'fpb:ParallelFlow' || e.type === 'fpb:AlternativeFlow', 'branchings');
+      return seen;
+    });
+    // step 3 and 4: an element with an open target below offers a connection, a parallel and an alternative one
+    expect(titles.operators.some((t) => t.includes('Connect ProcessOperator with Product, Energy or Information')
+      && t.includes('Parallel Process') && t.includes('Alternative Process'))).toBe(true);
+    // step 3: an operator connects to a technical resource by a usage
+    expect(titles.operators.some((t) => t.includes('Connect Process Operator with a Technical Resource'))).toBe(true);
+    // step 5
+    expect(titles.operators.some((t) => t.includes('Decompose this ProcessOperator'))).toBe(true);
+    // step 4: a branching flow changes its type
+    expect(titles.branchings.length).toBeGreaterThan(0);
+    expect(titles.branchings.every((t) => t.includes('Change type'))).toBe(true);
+    // step 5 and 6: the toolbar
+    await expect(page.getByRole('button', { name: 'Show layers', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Export', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: /^Model check \(VDI 3682\)/ })).toBeVisible();
   });
 
   test('the sentence on flows keeps its distance', async ({ page }) => {

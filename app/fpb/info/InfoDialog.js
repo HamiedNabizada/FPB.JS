@@ -9,8 +9,9 @@ import { faShapes } from '@fortawesome/free-solid-svg-icons/faShapes';
 
 import DialogFrame from '../dialogs/DialogFrame';
 import Icon from '../ui/Icon';
-import { keyboardShortcuts, keyLabel } from './keyboardShortcuts';
+import { keyboardShortcuts, keyLabel, getCtrlKey } from './keyboardShortcuts';
 import { NOTATION, NOTATION_FLOWS } from './notation';
+import { FIRST_STEPS, emphasis } from './firstSteps';
 import { VERSION } from './version';
 
 const TABS = [
@@ -137,15 +138,27 @@ function Shortcuts(props) {
   ];
 }
 
+/** The first steps from an empty canvas to a model (033), then the notation and where to report an issue */
 function Help(props) {
-  const { translate } = props;
+  const { translate, select } = props;
+  const key = keyLabel(getCtrlKey(), translate);
   return [
-    <h3 key="h">{translate('Report Issues')}</h3>,
-    <p key="p">{translate('Found a bug or have a feature request? Please report it on our GitHub repository:')}</p>,
-    <p key="a">
-      <a href="https://github.com/hamiedNabizada/fpb.js/issues" target="_blank" rel="noopener noreferrer">
-        {translate('GitHub Issues')}
-      </a>
+    <h3 key="h">{translate('First steps')}</h3>,
+    <ol key="s" class="fpb-info-steps">
+      {FIRST_STEPS.map((step) => (
+        <li key={step}>
+          {emphasis(translate(step, { key })).map((part, index) => (
+            typeof part === 'string' ? part : <strong key={index}>{part.strong}</strong>
+          ))}
+        </li>
+      ))}
+    </ol>,
+    <p key="l" class="fpb-info-links">
+      <button type="button" class="fpb-info-link-button" onClick={() => select('notation', true)}>
+        {translate('Symbols of VDI 3682')}
+      </button>
+      <span aria-hidden="true"> · </span>
+      <OutLink href={`${REPOSITORY}/issues`}>{translate('Report an issue')}</OutLink>
     </p>
   ];
 }
@@ -244,7 +257,7 @@ export default function InfoDialog(props) {
               tabIndex={0}
               hidden={t.id !== tab}
             >
-              {t.id === tab && <Panel translate={translate} idPrefix={id('panel', t.id)} />}
+              {t.id === tab && <Panel translate={translate} idPrefix={id('panel', t.id)} select={select} />}
             </div>
           );
         })}
