@@ -1,5 +1,9 @@
 import { test, expect } from './support/test';
 import { ImportPage } from './pages/ImportPage';
+import fs from 'fs';
+import path from 'path';
+
+const PACKAGE = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../package.json'), 'utf-8'));
 
 /**
  * The dialog "FPB.js Information" reworked (033): it keeps its size, About
@@ -87,6 +91,29 @@ test.describe('Information (033)', () => {
       return heading ? heading.textContent : null;
     }));
     expect(names).toEqual(['Files', 'Editing', 'Tools', 'Zoom & Navigation', 'Element Movement', 'Canvas Panning', 'Alignment', 'Distribution']);
+  });
+
+  test('About names version, licence, origin and how to cite', async ({ page }) => {
+    const { errors } = await start(page);
+    await open(page, 'about');
+    const panel = dialog(page).getByRole('tabpanel');
+    await expect(panel.getByRole('heading', { level: 3 })).toHaveText(`FPB.js ${PACKAGE.version}`);
+    await expect(panel).toContainText('A tool for formalized process descriptions according to VDI/VDE 3682.');
+    await expect(panel).toContainText('Hamied Nabizada, Helmut-Schmidt-Universität Hamburg');
+    const links = {
+      'MIT licence': 'https://github.com/HamiedNabizada/FPB.JS/blob/master/LICENSE',
+      'Source code on GitHub': 'https://github.com/HamiedNabizada/FPB.JS'
+    };
+    for (const [name, href] of Object.entries(links)) {
+      const link = panel.getByRole('link', { name, exact: true });
+      await expect(link).toHaveAttribute('href', href);
+      await expect(link).toHaveAttribute('target', '_blank');
+      await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+    }
+    await expect(panel.getByRole('heading', { name: 'How to cite' })).toBeVisible();
+    await expect(panel).toContainText('Nabizada, H.; Köcher, A.; Hildebrandt, C.; Fay, A. (2020)');
+    await expect(panel).toContainText('In Automation 2020 (pp. 443-454). VDI Verlag.');
+    expect(errors).toEqual([]);
   });
 
   test('the sentence on flows keeps its distance', async ({ page }) => {

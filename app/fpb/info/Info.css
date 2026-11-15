@@ -124,6 +124,13 @@ dialog.fpb-dialog.fpb-info-dialog {
   color: var(--fpb-accent);
 }
 
+/* About: the paper to cite, small and easy to select (033) */
+.fpb-info-citation {
+  color: var(--fpb-text-muted);
+  font-size: 13px;
+  user-select: text;
+}
+
 .fpb-info-shortcuts {
   width: 100%;
   border-collapse: collapse;

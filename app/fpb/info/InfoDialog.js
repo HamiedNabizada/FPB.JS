@@ -11,6 +11,7 @@ import DialogFrame from '../dialogs/DialogFrame';
 import Icon from '../ui/Icon';
 import { keyboardShortcuts, keyLabel } from './keyboardShortcuts';
 import { NOTATION, NOTATION_FLOWS } from './notation';
+import { VERSION } from './version';
 
 const TABS = [
   { id: 'about', label: markText('About'), icon: faCircleInfo },
@@ -19,12 +20,30 @@ const TABS = [
   { id: 'help', label: markText('Help'), icon: faCircleQuestion }
 ];
 
+const REPOSITORY = 'https://github.com/HamiedNabizada/FPB.JS';
+
+/** A link that opens in a new tab of the browser */
+function OutLink(props) {
+  return <a href={props.href} target="_blank" rel="noopener noreferrer">{props.children}</a>;
+}
+
+/** Version, origin, licence and how to cite (033); names and the title of the paper stay as they are */
 function About(props) {
   const { translate } = props;
   return [
-    <h3 key="h">FPB.js</h3>,
-    <p key="p" class="fpb-info-muted">
-      {translate('A JavaScript library for creating formalized process descriptions according to VDI/VDE 3682 standard.')}
+    <h3 key="h">{`FPB.js ${VERSION}`}</h3>,
+    <p key="p" class="fpb-info-muted">{translate('A tool for formalized process descriptions according to VDI/VDE 3682.')}</p>,
+    <p key="a">Hamied Nabizada, Helmut-Schmidt-Universität Hamburg</p>,
+    <p key="l" class="fpb-info-links">
+      <OutLink href={`${REPOSITORY}/blob/master/LICENSE`}>{translate('MIT licence')}</OutLink>
+      <span aria-hidden="true"> · </span>
+      <OutLink href={REPOSITORY}>{translate('Source code on GitHub')}</OutLink>
+    </p>,
+    <h4 key="c">{translate('How to cite')}</h4>,
+    <p key="q" class="fpb-info-citation">
+      {'Nabizada, H.; Köcher, A.; Hildebrandt, C.; Fay, A. (2020). '}
+      {'Offenes, webbasiertes Werkzeug zur Informationsmodellierung mit formalisierter Prozessbeschreibung. '}
+      {translate('In Automation 2020 (pp. 443-454). VDI Verlag.')}
     </p>
   ];
 }
