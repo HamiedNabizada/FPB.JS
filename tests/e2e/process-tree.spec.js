@@ -380,7 +380,7 @@ test.describe('Information dialog', () => {
     await laden(page);
     const dialog = await oeffnen(page);
     await dialog.getByText('Help', { exact: true }).click();
-    const link = dialog.getByRole('link', { name: 'GitHub Issues' });
+    const link = dialog.getByRole('link', { name: 'Report an issue' });
     await expect(link).toBeVisible();
     await expect(link).toHaveAttribute('href', /github\.com\/.+\/issues/);
     await expect(link).toHaveAttribute('target', '_blank');
@@ -390,7 +390,7 @@ test.describe('Information dialog', () => {
     await page.keyboard.press('Escape');
     await expect(page.getByRole('dialog')).toHaveCount(0);
     const wieder = await oeffnen(page);
-    await expect(wieder.getByRole('link', { name: 'GitHub Issues' })).toBeVisible();
+    await expect(wieder.getByRole('link', { name: 'Report an issue' })).toBeVisible();
   });
 
   test('the dialog is readable in dark mode', async ({ page }) => {
@@ -423,6 +423,6 @@ test.describe('Information dialog', () => {
     await expect(dialog.getByRole('tab', { name: 'About' })).toBeFocused();
     await page.keyboard.press('ArrowUp');
     await expect(dialog.getByRole('tab', { name: 'Help' })).toHaveAttribute('aria-selected', 'true');
-    await expect(dialog.getByRole('tabpanel')).toContainText('Report Issues');
+    await expect(dialog.getByRole('tabpanel')).toContainText('First steps');
   });
 });
