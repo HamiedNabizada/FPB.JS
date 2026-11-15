@@ -274,7 +274,6 @@ const de = {
   'Connects a technical resource with the process operator that uses it.': 'Verbindet eine Technische Ressource mit dem Prozessoperator, der sie nutzt.',
   'Parallel and alternative flows have no symbols of their own: parallel flows share part of their way, alternative flows run apart.': 'Parallele und alternative Flüsse haben keine eigenen Symbole: Parallele Flüsse teilen ein Stück ihres Wegs, alternative Flüsse laufen auseinander.',
   'Available Keyboard Shortcuts': 'Verfügbare Tastenkürzel',
-  'Use these keyboard shortcuts to navigate:': 'Mit diesen Tastenkürzeln kommst du schneller voran:',
   'Key Combination': 'Tasten',
   'Description': 'Beschreibung',
   'Report Issues': 'Fehler melden',

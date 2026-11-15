@@ -76,21 +76,34 @@ function Notation(props) {
   ];
 }
 
+/**
+ * The heads of the columns: drawn above the first group only, the other
+ * groups keep them for screen readers (033)
+ */
+function ShortcutHead(props) {
+  const { translate, drawn } = props;
+  const head = (text) => (drawn
+    ? <th scope="col">{text}</th>
+    : <th scope="col" class="fpb-info-quiet"><span class="fpb-info-visually-hidden">{text}</span></th>);
+  return (
+    <thead>
+      <tr>
+        {head(translate('Key Combination'))}
+        {head(translate('Description'))}
+      </tr>
+    </thead>
+  );
+}
+
 function Shortcuts(props) {
-  const { translate } = props;
+  const { translate, idPrefix } = props;
   return [
     <h3 key="h">{translate('Available Keyboard Shortcuts')}</h3>,
-    <p key="p" class="fpb-info-muted">{translate('Use these keyboard shortcuts to navigate:')}</p>,
-    ...keyboardShortcuts.map((section) => (
+    ...keyboardShortcuts.map((section, index) => (
       <section key={section.category} class="fpb-info-section">
-        <h4>{translate(section.category)}</h4>
-        <table class="fpb-info-shortcuts">
-          <thead>
-            <tr>
-              <th scope="col">{translate('Key Combination')}</th>
-              <th scope="col">{translate('Description')}</th>
-            </tr>
-          </thead>
+        <h4 id={`${idPrefix}-group-${index}`}>{translate(section.category)}</h4>
+        <table class="fpb-info-shortcuts" aria-labelledby={`${idPrefix}-group-${index}`}>
+          <ShortcutHead translate={translate} drawn={index === 0} />
           <tbody>
             {section.items.map((item, index) => (
               <tr key={index}>
@@ -209,9 +222,10 @@ export default function InfoDialog(props) {
               id={id('panel', t.id)}
               class="fpb-info-panel"
               aria-labelledby={id('tab', t.id)}
+              tabIndex={0}
               hidden={t.id !== tab}
             >
-              {t.id === tab && <Panel translate={translate} />}
+              {t.id === tab && <Panel translate={translate} idPrefix={id('panel', t.id)} />}
             </div>
           );
         })}

@@ -1,9 +1,26 @@
 /* "FPB.js Information" (016e V6): tabs on the left, the content on the
    right; on a narrow screen the tabs sit on top */
+/* the dialog keeps its size across the tabs; title and tabs stand still,
+   only the open tab scrolls (033) */
+dialog.fpb-dialog.fpb-info-dialog {
+  height: min(600px, calc(100vh - 64px));
+}
+
+.fpb-info-dialog .fpb-dialog-card {
+  height: 100%;
+}
+
+.fpb-info-dialog .fpb-dialog-body {
+  display: flex;
+  overflow: hidden;
+}
+
 .fpb-info {
   display: flex;
+  flex: 1 1 auto;
   gap: 20px;
-  min-height: 320px;
+  min-width: 0;
+  min-height: 0;
 }
 
 .fpb-info-tabs {
@@ -57,6 +74,32 @@
 .fpb-info-panel {
   flex: 1 1 auto;
   min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 4px;
+  /* holds the clipped heads, so they do not widen the dialog */
+  position: relative;
+}
+
+.fpb-info-panel:focus-visible {
+  outline: 2px solid var(--fpb-accent);
+  outline-offset: 1px;
+}
+
+/* read by screen readers, not drawn: the heads of the shortcut tables after
+   the first (033) */
+.fpb-info-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.fpb-info-shortcuts th.fpb-info-quiet {
+  padding: 0;
+  border: 0;
 }
 
 .fpb-info-panel h3 {
@@ -165,7 +208,8 @@
   font-size: 13px;
 }
 
-.fpb-notation-flows {
+/* beats .fpb-dialog-body p (033) */
+.fpb-info-panel .fpb-notation-flows {
   margin-top: 14px;
 }
 
