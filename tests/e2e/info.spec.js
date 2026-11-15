@@ -1,5 +1,6 @@
 import { test, expect } from './support/test';
 import { ImportPage } from './pages/ImportPage';
+import { openLibraryPage, createModeler, libraryBuilt } from './library/libPage';
 import fs from 'fs';
 import path from 'path';
 
@@ -148,6 +149,18 @@ test.describe('Information (033)', () => {
     const wide = await panel.evaluate((p) => Array.from(p.querySelectorAll('*')).filter((e) => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflowX !== 'visible').length
       + (p.scrollWidth > p.clientWidth + 1 ? 1 : 0));
     expect(wide).toBe(0);
+  });
+
+  // final review, Important 2: the plugin opens and saves itself and lists the findings itself
+  test('Help in a host without files and without the list of findings names only the export', async ({ page }) => {
+    expect(libraryBuilt(), 'dist/fpbjs.js is missing, run `npm run build:lib` first').toBe(true);
+    await openLibraryPage(page);
+    await createModeler(page, { panels: true, options: { files: false, validation: { list: false } } });
+    await page.evaluate(() => window.fpb.get('fpbInfo').open('help'));
+    const steps = page.locator('dialog.fpb-info-dialog[open] ol.fpb-info-steps > li');
+    await expect(steps).toHaveCount(6);
+    await expect(steps.nth(5)).toHaveText('Export puts the model out as an image, as a PDF or as a file for other tools.');
+    await expect(steps.nth(5).locator('strong')).toHaveText('Export');
   });
 
   // Review Focus 4

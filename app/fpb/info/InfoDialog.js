@@ -11,7 +11,7 @@ import DialogFrame from '../dialogs/DialogFrame';
 import Icon from '../ui/Icon';
 import { keyboardShortcuts, keyLabel, getCtrlKey } from './keyboardShortcuts';
 import { NOTATION, NOTATION_FLOWS } from './notation';
-import { FIRST_STEPS, emphasis } from './firstSteps';
+import { FIRST_STEPS, lastStep, emphasis } from './firstSteps';
 import { VERSION } from './version';
 
 const TABS = [
@@ -140,14 +140,16 @@ function Shortcuts(props) {
 
 /** The first steps from an empty canvas to a model (033), then the notation and where to report an issue */
 function Help(props) {
-  const { translate, select } = props;
+  const { translate, select, offers } = props;
   const key = keyLabel(getCtrlKey(), translate);
+  const steps = FIRST_STEPS.map((step) => translate(step, { key }))
+    .concat(lastStep(offers).map((part) => translate(part, { key })).join(' '));
   return [
     <h3 key="h">{translate('First steps')}</h3>,
     <ol key="s" class="fpb-info-steps">
-      {FIRST_STEPS.map((step) => (
-        <li key={step}>
-          {emphasis(translate(step, { key })).map((part, index) => (
+      {steps.map((step, number) => (
+        <li key={number}>
+          {emphasis(step).map((part, index) => (
             typeof part === 'string' ? part : <strong key={index}>{part.strong}</strong>
           ))}
         </li>
@@ -188,7 +190,7 @@ function useNarrow() {
  * WAI-ARIA tabs pattern, the arrow keys move between them and select.
  */
 export default function InfoDialog(props) {
-  const { close, titleId, translate, initialTab, onTab } = props;
+  const { close, titleId, translate, initialTab, onTab, offers = { check: true, save: true } } = props;
   const [tab, setTab] = useState(initialTab);
   const narrow = useNarrow();
   const tabRefs = useRef({});
@@ -257,7 +259,7 @@ export default function InfoDialog(props) {
               tabIndex={0}
               hidden={t.id !== tab}
             >
-              {t.id === tab && <Panel translate={translate} idPrefix={id('panel', t.id)} select={select} />}
+              {t.id === tab && <Panel translate={translate} idPrefix={id('panel', t.id)} select={select} offers={offers} />}
             </div>
           );
         })}
