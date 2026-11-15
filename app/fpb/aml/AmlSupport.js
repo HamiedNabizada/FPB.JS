@@ -3,6 +3,7 @@ import { serializeModel } from '../export/serializeModel.js';
 import { findForeignLinks, buildFpdElementIndex, amlLinkList } from './foreignLinks.js';
 import AmlLinks from '../context-pad/AmlLinks';
 import { isAmlText } from './detect.js';
+import { readingNotes } from './readingNotes.js';
 
 /**
  * AutomationML import and export (feature 028).
@@ -232,7 +233,10 @@ AmlSupport.prototype.importAml = function (text, options = {}) {
     // the document is loaded already: index and overview now, and a note for
     // the import report where to find what the file carries beyond FPD
     this._prebuilt = { source: amlSource, ...describe(amlIndex, doc, ih, found, amlSource) };
-    this._eventBus.fire('aml.importNotes', { notes: importNotes(this._prebuilt.overview, this._translate) });
+    // what the mapper changed while reading (B26), then what the file carries beyond FPD
+    this._eventBus.fire('aml.importNotes', {
+      notes: readingNotes(result.warnings, this._translate).concat(importNotes(this._prebuilt.overview, this._translate))
+    });
 
     this._eventBus.fire('FPBJS.import', {
       data: JSON.parse(result.value),

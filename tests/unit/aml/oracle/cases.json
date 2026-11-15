@@ -1058,6 +1058,187 @@
       ]
     },
     {
+      "kind": "find",
+      "id": "limits",
+      "aml": "inputs/generated/limits.aml",
+      "hierarchies": [
+        {
+          "id": "{2cedb963-3703-41ac-ae99-5d5f52c2367e}",
+          "name": "FPD_Batch_Production"
+        },
+        {
+          "id": null,
+          "name": "FPD_Cleaning"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "kind": "tojson",
+      "id": "limits__0",
+      "aml": "inputs/generated/limits.aml",
+      "hierarchy": 0,
+      "expected": "expected/tojson/limits__0.json",
+      "warnings": [
+        "Process \u0027Wirkstoff dosieren\u0027 has no system limit; FPB.js adds one around its states and operators.",
+        "Process \u0027Wirkstoffl\u00F6sung herstellen\u0027 has 2 system limits; FPB.js keeps the first (\u0027Wirkstoffl\u00F6sung herstellen\u0027) and leaves out the others."
+      ]
+    },
+    {
+      "kind": "foreignlinks",
+      "id": "limits__0",
+      "aml": "inputs/generated/limits.aml",
+      "hierarchy": 0,
+      "expected": "expected/foreignlinks/limits__0.json",
+      "warnings": []
+    },
+    {
+      "kind": "update",
+      "id": "limits__0__same",
+      "aml": "inputs/generated/limits.aml",
+      "hierarchy": 0,
+      "json": "inputs/generated/update/limits__0__same.json",
+      "expected": "expected/update/limits__0__same.aml",
+      "warnings": [
+        "UpdateInPlace summary: updated=16, added=1, connection-waypoints-updated=11, connections-added=0, processes-added=0, sub-processes-removed=0, removed-element-orphans=1, removed-connection-orphans=0, unmatched-skipped=0."
+      ]
+    },
+    {
+      "kind": "update",
+      "id": "limits__0__rename",
+      "aml": "inputs/generated/limits.aml",
+      "hierarchy": 0,
+      "json": "inputs/generated/update/limits__0__rename.json",
+      "expected": "expected/update/limits__0__rename.aml",
+      "warnings": [
+        "UpdateInPlace summary: updated=16, added=1, connection-waypoints-updated=11, connections-added=0, processes-added=0, sub-processes-removed=0, removed-element-orphans=1, removed-connection-orphans=0, unmatched-skipped=0."
+      ]
+    },
+    {
+      "kind": "update",
+      "id": "limits__0__delete-state",
+      "aml": "inputs/generated/limits.aml",
+      "hierarchy": 0,
+      "json": "inputs/generated/update/limits__0__delete-state.json",
+      "expected": "expected/update/limits__0__delete-state.aml",
+      "warnings": [
+        "UpdateInPlace summary: updated=14, added=1, connection-waypoints-updated=9, connections-added=0, processes-added=0, sub-processes-removed=0, removed-element-orphans=3, removed-connection-orphans=2, unmatched-skipped=0."
+      ]
+    },
+    {
+      "kind": "tojson",
+      "id": "limits__1",
+      "aml": "inputs/generated/limits.aml",
+      "hierarchy": 1,
+      "expected": "expected/tojson/limits__1.json",
+      "warnings": []
+    },
+    {
+      "kind": "foreignlinks",
+      "id": "limits__1",
+      "aml": "inputs/generated/limits.aml",
+      "hierarchy": 1,
+      "expected": "expected/foreignlinks/limits__1.json",
+      "warnings": []
+    },
+    {
+      "kind": "update",
+      "id": "limits__1__same",
+      "aml": "inputs/generated/limits.aml",
+      "hierarchy": 1,
+      "json": "inputs/generated/update/limits__1__same.json",
+      "expected": "expected/update/limits__1__same.aml",
+      "warnings": [
+        "Process \u002745db3170-16d4-42c1-9d2d-7c8351c87c2d\u0027 has no SystemLimit.",
+        "Process \u002745db3170-16d4-42c1-9d2d-7c8351c87c2d\u0027 has no ProcessOperator.",
+        "UpdateInPlace summary: updated=0, added=0, connection-waypoints-updated=0, connections-added=0, processes-added=0, sub-processes-removed=0, removed-element-orphans=0, removed-connection-orphans=0, unmatched-skipped=0."
+      ]
+    },
+    {
+      "kind": "find",
+      "id": "limits-resources",
+      "aml": "inputs/generated/limits-resources.aml",
+      "hierarchies": [
+        {
+          "id": "{2cedb963-3703-41ac-ae99-5d5f52c2367e}",
+          "name": "FPD_Batch_Production"
+        },
+        {
+          "id": null,
+          "name": "FPD_Cleaning"
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "kind": "tojson",
+      "id": "limits-resources__0",
+      "aml": "inputs/generated/limits-resources.aml",
+      "hierarchy": 0,
+      "expected": "expected/tojson/limits-resources__0.json",
+      "warnings": [
+        "InternalLink \u0027Wirkstoff_to_Wirkstoffl\u00F6sungherstellen\u0027 skipped: interface \u0027{54ecc7c9-d9b3-45b5-b187-7d9dc8d49d51}\u0027 not found.",
+        "InternalLink \u0027Hilfsstoff_to_Wirkstoffl\u00F6sungherstellen\u0027 skipped: interface \u0027{d55ea22a-b3f2-4809-b318-9c81650f4663}\u0027 not found.",
+        "InternalLink \u0027Wirkstoffl\u00F6sungherstellen_to_Wirkstoffl\u00F6sung\u0027 skipped: interface \u0027{33901c20-754e-42dd-b8fb-50de8bc3113a}\u0027 not found.",
+        "InternalLink \u0027Wirkstoffl\u00F6sungherstellen_uses_Mixer_1\u0027 skipped: interface \u0027{06741b38-6dce-4228-b898-02832cd00222}\u0027 not found.",
+        "Process \u0027ea9a190d-0dbb-990a-90bd-d6d285dfc3ed\u0027: parent PO \u0027ea9a190d-0dbb-990a-90bd-d6d285dfc3ed\u0027 not found in any process \u2014 parenting to entry process."
+      ]
+    },
+    {
+      "kind": "foreignlinks",
+      "id": "limits-resources__0",
+      "aml": "inputs/generated/limits-resources.aml",
+      "hierarchy": 0,
+      "expected": "expected/foreignlinks/limits-resources__0.json",
+      "warnings": []
+    },
+    {
+      "kind": "update",
+      "id": "limits-resources__0__same",
+      "aml": "inputs/generated/limits-resources.aml",
+      "hierarchy": 0,
+      "json": "inputs/generated/update/limits-resources__0__same.json",
+      "expected": "expected/update/limits-resources__0__same.aml",
+      "warnings": [
+        "Process \u002749cb8063-fd55-4fe8-aca3-2051e548e6a2\u0027 has no SystemLimit.",
+        "Process \u002749cb8063-fd55-4fe8-aca3-2051e548e6a2\u0027 has no ProcessOperator.",
+        "Cannot decompose: parent PO raw=\u0027ea9a190d-0dbb-990a-90bd-d6d285dfc3ed\u0027 bare=\u0027ea9a190d-0dbb-990a-90bd-d6d285dfc3ed\u0027 not found in elementIndex (size=15). Sample keys: [\u0027094604f2-665e-419a-8ced-88bdba83ae76\u0027, \u00275c40ba22-7b7a-6681-1049-653941328e38\u0027, \u00274f0097f9-f677-2a9d-20a1-5dbd51931766\u0027, \u0027879b55a2-ec20-e6a7-e9eb-894c9ed3bc7b\u0027, \u0027ddeae75d-f0af-bd58-bf29-a02d68bf4ebd\u0027, \u0027240a5e21-4e06-eb1a-7f03-6630c9ec6984\u0027, \u002770421b99-689b-41ea-a30f-e78d0bc5780c\u0027, \u00275ce3daa5-6397-58ec-d271-ea1b6ab05660\u0027, \u2026].",
+        "Flow \u0027c56a47ef-031b-f7d8-e629-66eea2d10109\u0027 endpoints changed but could not be recreated.",
+        "Flow \u00278353d090-9e50-765c-9d80-949577592828\u0027 endpoints changed but could not be recreated.",
+        "Flow \u0027377efa54-1789-1146-ebaf-f9b09bae9b1c\u0027 endpoints changed but could not be recreated.",
+        "UpdateInPlace summary: updated=9, added=0, connection-waypoints-updated=4, connections-added=0, processes-added=0, sub-processes-removed=0, removed-element-orphans=3, removed-connection-orphans=4, unmatched-skipped=3."
+      ]
+    },
+    {
+      "kind": "tojson",
+      "id": "limits-resources__1",
+      "aml": "inputs/generated/limits-resources.aml",
+      "hierarchy": 1,
+      "expected": "expected/tojson/limits-resources__1.json",
+      "warnings": []
+    },
+    {
+      "kind": "foreignlinks",
+      "id": "limits-resources__1",
+      "aml": "inputs/generated/limits-resources.aml",
+      "hierarchy": 1,
+      "expected": "expected/foreignlinks/limits-resources__1.json",
+      "warnings": []
+    },
+    {
+      "kind": "update",
+      "id": "limits-resources__1__same",
+      "aml": "inputs/generated/limits-resources.aml",
+      "hierarchy": 1,
+      "json": "inputs/generated/update/limits-resources__1__same.json",
+      "expected": "expected/update/limits-resources__1__same.aml",
+      "warnings": [
+        "Process \u002745db3170-16d4-42c1-9d2d-7c8351c87c2d\u0027 has no SystemLimit.",
+        "Process \u002745db3170-16d4-42c1-9d2d-7c8351c87c2d\u0027 has no ProcessOperator.",
+        "UpdateInPlace summary: updated=0, added=0, connection-waypoints-updated=0, connections-added=0, processes-added=0, sub-processes-removed=0, removed-element-orphans=0, removed-connection-orphans=0, unmatched-skipped=0."
+      ]
+    },
+    {
       "kind": "derive",
       "id": "subprocess:abc",
       "method": "DeriveSubProcessId",

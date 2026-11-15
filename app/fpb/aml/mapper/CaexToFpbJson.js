@@ -1,6 +1,7 @@
 import { system } from 'amlengine-js';
 
 import { newGuid } from './environment';
+import { deriveSystemLimitId } from './ids';
 import { FpbTypes, IdentificationSchema, getElementMetadata } from './types';
 import { ElementToSuc, SucToElement, stripAlias, InterfaceToFlow, StateTypes } from './mappings';
 import { getRefObjOrDerived } from './references';
@@ -262,15 +263,17 @@ function parseProcess(
   // Interface map for link resolution
   const interfaceMap = new Map();
 
-  // Process SystemLimit first
+  // Process SystemLimit first. FPB.js has exactly one per process; a file
+  // from outside may have more (the first counts) or none (one is added
+  // below, B26).
   let systemLimitId = null;
-  let systemLimitIE = null;
+  const systemLimitIEs = [];
   for (const ie of processIE.internalElement) {
     if (stripAlias(ie.refBaseSystemUnitPath) === ElementToSuc.get(FpbTypes.SystemLimit)) {
-      systemLimitIE = ie;
-      break;
+      systemLimitIEs.push(ie);
     }
   }
+  const systemLimitIE = systemLimitIEs.length ? systemLimitIEs[0] : null;
 
   if (systemLimitIE != null) {
     const slName = parseShortName(systemLimitIE) ?? systemLimitIE.name ?? 'SystemLimit';
@@ -290,6 +293,11 @@ function parseProcess(
       slVisual.type = FpbTypes.SystemLimit;
       slVisual.markers = {};
       elementVisualInformation.push(slVisual);
+    }
+
+    if (systemLimitIEs.length > 1) {
+      warnings.push(`Process '${processIE.name ?? ''}' has ${String(systemLimitIEs.length)} system limits; ` +
+        `FPB.js keeps the first ('${slName}') and leaves out the others.`);
     }
   }
 
@@ -591,6 +599,21 @@ function parseProcess(
       'an FPD type).');
   }
 
+  // No system limit, but states or operators: they belong into one, and
+  // FPB.js builds nothing that no container names (B26). The id is derived
+  // from the process, so the next import and an update agree.
+  if (systemLimitId == null && elementsContainerIds.length > 0) {
+    systemLimitId = deriveSystemLimitId(processId);
+    elementDataInformation.unshift({
+      $type: FpbTypes.SystemLimit,
+      id: systemLimitId,
+      elementsContainer: [],
+      name: processIE.name ?? 'SystemLimit'
+    });
+    warnings.push(`Process '${processIE.name ?? ''}' has no system limit; ` +
+      'FPB.js adds one around its states and operators.');
+  }
+
   // Update SystemLimit's elementsContainer
   if (systemLimitId != null) {
     const sl = elementDataInformation.find((e) => e.id === systemLimitId) ?? null;
@@ -604,13 +627,13 @@ function parseProcess(
     process: {
       $type: FpbTypes.Process,
       id: processId,
-      elementsContainer: systemLimitId != null
-        ? [systemLimitId].concat(
-          elementDataInformation
-            .filter((e) => e.$type === FpbTypes.TechnicalResource
-              || e.$type === FpbTypes.Usage)
-            .map((e) => e.id))
-        : [],
+      // Without a system limit the technical resources stay (B26): that is
+      // all FPB.js lets one place outside of one.
+      elementsContainer: (systemLimitId != null ? [systemLimitId] : []).concat(
+        elementDataInformation
+          .filter((e) => e.$type === FpbTypes.TechnicalResource
+            || e.$type === FpbTypes.Usage)
+          .map((e) => e.id)),
       isDecomposedProcessOperator: parentPOId ?? '',
       consistsOfStates: stateIds,
       consistsOfSystemLimit: systemLimitId ?? '',

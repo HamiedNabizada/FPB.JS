@@ -1,0 +1,30 @@
+[
+  {
+    "elementId": "49cb8063-fd55-4fe8-aca3-2051e548e6a2",
+    "elementName": "Wirkstoffl\u00F6sung herstellen",
+    "links": [
+      {
+        "link": "Wirkstoff_to_Wirkstoffl\u00F6sungherstellen",
+        "owner": "Wirkstoffl\u00F6sung herstellen"
+      },
+      {
+        "link": "Hilfsstoff_to_Wirkstoffl\u00F6sungherstellen",
+        "owner": "Wirkstoffl\u00F6sung herstellen"
+      },
+      {
+        "link": "Wirkstoffl\u00F6sungherstellen_to_Wirkstoffl\u00F6sung",
+        "owner": "Wirkstoffl\u00F6sung herstellen"
+      }
+    ]
+  },
+  {
+    "elementId": "b31975c5-75fe-39b2-8c93-92d58bd497b2",
+    "elementName": "Mixer_1",
+    "links": [
+      {
+        "link": "Wirkstoffl\u00F6sungherstellen_uses_Mixer_1",
+        "owner": "Wirkstoffl\u00F6sung herstellen"
+      }
+    ]
+  }
+]

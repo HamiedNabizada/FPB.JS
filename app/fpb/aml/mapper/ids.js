@@ -119,6 +119,14 @@ export function deriveSubProcessId(parentPoBareId) {
   return nameBasedId('fpd-subprocess-of:' + parentPoBareId);
 }
 
+/**
+ * DeriveSystemLimitId of CaexToFpbJson: the system limit the import adds to a
+ * process without one (B26), without braces like the other ids of the JSON
+ */
+export function deriveSystemLimitId(processBareId) {
+  return nameBasedId('fpd-system-limit-of:' + processBareId).slice(1, -1);
+}
+
 /** DeriveBoundaryStateId: the sub-process copy of a boundary state */
 export function deriveBoundaryStateId(sharedStateBareId, subProcessBareId) {
   if (!sharedStateBareId) {

@@ -573,6 +573,13 @@ const de = {
   'unnamed': 'ohne Namen',
   'Height of the sheet': 'Höhe des Blatts',
 
+  // --- reading an AML file (aml/readingNotes.js, B26) ---
+  'The layer "{process}" has {count} system limits. FPB.js keeps the first.': 'Die Ebene „{process}“ hat {count} Systemgrenzen. FPB.js übernimmt die erste.',
+  'Exporting as AML writes only the first back into the file.': 'Ein Export als AML schreibt nur die erste zurück in die Datei.',
+  'The layer "{process}" has no system limit. FPB.js put one around its states and operators.': 'Die Ebene „{process}“ hat keine Systemgrenze. FPB.js hat eine um ihre States und Operatoren gelegt.',
+  'Exporting as AML writes it into the file.': 'Ein Export als AML schreibt sie in die Datei.',
+  'Note from reading the AML file': 'Hinweis beim Lesen der AML-Datei',
+
   // --- arranging a layer (layout/Rearrange.js, 010a) ---
   'Layer tidied up. Click again to arrange it anew.': 'Ebene aufgeräumt. Ein weiterer Klick ordnet sie ganz neu an.',
   'The layer is tidy already. Click again to arrange it anew.': 'Die Ebene ist schon aufgeräumt. Ein weiterer Klick ordnet sie ganz neu an.',

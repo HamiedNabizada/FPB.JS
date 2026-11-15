@@ -58,6 +58,7 @@ foreach (var file in jsonInputs)
 amlInputs.Add(BuildMixed(Path.Combine(inputs, "aml", "Showcase-A-WaermetauscherMitRegelung.aml"), Path.Combine(inputs, "json", "fpbjs-temperieren.json"), Path.Combine(generated, "mixed.aml")));
 amlInputs.Add(BuildWithoutFpd(Path.Combine(generated, "no-fpd.aml")));
 amlInputs.Add(BuildLinks(Path.Combine(inputs, "aml", "Showcase-A-WaermetauscherMitRegelung.aml"), Path.Combine(generated, "links.aml")));
+amlInputs.AddRange(BuildLimits(Path.Combine(inputs, "aml", "Showcase-B-PharmaChargeUndReinigung.aml"), Path.Combine(generated, "limits.aml"), Path.Combine(generated, "limits-resources.aml")));
 
 // 3. AML -> JSON per FPD hierarchy, and 4. updates with edited JSON.
 foreach (var file in amlInputs)
@@ -501,6 +502,36 @@ string BuildLinks(string showcase, string file)
 
     Save(doc, file);
     return file;
+}
+
+// B26: process views FPB.js cannot draw. limits.aml: the top process of
+// Showcase B with a second system limit, a lower process without one.
+// limits-resources.aml: the top process with its technical resources only, no
+// system limit. Fixed ids, so the files stay the same from run to run.
+List<string> BuildLimits(string showcase, string file, string resourcesFile)
+{
+    string Suc(InternalElementType ie) => FpbMappings.StripAlias(ie.RefBaseSystemUnitPath);
+    bool Is(InternalElementType ie, string type) => Suc(ie) == FpbMappings.ElementToSuc[type];
+    List<InternalElementType> Processes(CAEXDocument d) => CaexToFpbJson.FindFpdInstanceHierarchies(d)[0]
+        .InternalElement.Where(ie => Is(ie, FpbTypes.Process)).ToList();
+
+    var doc = CAEXDocument.LoadFromString(ReadAml(showcase));
+    var processes = Processes(doc);
+    var top = processes.First(p => string.IsNullOrEmpty(p.GetRefObjOrDerived()));
+    var lower = processes.First(p => p != top);
+    var first = top.InternalElement.First(ie => Is(ie, FpbTypes.SystemLimit));
+    var second = top.InternalElement.Append("Zweite Systemgrenze");
+    second.ID = "{00000000-0000-4000-8000-b26000000001}";
+    second.RefBaseSystemUnitPath = first.RefBaseSystemUnitPath;
+    lower.InternalElement.First(ie => Is(ie, FpbTypes.SystemLimit)).Remove();
+    Save(doc, file);
+
+    var bare = CAEXDocument.LoadFromString(ReadAml(showcase));
+    var bareTop = Processes(bare).First(p => string.IsNullOrEmpty(p.GetRefObjOrDerived()));
+    foreach (var ie in bareTop.InternalElement.Where(ie => !Is(ie, FpbTypes.TechnicalResource) && !Is(ie, FpbTypes.Process)).ToList())
+        ie.Remove();
+    Save(bare, resourcesFile);
+    return [file, resourcesFile];
 }
 
 string BuildWithoutFpd(string file)

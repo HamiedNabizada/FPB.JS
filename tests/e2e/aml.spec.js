@@ -24,6 +24,8 @@ const inputs = path.join(__dirname, '..', 'unit', 'aml', 'oracle', 'inputs');
 const read = (rel) => fs.readFileSync(path.join(inputs, rel), 'utf8');
 const MIXED = read('generated/mixed.aml');
 const NO_FPD = read('generated/no-fpd.aml');
+// B26: Showcase B with a second system limit on the top layer and none on a lower one
+const LIMITS = read('generated/limits.aml');
 const LINKED_STATE = '8891b025-4d01-3179-be62-74c48ee6c819';
 
 async function start(page) {
@@ -501,6 +503,30 @@ test.describe('AutomationML import and export', () => {
     await expect(report).toContainText('elements carry more from the AML file');
     await expect(report).toContainText('Abgekühltes Medium');
     await expect(report).toContainText('"AML (read only)" in the properties panel');
+  });
+
+  // B26: FPB.js cannot hold two system limits or content without one; the
+  // import used to drop the second and left a layer without one empty
+  test('a layer with two system limits keeps the first, one without gets one, and the report says so', async ({ page }) => {
+    const { fehler } = await start(page);
+    await importAml(page, LIMITS, 'Limits.aml', 'FPD_Batch_Production');
+
+    const report = page.locator('[data-id="import.report"]');
+    await expect(report).toContainText('has 2 system limits. FPB.js keeps the first.');
+    await expect(report).toContainText('The layer "Wirkstoff dosieren" has no system limit.');
+
+    // every layer has one system limit, and the one that had none shows its content inside it
+    const layers = await page.evaluate(() => {
+      const fpbjs = window.fpbjs;
+      fpbjs.get('eventBus').fire('dataStore.updateAll', {});
+      return fpbjs.getProcesses().filter((p) => p.process).map((p) => ({
+        limits: p.elementDataInformation.filter((d) => d.$type === 'fpb:SystemLimit').length,
+        inside: (p.elementDataInformation.find((d) => d.$type === 'fpb:SystemLimit') || { elementsContainer: [] }).elementsContainer.length
+      }));
+    });
+    expect(layers.map((l) => l.limits)).toEqual(layers.map(() => 1));
+    expect(layers.every((l) => l.inside > 0)).toBe(true);
+    expect(fehler).toEqual([]);
   });
 
   test('the AML file overview lists the whole file and jumps to an element on another layer', async ({ page }) => {
