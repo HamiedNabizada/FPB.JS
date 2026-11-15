@@ -185,6 +185,7 @@ Start.prototype._show = function () {
       ctrlKey={keyLabel(getCtrlKey(), this._translate)}
       onOpen={() => injector.get('fpbFiles').open()}
       onNotation={() => injector.get('fpbInfo').open('notation')}
+      onFirstSteps={() => injector.get('fpbInfo').open('help')}
       examples={this.examples()}
       loading={this._loading}
       onExample={(example) => this.openExample(example)}

@@ -133,6 +133,14 @@
   font-size: 12px;
 }
 
+/* First steps and the notation: two quiet buttons in a row (033) */
+.fpb-start-help {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 18px;
+}
+
+.fpb-start-first-steps,
 .fpb-start-notation {
   padding-left: 0;
   padding-right: 0;

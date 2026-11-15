@@ -67,6 +67,20 @@ test.describe('Start card', () => {
     await expect(info.getByRole('tab', { name: 'Notation' })).toHaveAttribute('aria-selected', 'true');
   });
 
+  // 033: the card leads to the first steps in Help
+  test('First steps opens Help, beside the link to the notation', async ({ page }) => {
+    await start(page);
+    const steps = page.locator(`${CARD} .fpb-start-first-steps`);
+    await expect(steps).toHaveText('First steps');
+    const a = await steps.boundingBox();
+    const b = await page.locator(`${CARD} .fpb-start-notation`).boundingBox();
+    expect(Math.abs(a.y - b.y)).toBeLessThanOrEqual(2);
+    await steps.click();
+    const info = page.locator('dialog.fpb-info-dialog[open]');
+    await expect(info.getByRole('tab', { name: 'Help' })).toHaveAttribute('aria-selected', 'true');
+    await expect(info.getByRole('heading', { name: 'First steps' })).toBeVisible();
+  });
+
   // Review Focus 2
   test('the first element can be placed where the card stands', async ({ page }) => {
     await start(page);
