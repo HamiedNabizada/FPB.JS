@@ -135,6 +135,25 @@ test.describe('Model as a link (035)', () => {
     await expect(page.locator('.fpb-notification', { hasText: 'This file holds no FPB.js model.' })).toHaveCount(0);
   });
 
+  // final review, minors 3 and 7
+  test('an empty model gives no link; the message goes once a link can be made', async ({ page }) => {
+    await page.setViewportSize({ width: 1400, height: 900 });
+    await new ImportPage(page).goto();
+    await page.evaluate(() => window.fpbjs.get('fpbFiles').export());
+    await page.locator(`${DIALOG} #exportFormat-link`).check();
+    await expect(page.locator(`${DIALOG} .fpb-export-error`)).toContainText('The model is empty: there is no process to export.');
+    await expect(page.locator(`${DIALOG} [data-answer=export]`)).toBeDisabled();
+
+    // a model arrives behind the dialog; the next link replaces the message
+    await page.evaluate((data) => new Promise((resolve) => {
+      window.fpbjs.get('eventBus').once('import.done', resolve);
+      window.fpbjs.get('eventBus').fire('FPBJS.import', { data });
+    }), clone());
+    await page.locator(`${DIALOG} #exportLayout`).setChecked(false);
+    await expect(page.locator(`${DIALOG} textarea.fpb-share-link`)).toHaveValue(/#m=1/);
+    await expect(page.locator(`${DIALOG} .fpb-export-error`)).toHaveCount(0);
+  });
+
   test('a broken link says so and leaves the canvas empty', async ({ page }) => {
     await page.goto('/#m=1brokenbroken');
     await page.waitForFunction(() => window.fpbjs && window.fpbjs.get);

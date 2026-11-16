@@ -18,6 +18,10 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const SHORT = /^~[0-9a-z]+$/;
 const FORMAT = 'deflate';
 
+// unpacked, a model never needs more: a file may have 50 MB (MAX_FILE_SIZE);
+// a crafted link or picture that unpacks to more is refused, not unpacked
+export const MAX_UNPACKED = 100 * 1024 * 1024;
+
 /** Every string value of a JSON value through `change`, keys stay */
 function mapStrings(value, change) {
   if (typeof value === 'string') {
@@ -145,9 +149,36 @@ export function deflate(bytes) {
   return through(bytes, new CompressionStream(FORMAT));
 }
 
-/** The bytes of deflate back */
-export function inflate(bytes) {
-  return through(bytes, new DecompressionStream(FORMAT));
+/**
+ * The bytes of deflate back, at most `limit` of them; more rejects.
+ *
+ * @param {Uint8Array} bytes
+ * @param {number} [limit]
+ * @return {Promise<Uint8Array>}
+ */
+export async function inflate(bytes, limit = MAX_UNPACKED) {
+  const reader = new Blob([bytes]).stream().pipeThrough(new DecompressionStream(FORMAT)).getReader();
+  const parts = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) {
+      break;
+    }
+    total += value.length;
+    if (total > limit) {
+      await reader.cancel();
+      throw new Error('The packed model is too large.');
+    }
+    parts.push(value);
+  }
+  const out = new Uint8Array(total);
+  let at = 0;
+  parts.forEach((part) => {
+    out.set(part, at);
+    at += part.length;
+  });
+  return out;
 }
 
 /**

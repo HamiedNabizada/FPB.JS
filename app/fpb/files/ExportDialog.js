@@ -46,6 +46,8 @@ export default function ExportDialog(props) {
     let current = true;
     setLink(null);
     setCopied(false);
+    // a message of an earlier try goes with the new one
+    setError(null);
     files._shareLink(layout).then((made) => {
       if (current) {
         setLink(made);

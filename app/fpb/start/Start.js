@@ -121,7 +121,9 @@ Start.prototype.openExample = function (example) {
   this._update();
   return fetch(example.url).then((response) => {
     if (!response.ok) {
-      throw new Error(translate('The server answered {status}.', { status: String(response.status) }));
+      // the message is shown to the user: German too (final review of 2.2)
+      const answer = translate('The server answered {status}.', { status: String(response.status) });
+      throw new Error(answer);
     }
     return response.text();
   }).then((text) => {

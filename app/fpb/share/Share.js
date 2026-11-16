@@ -1,4 +1,6 @@
 import { serializeModel } from '../export/serializeModel.js';
+import { validateFileName } from '../files/fileName.js';
+import { MAX_FILE_SIZE } from '../files/readModelFile.js';
 import { encodeModel, decodeModel } from './codec.js';
 
 /**
@@ -51,6 +53,10 @@ Share.prototype.base = function () {
 Share.prototype.link = function (options) {
   const layout = !options || options.layout !== false;
   this._fpbjs.get('eventBus').fire('dataStore.updateAll', {});
+  // like XML, AML and PDF: an empty model gives no link that fails on opening
+  if (!(this._fpbjs.getProcesses() || []).some((entry) => entry && entry.process)) {
+    return Promise.reject(new Error(this._translate('The model is empty: there is no process to export.')));
+  }
   const data = JSON.parse(serializeModel(this._fpbjs.getProcesses(), { withLayout: layout, indent: 0 }));
   return encodeModel(data).then((code) => this.base() + '#m=' + code);
 };
@@ -67,7 +73,8 @@ Share.prototype.openFromLocation = function (location) {
   if (!where) {
     return Promise.resolve(false);
   }
-  if (!location) {
+  const own = !location;
+  if (own) {
     this._listen();
   }
   const packed = /^#m=([^&]*)/.exec(where.hash || '');
@@ -75,18 +82,15 @@ Share.prototype.openFromLocation = function (location) {
   if (!packed && !address) {
     return Promise.resolve(false);
   }
-  this._clearAddress(where);
+  // the page's own address only; a location the host passes stays its own
+  if (own) {
+    this._clearAddress(where);
+  }
 
   const translate = this._translate;
   const file = packed
     ? decodeModel(packed[1]).then((data) => new File([JSON.stringify(data)], projectName(data) + '.json'))
-    : fetch(address).then((response) => {
-      if (!response.ok) {
-        throw new Error(translate('The server answered {status}.', { status: String(response.status) }));
-      }
-      // as bytes: a picture that carries the model (034) is no text
-      return response.blob();
-    }).then((blob) => new File([blob], fileNameOf(address)));
+    : this._load(address, where);
 
   return file.then((opened) => this._injector.get('fpbFiles').openFile(opened), (error) => {
     this._injector.get('fpbNotifications').show({
@@ -100,6 +104,35 @@ Share.prototype.openFromLocation = function (location) {
     });
     return false;
   });
+};
+
+/**
+ * The file at an address of ?open=, relative to the page: only http and
+ * https, without cookies or other credentials, at most 50 MB as the server
+ * announces it (a picture that carries the model is read as bytes, 034).
+ */
+Share.prototype._load = function (address, where) {
+  const translate = this._translate;
+  let target = null;
+  try {
+    target = new URL(address, where.href || (typeof window !== 'undefined' ? window.location.href : undefined));
+  } catch (error) {
+    target = null;
+  }
+  if (!target || (target.protocol !== 'http:' && target.protocol !== 'https:')) {
+    return Promise.reject(new Error(translate('Only http and https addresses can be opened.')));
+  }
+  return fetch(target.href, { credentials: 'omit' }).then((response) => {
+    if (!response.ok) {
+      const answer = translate('The server answered {status}.', { status: String(response.status) });
+      throw new Error(answer);
+    }
+    if (Number(response.headers.get('content-length')) > MAX_FILE_SIZE) {
+      const tooLarge = translate('The file is larger than 50 MB.');
+      throw new Error(tooLarge);
+    }
+    return response.blob();
+  }).then((blob) => new File([blob], fileNameOf(target.href)));
 };
 
 /** A link pasted into the address of the open page opens its model */
@@ -134,7 +167,8 @@ Share.prototype._clearAddress = function (where) {
 function projectName(data) {
   const project = Array.isArray(data) ? data.find((entry) => entry && entry.$type === 'fpb:Project') : null;
   const name = project && typeof project.name === 'string' ? project.name.trim() : '';
-  return name || 'model';
+  // cleaned like every file name (forbidden characters, length)
+  return name ? validateFileName(name).sanitized : 'model';
 }
 
 /** The last part of an address, as the name of the opened file */
