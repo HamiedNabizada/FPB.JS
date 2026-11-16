@@ -1,4 +1,5 @@
 import { test, expect } from './support/test';
+import fs from 'fs';
 import { ImportPage } from './pages/ImportPage';
 import { openLibraryPage, createModeler, libraryBuilt } from './library/libPage';
 import basis from './fixtures/temperieren.json';
@@ -108,6 +109,30 @@ test.describe('Model as a link (035)', () => {
     await page.waitForFunction(() => window.fpbjs && window.fpbjs.get);
     await expect.poll(async () => (await content(page)).layers).toBe(2);
     await expect.poll(() => page.url()).toBe('http://localhost:3001/');
+  });
+
+  // final review, Important 1: a QR code in a paper pointing at the figure in a repository (034 + 035)
+  test('?open= opens a PNG online that carries the model', async ({ page }) => {
+    await loaded(page);
+    await page.evaluate(() => window.fpbjs.get('fpbFiles').export());
+    await page.locator(`${DIALOG} #exportFormat-png`).check();
+    await page.locator(`${DIALOG} #exportEmbed`).check();
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      page.locator(`${DIALOG} [data-answer=export]`).click()
+    ]);
+    const bytes = fs.readFileSync(await download.path());
+    await page.route('https://models.example.org/figure.png', (route) => route.fulfill({
+      status: 200,
+      contentType: 'image/png',
+      headers: { 'access-control-allow-origin': '*' },
+      body: bytes
+    }));
+    await page.goto('about:blank');
+    await page.goto('/?open=' + encodeURIComponent('https://models.example.org/figure.png'));
+    await page.waitForFunction(() => window.fpbjs && window.fpbjs.get);
+    await expect.poll(async () => (await content(page)).layers).toBe(2);
+    await expect(page.locator('.fpb-notification', { hasText: 'This file holds no FPB.js model.' })).toHaveCount(0);
   });
 
   test('a broken link says so and leaves the canvas empty', async ({ page }) => {

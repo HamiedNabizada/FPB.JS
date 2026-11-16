@@ -84,8 +84,9 @@ Share.prototype.openFromLocation = function (location) {
       if (!response.ok) {
         throw new Error(translate('The server answered {status}.', { status: String(response.status) }));
       }
-      return response.text();
-    }).then((text) => new File([text], fileNameOf(address)));
+      // as bytes: a picture that carries the model (034) is no text
+      return response.blob();
+    }).then((blob) => new File([blob], fileNameOf(address)));
 
   return file.then((opened) => this._injector.get('fpbFiles').openFile(opened), (error) => {
     this._injector.get('fpbNotifications').show({

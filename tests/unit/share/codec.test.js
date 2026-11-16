@@ -104,6 +104,17 @@ describe('encodeModel / decodeModel', () => {
     expect(await decodeModel(code)).toEqual(model);
   });
 
+  // final review: a value a user typed that looks like an id must not change
+  it('keep a value that looks like a UUID but is no id of the model', async () => {
+    const model = JSON.parse(JSON.stringify(EXAMPLE));
+    const typed = '0f8fad5b-d9cb-469f-a165-70867728950e';
+    model[1].elementDataInformation[0].longName = typed;
+    const back = await decodeModel(await encodeModel(model));
+    expect(back[1].elementDataInformation[0].longName).toBe(typed);
+    // the ids of the elements are new all the same
+    expect(back[1].elementDataInformation[0].id).not.toBe(model[1].elementDataInformation[0].id);
+  });
+
   it('refuse an unknown version and a broken code', async () => {
     await expect(decodeModel('9abc')).rejects.toThrow(/not a model of FPB.js/);
     await expect(decodeModel('1%%%')).rejects.toThrow(/not a model of FPB.js/);

@@ -6,7 +6,9 @@
  *
  * The ids of FPB.js are UUIDs, which hardly pack; a model travels with short
  * ones ("~0", "~1", ...) and gets new UUIDs where it arrives, as pasted
- * elements do. A model with a text that already looks like a short id
+ * elements do. Only UUIDs that are the `id` of something in the model are
+ * shortened, wherever they stand (references); a value a user typed that
+ * merely looks like a UUID stays as it is. A model with a text that already looks like a short id
  * travels with its ids as they are, so nothing is mixed up.
  *
  * A code starts with its version: "1" short ids, "0" ids as they are.
@@ -34,6 +36,23 @@ function mapStrings(value, change) {
   return value;
 }
 
+/** The UUIDs that are the `id` of an object of a JSON value */
+function idsOf(value, found = new Set()) {
+  if (Array.isArray(value)) {
+    value.forEach((entry) => idsOf(entry, found));
+  } else if (value && typeof value === 'object') {
+    Object.keys(value).forEach((key) => {
+      const entry = value[key];
+      if (key === 'id' && typeof entry === 'string' && UUID.test(entry)) {
+        found.add(entry);
+      } else {
+        idsOf(entry, found);
+      }
+    });
+  }
+  return found;
+}
+
 /** Does any string value of a JSON value match? */
 function anyString(value, test) {
   if (typeof value === 'string') {
@@ -59,9 +78,10 @@ export function shortenIds(data) {
   if (anyString(data, (text) => SHORT.test(text))) {
     return { data, shortened: false };
   }
+  const known = idsOf(data);
   const ids = new Map();
   const shortened = mapStrings(data, (text) => {
-    if (!UUID.test(text)) {
+    if (!known.has(text)) {
       return text;
     }
     if (!ids.has(text)) {
