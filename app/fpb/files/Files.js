@@ -175,6 +175,13 @@ Files.prototype.readFile = function (file) {
           details: translate('The selected file could not be parsed: {message}', { message: error.message })
         };
       });
+    }, (error) => {
+      // unreadable or damaged: a model is there, exporting again does not help
+      const unreadable = {
+        message: translate('The picture could not be read'),
+        details: (error && error.message) || null
+      };
+      throw unreadable;
     });
   }
   return readText(file).then(

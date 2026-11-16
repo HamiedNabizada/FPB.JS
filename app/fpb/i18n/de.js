@@ -365,6 +365,7 @@ const de = {
   'Please select a valid JSON (.json), XML (.xml) or AutomationML (.aml) file, or a picture with its model (.png, .svg, .pdf)': 'Wähle eine gültige JSON- (.json), XML- (.xml) oder AutomationML-Datei (.aml) oder ein Bild mit Modell (.png, .svg, .pdf)',
   'Please select a valid JSON (.json) or XML (.xml) file, or a picture with its model (.png, .svg, .pdf)': 'Wähle eine gültige JSON- (.json) oder XML-Datei (.xml) oder ein Bild mit Modell (.png, .svg, .pdf)',
   'This file holds no FPB.js model.': 'Diese Datei enthält kein FPB.js-Modell.',
+  'The picture could not be read': 'Das Bild ließ sich nicht lesen',
   'Export the picture again with "Write the model into the file".': 'Exportiere das Bild noch einmal mit „Modell in die Datei schreiben“.',
   'Write the model into the file': 'Modell in die Datei schreiben',
   'Dropped into FPB.js later, the picture opens as a model to edit. The file then holds all layers, characteristics and values.': 'Zieht man das Bild später in FPB.js, lässt es sich weiter bearbeiten. Die Datei enthält dann alle Ebenen, Merkmale und Werte.',

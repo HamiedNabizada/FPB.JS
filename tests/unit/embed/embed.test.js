@@ -93,6 +93,24 @@ describe('PDF (XMP)', () => {
   });
 });
 
+/** A PNG with the model whose compressed text is damaged in the middle */
+async function damagedPng() {
+  const png = await insertPngText(PNG, 'fpbjs', MODEL.repeat(20));
+  const at = Buffer.from(png).indexOf('iTXt') + 4 + 'fpbjs'.length + 5 + 20;
+  png.fill(0xff, at, at + 12);
+  return png;
+}
+
+describe('damaged models', () => {
+
+  it('are reported as damaged, not taken for a picture without a model', async () => {
+    await expect(readPngText(await damagedPng(), 'fpbjs')).rejects.toThrow('The model in the picture is damaged.');
+    await expect(extractModel(new File([await damagedPng()], 'model.png'))).rejects.toThrow(Error);
+    const svg = insertSvgModel('<svg xmlns="http://www.w3.org/2000/svg"></svg>', 'AAAAAAAAAAAA');
+    await expect(extractModel(new File([svg], 'model.svg'))).rejects.toThrow(Error);
+  });
+});
+
 describe('extractModel', () => {
 
   it('reads the model of a PNG, an SVG and a PDF file, null without one', async () => {

@@ -96,6 +96,19 @@ test.describe('Pictures that carry the model (034)', () => {
     await expect(page.locator('.fpb-notification', { hasText: 'This file holds no FPB.js model.' })).toBeVisible();
   });
 
+  // final review of 2.2, minor 5: damaged is not "no model"
+  test('a picture whose model is damaged says it could not be read', async ({ page }) => {
+    await loaded(page);
+    await chooseFormat(page, 'png');
+    await page.locator(`${DIALOG} #exportEmbed`).check();
+    const file = await download(page);
+    const at = file.bytes.indexOf('iTXt') + 4 + 'fpbjs'.length + 5 + 40;
+    file.bytes.fill(0xff, at, at + 16);
+    expect(await openFile(page, file)).toBe(false);
+    await expect(page.locator('.fpb-notification', { hasText: 'The picture could not be read' })).toBeVisible();
+    await expect(page.locator('.fpb-notification', { hasText: 'This file holds no FPB.js model.' })).toHaveCount(0);
+  });
+
   // Review Focus 1: Save must not write JSON into the picture
   test('after opening a picture, saving goes to a new JSON file', async ({ page }) => {
     await loaded(page);

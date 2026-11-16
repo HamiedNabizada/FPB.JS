@@ -101,8 +101,9 @@ export async function insertPngText(bytes, keyword, text) {
 }
 
 /**
- * The text of the iTXt block with `keyword`, or null (no PNG, no block, a
- * block that cannot be read).
+ * The text of the iTXt block with `keyword`, or null when there is no such
+ * block (or no PNG). A block that is there but cannot be read rejects: the
+ * picture carries a model, damaged.
  *
  * @param {Uint8Array} bytes
  * @param {string} keyword
@@ -135,7 +136,7 @@ export async function readPngText(bytes, keyword) {
       const body = data.subarray(at);
       return new TextDecoder('utf-8', { fatal: true }).decode(compressed ? await inflate(body) : body);
     } catch (error) {
-      return null;
+      throw new Error('The model in the picture is damaged.');
     }
   }
   return null;

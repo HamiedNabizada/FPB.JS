@@ -36,28 +36,26 @@ export async function embedModel(format, content, modelText) {
 }
 
 /**
- * The JSON of the model a picture carries, or null.
+ * The JSON of the model a picture carries, or null when it carries none.
+ * Rejects when the file cannot be read or its model is damaged, so that
+ * the user is not sent to export it again (final review of 2.2).
  *
  * @param {File|Blob} file with a name ending in .png, .svg or .pdf
  * @return {Promise<string|null>}
  */
 export async function extractModel(file) {
   const name = String(file.name || '').toLowerCase();
-  try {
-    if (name.endsWith('.svg')) {
-      const packed = readSvgModel(await file.text());
-      return packed ? await unpackText(packed) : null;
-    }
-    const bytes = new Uint8Array(await file.arrayBuffer());
-    if (name.endsWith('.png')) {
-      return await readPngText(bytes, PNG_KEYWORD);
-    }
-    if (name.endsWith('.pdf')) {
-      const packed = readPdfModel(bytes);
-      return packed ? await unpackText(packed) : null;
-    }
-  } catch (error) {
-    return null;
+  if (name.endsWith('.svg')) {
+    const packed = readSvgModel(await file.text());
+    return packed ? unpackText(packed) : null;
+  }
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  if (name.endsWith('.png')) {
+    return readPngText(bytes, PNG_KEYWORD);
+  }
+  if (name.endsWith('.pdf')) {
+    const packed = readPdfModel(bytes);
+    return packed ? unpackText(packed) : null;
   }
   return null;
 }
