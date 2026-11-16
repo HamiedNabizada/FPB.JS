@@ -26,7 +26,9 @@ export const CONTEXT_PAD_ICONS = {
   COMPOSE: 'context-pad-icon-fpbcompose',
   SWITCH_UP: 'context-pad-icon-fpbswitchup',
   CHANGE_TYPE: 'context-pad-icon-fpbchangetype',
-  APPEND: 'context-pad-icon-fpbappend'
+  APPEND: 'context-pad-icon-fpbappend',
+  // added to the class of an entry that is shown but not offered (036)
+  UNAVAILABLE: 'fpb-entry-unavailable'
 };
 
 // Flow Types and Hints
@@ -77,6 +79,13 @@ export const TOOLTIP_KEYS = {
   ALTERNATIVE_FLOW: markText('Alternative Flow'),
   CHANGE_TYPE: markText('Change type'),
   APPEND: markText('Append a connected element below')
+};
+
+// Why an entry is shown grey instead of hidden (036): no free target below
+export const UNAVAILABLE_REASONS = {
+  NO_OPERATOR_BELOW: markText('No free process operator below this state. The process runs from top to bottom: place one lower down.'),
+  NO_STATE_BELOW: markText('No free state below this operator. The process runs from top to bottom: place one lower down.'),
+  NO_RESOURCE: markText('No free technical resource. Place one outside the system limit.')
 };
 
 // Layout Constants

@@ -247,6 +247,29 @@ test.describe('Information (033)', () => {
     await expect(page.getByRole('button', { name: /^Model check \(VDI 3682\)/ })).toBeVisible();
   });
 
+  // final review of 033, minor 4: renaming a German word of the screen must not leave Help wrong
+  test('every bold word of the German first steps is found on the screen', async ({ page }) => {
+    await start(page);
+    await page.evaluate(() => window.fpbjs.get('fpbI18n').set('de'));
+    await new ImportPage(page).import(MODEL);
+    const screen = await page.evaluate(() => {
+      const fpb = window.fpbjs;
+      const contextPad = fpb.get('contextPad');
+      const label = (e) => e.getAttribute('aria-label') || e.getAttribute('title') || e.textContent || '';
+      const texts = Array.from(document.querySelectorAll('.djs-palette .entry, .fpb-toolbar button')).map(label);
+      fpb.get('elementRegistry').filter((e) => e.type !== 'label' && e.type !== 'fpb:Process').forEach((element) => {
+        contextPad.open(element);
+        texts.push(...Array.from(document.querySelectorAll('.djs-context-pad .entry')).map(label));
+        contextPad.close();
+      });
+      return texts.join('\n').toLowerCase();
+    });
+    await open(page, 'help');
+    const words = await dialog(page).locator('ol.fpb-info-steps strong').allTextContents();
+    expect(words).toEqual(['Systemgrenze', 'Nutzung', 'Typ ändern', 'Dekomponieren', 'Ebenen', 'Modellprüfung', 'Exportieren']);
+    words.forEach((word) => expect(screen, word).toContain(word.toLowerCase()));
+  });
+
   test('the sentence on flows keeps its distance', async ({ page }) => {
     await start(page);
     await open(page, 'notation');

@@ -11,7 +11,8 @@ import {
   ENTRY_GROUPS, 
   ENTRY_IDS, 
   TOOLTIP_KEYS,
-  FLOW_TYPES 
+  FLOW_TYPES,
+  UNAVAILABLE_REASONS
 } from './ContextPadConstants';
 import { canChangeType, CHANGE_TYPE_MENU } from '../replace/ChangeTypeMenuProvider';
 import { APPEND_MENU } from '../append/FpbAppend';
@@ -51,6 +52,7 @@ export default function FpbContextPadProvider(
   this._fpbDelete = injector.get('fpbDelete');
   this._popupMenu = injector.get('popupMenu', false);
   this._fpbAppend = injector.get('fpbAppend', false);
+  this._notifications = injector.get('fpbNotifications', false);
 
   // the pad and its menus close when the language changes; opened again
   // they speak the new one (016h V3)
@@ -122,6 +124,30 @@ FpbContextPadProvider.prototype.getContextPadEntries = function (element) {
   
   // Get clean element type for tooltips using utility
   const elementType = typeName(element.type, translate);
+
+  /**
+   * An entry shown grey instead of hidden (036): its name and why it is not
+   * offered; a click (or a tap, touch has no hover) tells the reason and
+   * does nothing else
+   */
+  const notifications = this._notifications;
+  function unavailable(id, className, name, reasonKey) {
+    const reason = translate(reasonKey);
+    return {
+      [id]: {
+        group: ENTRY_GROUPS.EDIT,
+        className: className + ' ' + CONTEXT_PAD_ICONS.UNAVAILABLE,
+        title: name + '. ' + reason,
+        action: {
+          click: function () {
+            if (notifications) {
+              notifications.show({ key: 'contextPad.unavailable', type: 'info', message: reason });
+            }
+          }
+        }
+      }
+    };
+  }
   
   // No ContextPad for labels
   if (element.type === ELEMENT_TYPES.LABEL) {
@@ -199,6 +225,13 @@ FpbContextPadProvider.prototype.getContextPadEntries = function (element) {
 
   // ContextPad for States (Product, Information, Energy)
   if (is(element, ELEMENT_TYPES.STATE)) {
+    // Nothing free below: one grey entry says why (036); an output on the
+    // lower border ends the process and stays without one
+    if (element.outgoing.length === 0 && noOfElementsUnderTheSource(element, processOperators) === 0 &&
+        !(systemLimit && checkIfOnSystemBorder(systemLimit, element) === 'onBottomBorder')) {
+      assign(pad, unavailable(ENTRY_IDS.CONNECT, CONTEXT_PAD_ICONS.CONNECT,
+        translate(TOOLTIP_KEYS.CONNECT_WITH_PROCESS_OPERATOR, { type: elementType }), UNAVAILABLE_REASONS.NO_OPERATOR_BELOW));
+    }
     // Show all connection types if no outgoing flows and ProcessOperators available below
     if (element.outgoing.length === 0 && noOfElementsUnderTheSource(element, processOperators) > 0) {
       assign(pad, {
@@ -293,6 +326,9 @@ FpbContextPadProvider.prototype.getContextPadEntries = function (element) {
           }
         }
       });
+    } else {
+      assign(pad, unavailable(ENTRY_IDS.CONNECT, CONTEXT_PAD_ICONS.CONNECT,
+        translate(TOOLTIP_KEYS.CONNECT_WITH_STATES, { type: elementType }), UNAVAILABLE_REASONS.NO_STATE_BELOW));
     }
     if (technicalResourcesAvailable(element, technicalResources)) {
       assign(pad, {
@@ -306,6 +342,9 @@ FpbContextPadProvider.prototype.getContextPadEntries = function (element) {
           }
         }
       });
+    } else {
+      assign(pad, unavailable(ENTRY_IDS.CONNECT_USAGE, CONTEXT_PAD_ICONS.USAGE,
+        translate(TOOLTIP_KEYS.CONNECT_PROCESS_OPERATOR_WITH_TR), UNAVAILABLE_REASONS.NO_RESOURCE));
     }
     // Show decompose button only if ProcessOperator has at least one input and one output
     if (ElementTypeUtils.canDecompose(element, noOfUsageConnections)) {

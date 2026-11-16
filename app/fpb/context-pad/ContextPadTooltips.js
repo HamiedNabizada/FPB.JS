@@ -76,5 +76,9 @@ ContextPadTooltips.prototype._moveTitles = function (container) {
       entry.setAttribute('aria-label', title);
       entry.removeAttribute('title');
     }
+    // shown grey with its reason, not offered (036)
+    if (entry.classList.contains('fpb-entry-unavailable')) {
+      entry.setAttribute('aria-disabled', 'true');
+    }
   });
 };

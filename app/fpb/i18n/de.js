@@ -99,6 +99,9 @@ const de = {
   'Compose SystemLimit': 'Systemgrenze komponieren',
   'Alternative Flow': 'Alternativer Fluss',
   'Change type': 'Typ ändern',
+  'No free process operator below this state. The process runs from top to bottom: place one lower down.': 'Unter diesem Zustand liegt kein freier Prozessoperator. Der Prozess läuft von oben nach unten: Setz einen weiter unten hin.',
+  'No free state below this operator. The process runs from top to bottom: place one lower down.': 'Unter diesem Operator liegt kein freier Zustand. Der Prozess läuft von oben nach unten: Setz einen weiter unten hin.',
+  'No free technical resource. Place one outside the system limit.': 'Keine freie technische Ressource. Setz eine außerhalb der Systemgrenze hin.',
   'Append a connected element below': 'Verbundenes Element darunter anhängen',
   'Applying the diagram to the AML file removes them.': 'Das Übernehmen des Diagramms in die AML-Datei entfernt sie.',
 
