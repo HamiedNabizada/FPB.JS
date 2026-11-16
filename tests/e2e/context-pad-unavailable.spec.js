@@ -76,7 +76,7 @@ test.describe('Context pad: why a connection is not offered (036)', () => {
     const grey = (await entries(page, ids.operator)).filter((e) => e.unavailable);
     expect(grey.map((e) => e.label)).toEqual([
       expect.stringContaining('No free state below this operator. The process runs from top to bottom: place one lower down.'),
-      expect.stringContaining('No free technical resource. Place one outside the system limit.')
+      expect.stringContaining('No technical resource yet. Place one outside the system limit.')
     ]);
   });
 

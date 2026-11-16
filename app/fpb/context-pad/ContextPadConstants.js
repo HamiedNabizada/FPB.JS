@@ -89,7 +89,7 @@ export const TOOLTIP_KEYS = {
 export const UNAVAILABLE_REASONS = {
   NO_OPERATOR_BELOW: markText('No free process operator below this state. The process runs from top to bottom: place one lower down.'),
   NO_STATE_BELOW: markText('No free state below this operator. The process runs from top to bottom: place one lower down.'),
-  NO_RESOURCE: markText('No free technical resource. Place one outside the system limit.')
+  NO_RESOURCE: markText('No technical resource yet. Place one outside the system limit.')
 };
 
 // Layout Constants

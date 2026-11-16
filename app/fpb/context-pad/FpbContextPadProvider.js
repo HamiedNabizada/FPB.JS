@@ -343,7 +343,9 @@ FpbContextPadProvider.prototype.getContextPadEntries = function (element) {
           }
         }
       });
-    } else {
+    } else if (!technicalResources || technicalResources.length === 0) {
+      // grey only while the layer has no resource at all; an operator that
+      // already uses every one has nothing to explain (036, user 2026-11-16)
       assign(pad, unavailable(ENTRY_IDS.CONNECT_USAGE, CONTEXT_PAD_ICONS.USAGE,
         translate(TOOLTIP_KEYS.CONNECT_PROCESS_OPERATOR_WITH_TR), UNAVAILABLE_REASONS.NO_RESOURCE));
     }

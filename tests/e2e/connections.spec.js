@@ -120,11 +120,9 @@ test.describe('Connection Lifecycle', () => {
     await modeler.connectElements(POSITIONS.processOperator, 'connect_usage', POSITIONS.technicalResource);
     expect(await modeler.countConnections()).toBe(1);
 
-    // the only resource is taken (B13: every resource counted as free): the
-    // entry is no longer offered, it stays grey with its reason (036)
-    await modeler.openContextPadByType('fpb:ProcessOperator');
-    await expect(page.locator('.djs-context-pad .entry[data-action="connect_usage"]')).toHaveClass(/fpb-entry-unavailable/);
-    await expect(page.locator('.djs-context-pad .entry[data-action="connect_usage"]')).toHaveAttribute('aria-label', /No free technical resource/);
+    // the only resource is taken (B13: every resource counted as free); a
+    // grey entry comes only while the layer has no resource at all (036)
+    expect(await modeler.getContextPadActionsByType('fpb:ProcessOperator')).not.toContain('connect_usage');
   });
 
   test('creates Usage connection from TechnicalResource to PO', async ({ page }) => {
