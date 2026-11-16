@@ -2,7 +2,7 @@
 import { describeErrorsAndWarnings } from '../validation/FpbValidation';
 import { translateMessage } from '../i18n/language';
 import { h } from '@bpmn-io/properties-panel/preact';
-import { useState } from '@bpmn-io/properties-panel/preact/hooks';
+import { useEffect, useState } from '@bpmn-io/properties-panel/preact/hooks';
 
 import DialogFrame from '../dialogs/DialogFrame';
 import { validateFileName } from './fileName';
@@ -20,7 +20,7 @@ const PICTURE_NAMES = { svg: 'SVG', png: 'PNG', pdf: 'PDF' };
  * is reloaded. A successful export closes the dialog, an error stays in it.
  */
 export default function ExportDialog(props) {
-  const { files, translate, close, titleId, initial, amlSource, aml, eventName, check, hasSelection, hasLayersBelow } = props;
+  const { files, translate, close, titleId, initial, amlSource, aml, eventName, check, hasSelection, hasLayersBelow, shareLink, shareBase } = props;
   const [format, setFormat] = useState(initial.format);
   const [scope, setScope] = useState(initial.scope);
   const [layout, setLayout] = useState(initial.layout);
@@ -28,6 +28,30 @@ export default function ExportDialog(props) {
   const [fileName, setFileName] = useState(initial.fileName);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
+  // the link of the model (035): packed again when the layout choice changes
+  const [link, setLink] = useState(null);
+  const [copied, setCopied] = useState(false);
+  const isLink = format === 'link';
+  useEffect(() => {
+    if (!isLink) {
+      return undefined;
+    }
+    let current = true;
+    setLink(null);
+    setCopied(false);
+    files._shareLink(layout).then((made) => {
+      if (current) {
+        setLink(made);
+      }
+    }, (exception) => {
+      if (current) {
+        setError(translate('Export failed: {message}', { message: (exception && exception.message) || translate('Unknown error') }));
+      }
+    });
+    return () => {
+      current = false;
+    };
+  }, [isLink, layout]);
 
   const remember = (changes) => files._rememberExport(changes);
   const choose = (setter, key) => (value) => {
@@ -44,7 +68,24 @@ export default function ExportDialog(props) {
   const sendsEvent = !!eventName && isData && to === 'event';
   const nameCheck = validateFileName(fileName);
 
+  const copyLink = () => {
+    if (!link) {
+      return;
+    }
+    setError(null);
+    const clipboard = typeof navigator !== 'undefined' && navigator.clipboard;
+    (clipboard ? clipboard.writeText(link) : Promise.reject(new Error('no clipboard'))).then(() => {
+      setCopied(true);
+    }, () => {
+      setError(translate('The browser did not let FPB.js copy. Select the link and copy it yourself.'));
+    });
+  };
+
   const submit = () => {
+    if (isLink) {
+      copyLink();
+      return;
+    }
     if (busy) {
       return;
     }
@@ -78,7 +119,8 @@ export default function ExportDialog(props) {
     aml && { id: 'aml', label: translate('AutomationML (AML)') },
     { id: 'svg', label: 'SVG' },
     { id: 'png', label: 'PNG' },
-    { id: 'pdf', label: 'PDF' }
+    { id: 'pdf', label: 'PDF' },
+    shareLink && { id: 'link', label: translate('Link') }
   ].filter(Boolean);
 
   const scopeText = {
@@ -86,7 +128,8 @@ export default function ExportDialog(props) {
     aml: translate('AML always contains the whole model.'),
     svg: translate('The current layer.'),
     png: translate('The current layer.'),
-    pdf: translate('All layers, one page each.')
+    pdf: translate('All layers, one page each.'),
+    link: translate('The whole model, packed into the address. Nothing goes to a server.')
   }[format];
 
   const radio = (name, id, label, checked, onChange, disabled) => (
@@ -100,8 +143,8 @@ export default function ExportDialog(props) {
     <button key="cancel" type="button" class="fpb-button fpb-button--quiet" data-answer="cancel" onClick={() => close()}>
       {translate('Cancel')}
     </button>,
-    <button key="export" type="button" class="fpb-button fpb-button--primary" data-answer="export" disabled={busy} onClick={submit}>
-      {busy ? translate('Exporting…') : translate('Export')}
+    <button key="export" type="button" class="fpb-button fpb-button--primary" data-answer="export" disabled={busy || (isLink && !link)} onClick={submit}>
+      {isLink ? translate('Copy link') : (busy ? translate('Exporting…') : translate('Export'))}
     </button>
   ];
 
@@ -153,7 +196,7 @@ export default function ExportDialog(props) {
             <p class="fpb-export-scope">{scopeText}</p>
           )}
 
-          {(format === 'json' || format === 'xml') && (
+          {(format === 'json' || format === 'xml' || isLink) && (
             <label class="fpb-choice fpb-export-layout" for="exportLayout">
               <input type="checkbox" id="exportLayout" checked={layout} onChange={(event) => chooseLayout(event.target.checked)} />
               <span>{translate('With layout (positions and sizes)')}</span>
@@ -168,7 +211,32 @@ export default function ExportDialog(props) {
             </fieldset>
           )}
 
-          {!sendsEvent && (
+          {isLink && (
+            <div class="fpb-field">
+              <label for="exportLink">{translate('Link')}</label>
+              <textarea
+                id="exportLink"
+                class="fpb-share-link"
+                rows="4"
+                readOnly
+                value={link || ''}
+                aria-describedby="exportLinkHint"
+                onFocus={(event) => event.target.select()}
+              />
+              <p class="fpb-field-hint" id="exportLinkHint" role="status">
+                {link
+                  ? (copied
+                    ? translate('Link copied. {count} characters.', { count: String(link.length) })
+                    : translate('{count} characters', { count: String(link.length) }))
+                  : translate('Packing the model…')}
+              </p>
+              <p class="fpb-export-note fpb-share-note">
+                {translate('For a short link, as for a QR code: put the file online and add ?open= and its address: {base}?open=…', { base: shareBase })}
+              </p>
+            </div>
+          )}
+
+          {!sendsEvent && !isLink && (
             <div class="fpb-field">
               <label for="exportFileName">{translate('File name')}</label>
               <div class="fpb-file-name">

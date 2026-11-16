@@ -62,6 +62,7 @@ import ReplaceModule from './replace';
 import ValidationModule from './validation';
 import AppendModule from './append';
 import ClipboardModule from './clipboard';
+import ShareModule from './share';
 import AccessibilityModule from './a11y';
 import PreviewModule from './preview';
 import AutosaveModule from './autosave';
@@ -161,6 +162,8 @@ FpbModeler.prototype._modules = [
     DialogsModule,
     InfoModule,
     FilesModule,
+    // a model as a link, offered with the option shareLink (035)
+    ShareModule,
     StartModule,
     SheetsModule,
     LabelEditingModule,

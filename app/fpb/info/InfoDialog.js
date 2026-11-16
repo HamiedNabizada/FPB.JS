@@ -45,7 +45,7 @@ function About(props) {
       {'Nabizada, H.; Köcher, A.; Hildebrandt, C.; Fay, A. (2020). '}
       {'Offenes, webbasiertes Werkzeug zur Informationsmodellierung mit formalisierter Prozessbeschreibung. '}
       {'In Automation 2020 ('}
-      <span class="fpb-info-nowrap">{translate('pp. {range}', { range: '443-454' })}</span>
+      <span class="fpb-info-nowrap">{translate('pp. 443-454')}</span>
       {'). VDI Verlag.'}
     </p>
   ];

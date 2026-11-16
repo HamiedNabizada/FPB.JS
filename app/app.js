@@ -36,6 +36,8 @@ var modeler = new FpbModeler({
   // the choice is kept in the browser (016h V2, V4)
   language: 'user',
   // the example models of the start card (016e D3), files of the web app
+  // the dialog "Export" offers the model as a link (035)
+  shareLink: true,
   examples: [
     // titles and descriptions are keys of the catalog: the start card shows them translated
     { title: markText('Temperieren'), description: markText('Heating with inspection, one decomposition'), url: 'examples/temperieren.json' },
@@ -87,6 +89,9 @@ try {
 } catch (e) {
   console.error('[FPB.JS] Toolbar init failed:', e);
 }
+
+// a model in the address: a shared link (#m=) or a file online (?open=), 035
+modeler.get('fpbShare').openFromLocation();
 
 // Debug: Watch for panel containers disappearing (remove after bug is found)
 if (process.env.NODE_ENV !== 'production') {

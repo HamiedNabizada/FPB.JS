@@ -648,8 +648,10 @@ Files.prototype.export = function () {
   const layer = this._injector.get('canvas').getRootElement();
   const hasLayersBelow = !!(layer && layer.businessObject && (layer.businessObject.consistsOfProcesses || []).length);
   const choices = this._exportChoices;
+  const share = this._injector.get('fpbShare', false);
+  const shareLink = !!(share && share.isEnabled());
   const initial = Object.assign({}, choices, {
-    format: choices.format === 'aml' && !amlSupport ? 'json' : choices.format,
+    format: (choices.format === 'aml' && !amlSupport) || (choices.format === 'link' && !shareLink) ? 'json' : choices.format,
     scope: choices.scope === 'selection' && !hasSelection ? 'model' : choices.scope,
     fileName: choices.fileName === null ? defaultFileName(fpbjs) : choices.fileName
   });
@@ -663,7 +665,9 @@ Files.prototype.export = function () {
     eventName: this._exportEventName(),
     check: this._checkCounts(),
     hasSelection,
-    hasLayersBelow
+    hasLayersBelow,
+    shareLink,
+    shareBase: shareLink ? share.base() : ''
   }, { className: 'fpb-export-dialog' });
   this._exportDialog = handle;
   handle.closed.then(() => {
@@ -672,6 +676,11 @@ Files.prototype.export = function () {
     }
   });
   return handle;
+};
+
+/** The link of the whole model (035), with or without layout */
+Files.prototype._shareLink = function (layout) {
+  return this._injector.get('fpbShare').link({ layout });
 };
 
 Files.prototype._rememberExport = function (changes) {

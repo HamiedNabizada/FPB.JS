@@ -275,3 +275,18 @@ dialog.fpb-dialog.fpb-export-dialog {
   background: var(--fpb-surface);
   box-shadow: var(--fpb-shadow-float);
 }
+
+/* the link of the model (035): read only, all of it selected on focus */
+.fpb-share-link {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid var(--fpb-line-strong);
+  border-radius: var(--fpb-radius-control);
+  background: var(--fpb-surface-muted);
+  color: var(--fpb-text);
+  font-family: var(--fpb-font-mono);
+  font-size: 12px;
+  resize: vertical;
+  word-break: break-all;
+}
