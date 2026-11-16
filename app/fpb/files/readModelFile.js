@@ -20,13 +20,14 @@ export const MAX_FILE_SIZE = 50 * 1024 * 1024;
  */
 export function checkFile(file, { aml }) {
   const name = String(file.name || '').toLowerCase();
-  const extensions = aml ? ['.json', '.xml', '.aml'] : ['.json', '.xml'];
+  // pictures may carry the model (034)
+  const extensions = (aml ? ['.json', '.xml', '.aml'] : ['.json', '.xml']).concat(['.png', '.svg', '.pdf']);
   if (!extensions.some((extension) => name.endsWith(extension))) {
     return {
       message: markText('Invalid file type'),
       details: aml
-        ? markText('Please select a valid JSON (.json), XML (.xml) or AutomationML (.aml) file')
-        : markText('Please select a valid JSON (.json) or XML (.xml) file')
+        ? markText('Please select a valid JSON (.json), XML (.xml) or AutomationML (.aml) file, or a picture with its model (.png, .svg, .pdf)')
+        : markText('Please select a valid JSON (.json) or XML (.xml) file, or a picture with its model (.png, .svg, .pdf)')
     };
   }
   if (file.size > MAX_FILE_SIZE) {

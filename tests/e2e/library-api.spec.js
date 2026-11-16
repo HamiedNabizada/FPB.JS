@@ -1772,7 +1772,7 @@ test.describe('AutomationML (importAML, toAML)', () => {
 
     await page.locator('#layers #openFileButton').click();
     const open = page.locator('dialog.fpb-open-dialog[open]');
-    await expect(open.locator('input#fpb-open-input')).toHaveAttribute('accept', '.json,.xml');
+    await expect(open.locator('input#fpb-open-input')).toHaveAttribute('accept', '.json,.xml,.png,.svg,.pdf');
     await expect(open.locator('.fpb-drop-zone-text')).toHaveText('Drop an FPB.js JSON or XML file here');
     await open.getByRole('button', { name: 'Close' }).click();
 

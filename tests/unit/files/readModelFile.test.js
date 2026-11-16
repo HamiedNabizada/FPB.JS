@@ -21,17 +21,21 @@ describe('checkFile', () => {
     expect(checkFile({ name: 'A.XML', size: 10 }, { aml: false })).toBeNull();
   });
 
+  it('takes pictures that may carry the model (034)', () => {
+    ['a.png', 'B.SVG', 'c.pdf'].forEach((name) => expect(checkFile({ name, size: 10 }, { aml: false }), name).toBeNull());
+  });
+
   it('refuses other extensions', () => {
     const error = checkFile({ name: 'a.txt', size: 10 }, { aml: false });
     expect(error.message).toBe('Invalid file type');
-    expect(error.details).toBe('Please select a valid JSON (.json) or XML (.xml) file');
+    expect(error.details).toBe('Please select a valid JSON (.json) or XML (.xml) file, or a picture with its model (.png, .svg, .pdf)');
   });
 
   it('takes .aml only with the AML module', () => {
     expect(checkFile({ name: 'a.aml', size: 10 }, { aml: false }).message).toBe('Invalid file type');
     expect(checkFile({ name: 'a.aml', size: 10 }, { aml: true })).toBeNull();
     expect(checkFile({ name: 'a.txt', size: 10 }, { aml: true }).details)
-      .toBe('Please select a valid JSON (.json), XML (.xml) or AutomationML (.aml) file');
+      .toBe('Please select a valid JSON (.json), XML (.xml) or AutomationML (.aml) file, or a picture with its model (.png, .svg, .pdf)');
   });
 
   it('refuses a file over 50 MB', () => {

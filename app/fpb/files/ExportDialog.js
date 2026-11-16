@@ -30,6 +30,13 @@ export default function ExportDialog(props) {
   const [error, setError] = useState(null);
   // the link of the model (035): packed again when the layout choice changes
   const [link, setLink] = useState(null);
+  // pictures that carry the model (034): off at first, kept in the browser
+  const [embed, setEmbed] = useState(() => files._embedChoice());
+  const isPicture = !!PICTURE_NAMES[format];
+  const chooseEmbed = (value) => {
+    setEmbed(value);
+    files._rememberEmbed(value);
+  };
   const [copied, setCopied] = useState(false);
   const isLink = format === 'link';
   useEffect(() => {
@@ -91,7 +98,7 @@ export default function ExportDialog(props) {
     }
     setBusy(true);
     setError(null);
-    files._runExport({ format, scope, layout, to: sendsEvent ? 'event' : 'file', fileName }).then(() => {
+    files._runExport({ format, scope, layout, embed: isPicture && embed, to: sendsEvent ? 'event' : 'file', fileName }).then(() => {
       close();
     }, (exception) => {
       const message = (exception && exception.message) || translate('Unknown error');
@@ -209,6 +216,18 @@ export default function ExportDialog(props) {
               {radio('exportTo', 'exportTo-file', translate('Download'), to !== 'event', () => chooseTo('file'))}
               {radio('exportTo', 'exportTo-event', translate('Send to the host'), to === 'event', () => chooseTo('event'))}
             </fieldset>
+          )}
+
+          {isPicture && (
+            <div class="fpb-export-embed">
+              <label class="fpb-choice" for="exportEmbed">
+                <input type="checkbox" id="exportEmbed" checked={embed} aria-describedby="exportEmbedHint" onChange={(event) => chooseEmbed(event.target.checked)} />
+                <span>{translate('Write the model into the file')}</span>
+              </label>
+              <p class="fpb-field-hint" id="exportEmbedHint">
+                {translate('Dropped into FPB.js later, the picture opens as a model to edit. The file then holds all layers, characteristics and values.')}
+              </p>
+            </div>
           )}
 
           {isLink && (

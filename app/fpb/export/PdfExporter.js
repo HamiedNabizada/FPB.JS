@@ -5,6 +5,8 @@
 
 import { jsPDF } from 'jspdf';
 
+import { PDF_NAMESPACE, pdfMetadata } from '../embed/pdf.js';
+
 const PAGE_MARGIN = 10; // mm
 const TITLE_HEIGHT = 12; // mm reserved for title text
 
@@ -16,6 +18,7 @@ const TITLE_HEIGHT = 12; // mm reserved for title text
  * @param {string} [options.orientation='landscape'] - 'landscape' or 'portrait'
  * @param {string} [options.format='a4'] - Page format ('a4', 'a3', 'letter')
  * @param {string} [options.title='FPB Diagram'] - Title shown on the page
+ * @param {string} [options.model] - the packed model to carry (034)
  * @returns {Blob} PDF as Blob
  */
 export function exportPDF(pngDataUrl, options = {}) {
@@ -34,6 +37,7 @@ export function exportPDF(pngDataUrl, options = {}) {
   });
 
   addImagePage(pdf, pngDataUrl, title);
+  carryModel(pdf, options.model);
 
   return pdf.output('blob');
 }
@@ -46,6 +50,7 @@ export function exportPDF(pngDataUrl, options = {}) {
  * @param {string} [options.orientation='landscape']
  * @param {string} [options.format='a4']
  * @param {string} [options.title='FPB Diagram'] - Document title (metadata only)
+ * @param {string} [options.model] - the packed model to carry (034)
  * @returns {Blob} PDF as Blob
  */
 export function exportMultiLayerPDF(layers, options = {}) {
@@ -69,8 +74,16 @@ export function exportMultiLayerPDF(layers, options = {}) {
     }
     addImagePage(pdf, layer.pngDataUrl, layer.name);
   });
+  carryModel(pdf, options.model);
 
   return pdf.output('blob');
+}
+
+/** The packed model as XMP metadata of the document (034) */
+function carryModel(pdf, model) {
+  if (model) {
+    pdf.addMetadata(pdfMetadata(model), PDF_NAMESPACE);
+  }
 }
 
 /**

@@ -161,7 +161,10 @@ test.describe('Open with the keyboard and by dropping on the canvas', () => {
     const { importer } = await start(page);
     await importer.import(JSON.parse(JSON.stringify(basis)));
 
+    // pictures may carry a model since 034: one without says so
     expect(await dropOnCanvas(page, 'PNG', 'bild.png', 'image/png')).toBe(true);
+    await expect(noteById(page, 'import.error')).toContainText('This file holds no FPB.js model.');
+    expect(await dropOnCanvas(page, 'TXT', 'notiz.txt', 'text/plain')).toBe(true);
     await expect(noteById(page, 'import.error')).toContainText('Invalid file type');
 
     expect(await dropOnCanvas(page, '', 'leer.json')).toBe(true);

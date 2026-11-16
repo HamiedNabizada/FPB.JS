@@ -156,7 +156,7 @@ export default function OpenDialog(props) {
             class="fpb-open-input"
             tabIndex={-1}
             aria-hidden="true"
-            accept={aml ? '.json,.xml,.aml' : '.json,.xml'}
+            accept={aml ? '.json,.xml,.aml,.png,.svg,.pdf' : '.json,.xml,.png,.svg,.pdf'}
             onChange={(event) => {
               choose(event.target.files && event.target.files[0]);
               event.target.value = '';

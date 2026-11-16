@@ -5,6 +5,10 @@ import ExportDialog from './ExportDialog';
 import XMLMapper from '../xml/XMLMapper.js';
 import { serializeModel } from '../export/serializeModel.js';
 import { checkFile, parseModelText, readText } from './readModelFile';
+import { extractModel, isPictureName } from '../embed/index.js';
+
+// the choice "Write the model into the file" (034)
+const EMBED_KEY = 'fpbjs.embedModel';
 import { exportContent } from './exports';
 import { defaultFileName, validateFileName } from './fileName';
 import { canWriteFiles, downloadFile, ensureWritable, lastModifiedOf, pickFileToOpen, pickFileToSave, writeFile } from './fileAccess';
@@ -152,6 +156,27 @@ Files.prototype.checkFile = function (file) {
 Files.prototype.readFile = function (file) {
   const translate = this._translate;
   const amlSupport = this._amlSupport();
+  // a picture that carries the model (034): the model, read like a JSON file
+  if (isPictureName(file.name)) {
+    return extractModel(file).then((text) => {
+      if (text === null) {
+        // a message for the user, not an error for developers (016h T10)
+        const noModel = {
+          message: translate('This file holds no FPB.js model.'),
+          details: translate('Export the picture again with "Write the model into the file".')
+        };
+        throw noModel;
+      }
+      return parseModelText(text, { convertXml: (xml) => new XMLMapper().convertFromXML(xml) }).then((parsed) => (
+        Object.assign(parsed, { fromPicture: true })
+      ), (error) => {
+        throw {
+          message: translate('Invalid file format'),
+          details: translate('The selected file could not be parsed: {message}', { message: error.message })
+        };
+      });
+    });
+  }
   return readText(file).then(
     (text) => parseModelText(text, {
       aml: amlSupport || undefined,
@@ -180,7 +205,14 @@ Files.prototype.readFile = function (file) {
  */
 Files.prototype.pickToOpen = function () {
   const amlSupport = this._amlSupport();
-  const accept = { 'application/json': ['.json'], 'application/xml': amlSupport ? ['.xml', '.aml'] : ['.xml'] };
+  const accept = {
+    'application/json': ['.json'],
+    'application/xml': amlSupport ? ['.xml', '.aml'] : ['.xml'],
+    // pictures that carry the model (034)
+    'image/png': ['.png'],
+    'image/svg+xml': ['.svg'],
+    'application/pdf': ['.pdf']
+  };
   return pickFileToOpen([{ description: this._translate('FPB.js models'), accept }]).then((handle) => (
     handle ? handle.getFile().then((file) => ({ file, handle })) : null
   ), (error) => {
@@ -318,7 +350,8 @@ Files.prototype.canWriteFiles = function () {
  */
 Files.prototype._importParsed = function (parsed, options = {}) {
   const fileName = options.fileName;
-  this._incoming = parsed.kind === 'xml'
+  // XML and pictures with the model (034) are saved as a new JSON file
+  this._incoming = parsed.kind === 'xml' || parsed.fromPicture
     ? { name: fileName.replace(/\.[^.]*$/, '') + '.json', format: 'json', handle: null }
     : {
       name: fileName,
@@ -676,6 +709,26 @@ Files.prototype.export = function () {
     }
   });
   return handle;
+};
+
+/**
+ * Whether pictures carry the model (034): off at first, the choice is kept
+ * in the browser
+ */
+Files.prototype._embedChoice = function () {
+  try {
+    return window.localStorage.getItem(EMBED_KEY) === 'true';
+  } catch (error) {
+    return false;
+  }
+};
+
+Files.prototype._rememberEmbed = function (value) {
+  try {
+    window.localStorage.setItem(EMBED_KEY, value ? 'true' : 'false');
+  } catch (error) {
+    // private mode or storage off: the choice holds until the dialog closes
+  }
 };
 
 /** The link of the whole model (035), with or without layout */

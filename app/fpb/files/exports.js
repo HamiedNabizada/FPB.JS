@@ -6,6 +6,8 @@ import { exportPNG } from '../export/PngExporter.js';
 import { exportPDF, exportMultiLayerPDF } from '../export/PdfExporter.js';
 import { renderLayers } from '../export/renderLayers.js';
 import { collectProcessShapes } from '../help/processShapes.js';
+import { embedModel } from '../embed/index.js';
+import { packText } from '../share/codec.js';
 
 /**
  * The content of an export (016e V10), apart from where it goes.
@@ -16,11 +18,12 @@ import { collectProcessShapes } from '../help/processShapes.js';
  * layers. The pictures go through fpbjs.saveSVG at the time of the call.
  *
  * @param {Object} fpbjs the modeler
- * @param {{ format: string, scope?: 'model'|'layer'|'selection', layout?: boolean }} choices
+ * @param {{ format: string, scope?: 'model'|'layer'|'selection', layout?: boolean, embed?: boolean }} choices
+ *   `embed`: SVG, PNG and PDF carry the whole model with its layout (034)
  * @return {Promise<{ data: string|Blob|Uint8Array, extension: string, mime: string, eventData?: *, wholeModel: boolean, removedLinks?: string[] }>}
  *   `wholeModel`: the file holds the whole model with its layout
  */
-export async function exportContent(fpbjs, { format, scope = 'model', layout = true }) {
+export async function exportContent(fpbjs, { format, scope = 'model', layout = true, embed = false }) {
   fpbjs.get('eventBus').fire('dataStore.updateAll', {});
 
   // XML, AML and PDF need a process; an empty model failed with the words of
@@ -43,12 +46,17 @@ export async function exportContent(fpbjs, { format, scope = 'model', layout = t
     const result = await fpbjs.get('amlSupport').exportAml();
     return { data: result.bytes, extension: 'aml', mime: 'application/xml', eventData: result.text, wholeModel: true, removedLinks: result.removedLinks };
   }
+  // the model a picture carries (034), when asked
+  const modelText = embed && ['svg', 'png', 'pdf'].includes(format)
+    ? serializeModel(fpbjs.getProcesses(), { withLayout: true, indent: 0 })
+    : null;
   if (format === 'svg') {
-    return { data: await currentSvg(fpbjs), extension: 'svg', mime: 'image/svg+xml', wholeModel: false };
+    const svg = await currentSvg(fpbjs);
+    return { data: modelText ? await embedModel('svg', svg, modelText) : svg, extension: 'svg', mime: 'image/svg+xml', wholeModel: false };
   }
   if (format === 'png') {
-    const png = await exportPNG(await currentSvg(fpbjs), { scale: 2 });
-    return { data: dataUrlToBlob(png), extension: 'png', mime: 'image/png', wholeModel: false };
+    const png = dataUrlToBlob(await exportPNG(await currentSvg(fpbjs), { scale: 2 }));
+    return { data: modelText ? await embedModel('png', png, modelText) : png, extension: 'png', mime: 'image/png', wholeModel: false };
   }
   if (format === 'pdf') {
     const shapes = collectProcessShapes(fpbjs.getProjectDefinition());
@@ -56,9 +64,10 @@ export async function exportContent(fpbjs, { format, scope = 'model', layout = t
     const layers = rendered.map((layer) => ({ name: layer.name, pngDataUrl: layer.image }));
     const translate = fpbjs.get('translate', false) || fill;
     const subject = translate('VDI 3682 Formalized Process Description');
+    const model = modelText ? await packText(modelText) : undefined;
     const blob = layers.length === 1
-      ? exportPDF(layers[0].pngDataUrl, { title: layers[0].name || translate('FPB Diagram'), subject })
-      : exportMultiLayerPDF(layers, { title: translate('FPB Diagram'), subject });
+      ? exportPDF(layers[0].pngDataUrl, { title: layers[0].name || translate('FPB Diagram'), subject, model })
+      : exportMultiLayerPDF(layers, { title: translate('FPB Diagram'), subject, model });
     return { data: blob, extension: 'pdf', mime: 'application/pdf', wholeModel: false };
   }
   throw new Error(`Unsupported export format: ${format}`);

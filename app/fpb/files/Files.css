@@ -290,3 +290,12 @@ dialog.fpb-dialog.fpb-export-dialog {
   resize: vertical;
   word-break: break-all;
 }
+
+/* "Write the model into the file" for SVG, PNG and PDF (034) */
+.fpb-export-embed {
+  margin: 4px 0 12px;
+}
+
+.fpb-export-embed .fpb-field-hint {
+  margin: 2px 0 0 24px;
+}
