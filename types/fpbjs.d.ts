@@ -561,7 +561,9 @@ export interface FpbFiles {
   open(): { close(result?: any): void; closed: Promise<any> } | null;
   /**
    * Opens a file without the dialog, as one dropped on the canvas; errors go
-   * to the message stack. With a handle, save() writes into that file.
+   * to the message stack. With a handle, save() writes into that file;
+   * not for XML and for pictures that carry the model (.png, .svg, .pdf,
+   * since 2.2): save() then asks for a new JSON file.
    */
   openFile(file: File, handle?: any): Promise<boolean>;
   /** Shows the dialog "Export", also in read-only mode */
@@ -638,6 +640,25 @@ export interface ReadOnlyService {
   isEnabled(): boolean;
 }
 
+/** A model as a link (035, since 2.2) */
+export interface FpbShare {
+  /** Does the dialog "Export" offer the link (option shareLink)? */
+  isEnabled(): boolean;
+  /** The address a link starts with: this page without query and hash */
+  base(): string;
+  /** The link of the whole model; rejects for a model without a process */
+  link(options?: { layout?: boolean }): Promise<string>;
+  /**
+   * Opens the model an address carries: "#m=" or "?open=<address of a file>"
+   * (http and https only, no credentials, at most 50 MB). Without an
+   * argument it reads and then clears the page's own address and opens a
+   * link pasted into the open page; a location the host passes stays as it
+   * is. Resolves false when there is nothing to open or it failed (a
+   * message says why).
+   */
+  openFromLocation(location?: { hash: string; search: string; pathname: string; href?: string }): Promise<boolean>;
+}
+
 /** Readiness of the user interface components, used by the import */
 export interface UiReadiness {
   isReady(): boolean;
@@ -659,6 +680,7 @@ export interface FpbServiceMap {
   fpbDialogs: FpbDialogs;
   fpbInfo: FpbInfo;
   fpbFiles: FpbFiles;
+  fpbShare: FpbShare;
   fpbStart: FpbStart;
   fpbSheets: FpbSheets;
   amlOverview: FpbAmlOverview;
