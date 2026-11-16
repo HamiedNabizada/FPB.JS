@@ -1217,6 +1217,56 @@ test.describe('Confirmation: Szenario 14, removing a decomposition', () => {
     expect(r).toEqual({ root: IDS.child, dv: null, childListed: 0, rootLink: IDS.child, store: false });
     expect(await issues(page)).toEqual([]);
   });
+
+  // 036: the entry on the operator itself
+  const padOf = async (page, id) => page.evaluate((elementId) => {
+    const element = window.fpbjs.get('elementRegistry').get(elementId);
+    window.fpbjs.get('selection').select(element);
+    window.fpbjs.get('contextPad').open(element);
+    return Array.from(document.querySelectorAll('.djs-context-pad .entry')).map((e) => e.getAttribute('data-action'));
+  }, id);
+
+  test('a decomposed operator offers to remove its decomposition, an operator without one does not (036)', async ({ page }) => {
+    await load(page);
+    expect(await padOf(page, IDS.child)).toContain('remove_decomposition');
+    const other = await page.evaluate((IDS) => window.fpbjs.get('elementRegistry')
+      .filter((e) => e.type === 'fpb:ProcessOperator' && e.id !== IDS.child)[0].id, IDS);
+    expect(await padOf(page, other)).not.toContain('remove_decomposition');
+    await padOf(page, IDS.child);
+    await expect(page.locator('.djs-context-pad .entry[data-action="remove_decomposition"]')).toHaveAttribute('aria-label', 'Remove the decomposition');
+  });
+
+  test('the entry on the operator asks in its own words; Cancel keeps everything (036)', async ({ page }) => {
+    await load(page);
+    await padOf(page, IDS.child);
+    await page.locator('.djs-context-pad .entry[data-action="remove_decomposition"]').click();
+    await expect(modalTitle(page)).toHaveText('Remove the decomposition of "Erhitzen"?');
+    await expect(page.locator(DIALOG)).toContainText('All elements of the layers below are deleted. This cannot be undone.');
+    await expect(page.locator(DIALOG)).not.toContainText('Deleting the system limit');
+    await answer(page, 'Cancel');
+    expect(await rootId(page)).toBe(IDS.root);
+    expect(await page.evaluate((IDS) => window.__lr.byId(IDS.child, IDS.root).businessObject.decomposedView.id, IDS)).toBe(IDS.child);
+    expect(await issues(page)).toEqual([]);
+  });
+
+  test('confirmed on the operator, the decomposition is gone and the layer stays (036)', async ({ page }) => {
+    await load(page);
+    await padOf(page, IDS.child);
+    await page.locator('.djs-context-pad .entry[data-action="remove_decomposition"]').click();
+    await answer(page, 'confirm');
+    const r = await page.evaluate((IDS) => ({
+      root: window.fpbjs.get('canvas').getRootElement().id,
+      dv: window.__lr.byId(IDS.child, IDS.root).businessObject.decomposedView || null,
+      listed: window.__lr.process(IDS.root).businessObject.consistsOfProcesses.length,
+      store: window.__lr.storeIds().includes(IDS.child),
+      processes: window.fpbjs.getProcesses().filter((e) => e && e.process).length
+    }), IDS);
+    expect(r).toEqual({ root: IDS.root, dv: null, listed: 0, store: false, processes: 1 });
+    await expect(page.locator('.fpb-notification', { hasText: 'The decomposition of "Erhitzen" has been removed.' })).toBeVisible();
+    // the operator is plain again: no entry to remove, decompose starts fresh
+    expect(await padOf(page, IDS.child)).not.toContain('remove_decomposition');
+    expect(await issues(page)).toEqual([]);
+  });
 });
 
 test.describe('Compose', () => {

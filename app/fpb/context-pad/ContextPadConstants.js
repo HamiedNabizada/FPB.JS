@@ -23,6 +23,7 @@ export const CONTEXT_PAD_ICONS = {
   ALTERNATIVE_CONNECTION: 'context-pad-icon-fpbalternativeconnection',
   USAGE: 'context-pad-icon-fpbusage',
   DECOMPOSE: 'context-pad-icon-fpbdecompose',
+  REMOVE_DECOMPOSITION: 'context-pad-icon-fpbremovedecomposition',
   COMPOSE: 'context-pad-icon-fpbcompose',
   SWITCH_UP: 'context-pad-icon-fpbswitchup',
   CHANGE_TYPE: 'context-pad-icon-fpbchangetype',
@@ -58,6 +59,7 @@ export const ENTRY_IDS = {
   CONNECT_ALTERNATIVE: 'connect_alternative',
   CONNECT_USAGE: 'connect_usage',
   DECOMPOSE: 'decompose',
+  REMOVE_DECOMPOSITION: 'remove_decomposition',
   COMPOSE: 'compose',
   CHANGE_TYPE: 'change_type',
   APPEND: 'append'
@@ -73,6 +75,7 @@ export const TOOLTIP_KEYS = {
   PARALLEL_PROCESS: markText('Parallel Process'),
   CONNECT_PROCESS_OPERATOR_WITH_TR: markText('Connect Process Operator with a Technical Resource'),
   DECOMPOSE_PROCESS_OPERATOR: markText('Decompose this ProcessOperator'),
+  REMOVE_DECOMPOSITION: markText('Remove the decomposition'),
   CONNECT_TR_WITH_PROCESS_OPERATOR: markText('Connect Technical Resource with a Process Operator'),
   SWITCH_TO_PARENT: markText('Switch to parent process'),
   COMPOSE_SYSTEM_LIMIT: markText('Compose SystemLimit'),

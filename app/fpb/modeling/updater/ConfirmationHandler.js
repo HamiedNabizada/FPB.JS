@@ -189,13 +189,18 @@ export default function ConfirmationHandler(eventBus, modeling, elementFactory, 
 
     const processOperatorName = (parentProcessOperator && parentProcessOperator.name) || typeName('fpb:ProcessOperator', translate);
 
+    // Asked from the operator itself (036), the question speaks of its layers
+    const fromOperator = event.origin === 'operator';
+
     // Request confirmation dialog
     eventBus.fire('confirmation.required', {
       title: translate('Remove the decomposition of "{name}"?', { name: processOperatorName }),
       confirmLabel: translate('Remove'),
       confirmVariant: 'danger',
-      message: translate('Deleting the system limit will remove the entire decomposition of ProcessOperator "{name}".', { name: processOperatorName }),
-      details: translate('You will be redirected to the parent process. All elements in this process will be deleted.'),
+      message: fromOperator
+        ? translate('All elements of the layers below are deleted. This cannot be undone.')
+        : translate('Deleting the system limit will remove the entire decomposition of ProcessOperator "{name}".', { name: processOperatorName }),
+      details: fromOperator ? null : translate('You will be redirected to the parent process. All elements in this process will be deleted.'),
       isBlocked: false,
       action: {
         type: 'remove_decomposition',

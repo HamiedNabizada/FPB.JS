@@ -1,7 +1,7 @@
 import { typeName } from '../i18n/typeNames';
 import { is, isAny } from '../help/utils';
 import { ELEMENT_GROUPS } from '../rules/RuleConstants';
-import { getBusinessObjectFromElementsContainer, noOfUsageConnections, checkIfOnSystemBorder } from '../help/helpUtils';
+import { getBusinessObjectFromElementsContainer, noOfUsageConnections, checkIfOnSystemBorder, getSystemLimit } from '../help/helpUtils';
 import { assign } from 'min-dash';
 
 // Import our new constants and utilities
@@ -355,6 +355,27 @@ FpbContextPadProvider.prototype.getContextPadEntries = function (element) {
           title: translate(TOOLTIP_KEYS.DECOMPOSE_PROCESS_OPERATOR),
           action: {
             click: decompose
+          }
+        }
+      });
+    }
+    // Remove the decomposition right here (036): the question of deleting
+    // the system limit below (scenario 14), in the words of the operator
+    const decomposedView = element.businessObject.decomposedView;
+    if (decomposedView) {
+      assign(pad, {
+        [ENTRY_IDS.REMOVE_DECOMPOSITION]: {
+          group: ENTRY_GROUPS.EDIT,
+          className: CONTEXT_PAD_ICONS.REMOVE_DECOMPOSITION,
+          title: translate(TOOLTIP_KEYS.REMOVE_DECOMPOSITION),
+          action: {
+            click: function () {
+              eventBus.fire('systemLimit.deleteRequested', {
+                systemLimit: getSystemLimit(decomposedView),
+                process: decomposedView,
+                origin: 'operator'
+              });
+            }
           }
         }
       });

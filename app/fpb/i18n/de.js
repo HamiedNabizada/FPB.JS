@@ -94,6 +94,8 @@ const de = {
   'Parallel Process': 'Paralleler Prozessablauf',
   'Connect Process Operator with a Technical Resource': 'Prozessoperator mit einer Technischen Ressource verbinden',
   'Decompose this ProcessOperator': 'Diesen Prozessoperator dekomponieren',
+  'Remove the decomposition': 'Dekomposition entfernen',
+  'All elements of the layers below are deleted. This cannot be undone.': 'Alle Elemente der Ebenen darunter werden gelöscht. Das lässt sich nicht rückgängig machen.',
   'Connect Technical Resource with a Process Operator': 'Technische Ressource mit einem Prozessoperator verbinden',
   'Switch to parent process': 'Zum übergeordneten Prozess wechseln',
   'Compose SystemLimit': 'Systemgrenze komponieren',
