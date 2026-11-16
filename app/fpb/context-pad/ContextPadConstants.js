@@ -27,10 +27,11 @@ export const CONTEXT_PAD_ICONS = {
   COMPOSE: 'context-pad-icon-fpbcompose',
   SWITCH_UP: 'context-pad-icon-fpbswitchup',
   CHANGE_TYPE: 'context-pad-icon-fpbchangetype',
-  APPEND: 'context-pad-icon-fpbappend',
-  // added to the class of an entry that is shown but not offered (036)
-  UNAVAILABLE: 'fpb-entry-unavailable'
+  APPEND: 'context-pad-icon-fpbappend'
 };
+
+// added to the class of an entry that is shown but not offered (036)
+export const UNAVAILABLE_CLASS = 'fpb-entry-unavailable';
 
 // Flow Types and Hints
 export const FLOW_HINTS = {

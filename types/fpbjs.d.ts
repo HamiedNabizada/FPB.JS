@@ -755,6 +755,14 @@ export interface CreateFpbModelerOptions {
    */
   examples?: Array<{ title: string; description?: string; url: string }>;
   /**
+   * The dialog "Export" offers the whole model as a link (035, since 2.2):
+   * packed into the address after #m=, nothing goes to a server. Opening
+   * from the address is the host's call: get('fpbShare').openFromLocation()
+   * opens a link (#m=) or a file online (?open=<address>) and listens for a
+   * link pasted into the open page. Default false; the web app sets true.
+   */
+  shareLink?: boolean;
+  /**
    * Sheets on narrow touch screens (016f E2): properties, layers and the
    * model check open as one sheet from the bottom in `container`, an element
    * of the host below the canvas whose height the sheet takes (give it a

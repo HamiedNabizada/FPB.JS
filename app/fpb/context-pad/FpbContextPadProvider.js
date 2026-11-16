@@ -12,6 +12,7 @@ import {
   ENTRY_IDS, 
   TOOLTIP_KEYS,
   FLOW_TYPES,
+  UNAVAILABLE_CLASS,
   UNAVAILABLE_REASONS
 } from './ContextPadConstants';
 import { canChangeType, CHANGE_TYPE_MENU } from '../replace/ChangeTypeMenuProvider';
@@ -136,7 +137,7 @@ FpbContextPadProvider.prototype.getContextPadEntries = function (element) {
     return {
       [id]: {
         group: ENTRY_GROUPS.EDIT,
-        className: className + ' ' + CONTEXT_PAD_ICONS.UNAVAILABLE,
+        className: className + ' ' + UNAVAILABLE_CLASS,
         title: name + '. ' + reason,
         action: {
           click: function () {

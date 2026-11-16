@@ -60,8 +60,9 @@ describe('ContextPadConstants', () => {
 
   describe('CONTEXT_PAD_ICONS', () => {
 
-    it('defines all 10 icons', () => {
-      expect(Object.keys(CONTEXT_PAD_ICONS)).toHaveLength(10);
+    it('defines all 11 icons', () => {
+      expect(Object.keys(CONTEXT_PAD_ICONS)).toHaveLength(11);
+      expect(CONTEXT_PAD_ICONS.REMOVE_DECOMPOSITION).toBe('context-pad-icon-fpbremovedecomposition');
     });
 
     it('defines APPEND icon', () => {
@@ -169,8 +170,9 @@ describe('ContextPadConstants', () => {
 
   describe('ENTRY_IDS', () => {
 
-    it('defines all 9 entry IDs', () => {
-      expect(Object.keys(ENTRY_IDS)).toHaveLength(9);
+    it('defines all 10 entry IDs', () => {
+      expect(Object.keys(ENTRY_IDS)).toHaveLength(10);
+      expect(ENTRY_IDS.REMOVE_DECOMPOSITION).toBe('remove_decomposition');
     });
 
     it('defines APPEND', () => {
@@ -214,8 +216,9 @@ describe('ContextPadConstants', () => {
 
   describe('TOOLTIP_KEYS', () => {
 
-    it('defines all 14 tooltip keys', () => {
-      expect(Object.keys(TOOLTIP_KEYS)).toHaveLength(14);
+    it('defines all 15 tooltip keys', () => {
+      expect(Object.keys(TOOLTIP_KEYS)).toHaveLength(15);
+      expect(TOOLTIP_KEYS.REMOVE_DECOMPOSITION).toBe('Remove the decomposition');
     });
 
     it('defines APPEND tooltip', () => {
