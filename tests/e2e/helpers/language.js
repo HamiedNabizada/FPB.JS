@@ -631,7 +631,9 @@ export const SURFACES = [
     // About (033): the author and the paper to cite are names, not English
     data: [
       'Hamied Nabizada, Helmut-Schmidt-Universität Hamburg',
-      'Nabizada, H.; Köcher, A.; Hildebrandt, C.; Fay, A. (2020). Offenes, webbasiertes Werkzeug zur Informationsmodellierung mit formalisierter Prozessbeschreibung.'
+      'Nabizada, H.; Köcher, A.; Hildebrandt, C.; Fay, A. (2020). Offenes, webbasiertes Werkzeug zur Informationsmodellierung mit formalisierter Prozessbeschreibung.',
+      'In Automation 2020 (',
+      '). VDI Verlag.'
     ],
     open: async (page) => {
       await page.evaluate(() => window.fpb.get('fpbInfo').open());

@@ -265,7 +265,7 @@ const de = {
   'MIT licence': 'MIT-Lizenz',
   'Source code on GitHub': 'Quellcode auf GitHub',
   'How to cite': 'Zitieren',
-  'In Automation 2020 (pp. 443-454). VDI Verlag.': 'In Automation 2020 (S. 443-454). VDI Verlag.',
+  'pp. {range}': 'S. {range}',
   'Symbols of VDI 3682': 'Symbole der VDI 3682',
   'Source: VDI/VDE 3682 Part 1 (2015), section 4.': 'Quelle: VDI/VDE 3682 Blatt 1 (2015), Abschnitt 4.',
   'The generic term under which streams of materials, substances and the like can also be described.': 'Der Oberbegriff, unter dem sich auch Ströme von Materialien, Stoffen und Ähnlichem beschreiben lassen.',

@@ -44,7 +44,9 @@ function About(props) {
     <p key="q" class="fpb-info-citation">
       {'Nabizada, H.; Köcher, A.; Hildebrandt, C.; Fay, A. (2020). '}
       {'Offenes, webbasiertes Werkzeug zur Informationsmodellierung mit formalisierter Prozessbeschreibung. '}
-      {translate('In Automation 2020 (pp. 443-454). VDI Verlag.')}
+      {'In Automation 2020 ('}
+      <span class="fpb-info-nowrap">{translate('pp. {range}', { range: '443-454' })}</span>
+      {'). VDI Verlag.'}
     </p>
   ];
 }
@@ -149,8 +151,8 @@ function Help(props) {
     <ol key="s" class="fpb-info-steps">
       {steps.map((step, number) => (
         <li key={number}>
-          {emphasis(step).map((part, index) => (
-            typeof part === 'string' ? part : <strong key={index}>{part.strong}</strong>
+          {emphasis(step).map((part, at) => (
+            typeof part === 'string' ? part : <strong key={at}>{part.strong}</strong>
           ))}
         </li>
       ))}

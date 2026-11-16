@@ -77,6 +77,34 @@ test.describe('Information (033)', () => {
     });
   }
 
+  // final review of 033, minor 3
+  test('in a very low window the tabs scroll instead of being cut off', async ({ page }) => {
+    await start(page, { width: 900, height: 250 });
+    await open(page, 'help');
+    // the window is low enough that the tabs do not fit
+    const list = dialog(page).locator('.fpb-info-tabs');
+    expect(await list.evaluate((l) => l.scrollHeight > l.clientHeight)).toBe(true);
+    // the list scrolls itself, so the last tab can be reached; the body
+    // (overflow hidden, it keeps title and tabs in place) does not move
+    const help = dialog(page).getByRole('tab', { name: 'Help' });
+    await help.scrollIntoViewIfNeeded();
+    const body = dialog(page).locator('.fpb-dialog-body');
+    expect(await body.evaluate((b) => b.scrollTop)).toBe(0);
+    expect(await list.evaluate((l) => l.scrollTop)).toBeGreaterThan(0);
+    const box = await body.boundingBox();
+    const tab = await help.boundingBox();
+    expect(tab.y + tab.height).toBeLessThanOrEqual(box.y + box.height + 1);
+  });
+
+  // final review of 033, minor 6
+  test('the page range of the citation does not break', async ({ page }) => {
+    await start(page, { width: 640, height: 800 });
+    await open(page, 'about');
+    const range = dialog(page).locator('.fpb-info-citation .fpb-info-nowrap');
+    await expect(range).toHaveText('pp. 443-454');
+    expect(await range.evaluate((e) => getComputedStyle(e).whiteSpace)).toBe('nowrap');
+  });
+
   test('the shortcuts show their column heads once and no intro', async ({ page }) => {
     await start(page);
     await open(page, 'shortcuts');

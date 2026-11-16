@@ -4,6 +4,8 @@
    only the open tab scrolls (033) */
 dialog.fpb-dialog.fpb-info-dialog {
   height: min(600px, calc(100vh - 64px));
+  /* on phones the visible height, without the bars of the browser */
+  height: min(600px, calc(100dvh - 64px));
 }
 
 .fpb-info-dialog .fpb-dialog-card {
@@ -29,6 +31,9 @@ dialog.fpb-dialog.fpb-info-dialog {
   flex-direction: column;
   gap: 2px;
   width: 190px;
+  /* a very low window: the list scrolls, the tabs are not cut off */
+  min-height: 0;
+  overflow-y: auto;
 }
 
 .fpb-info-tab {
@@ -153,6 +158,16 @@ dialog.fpb-dialog.fpb-info-dialog {
 .fpb-info-link-button:focus-visible {
   outline: 2px solid var(--fpb-accent);
   outline-offset: 2px;
+}
+
+/* the separator between links keeps clear of their focus rings */
+.fpb-info-links span[aria-hidden] {
+  margin: 0 6px;
+}
+
+/* keeps a range like "pp. 443-454" on one line */
+.fpb-info-nowrap {
+  white-space: nowrap;
 }
 
 /* About: the paper to cite, small and easy to select (033) */
