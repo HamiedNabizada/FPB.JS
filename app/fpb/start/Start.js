@@ -187,6 +187,8 @@ Start.prototype._show = function () {
   }
   this._element.setAttribute('aria-label', this._translate('Start a model'));
   const injector = this._injector;
+  // the lessons (037), offered with the option lessons
+  const lessons = injector.get('fpbLessons', false);
   render(
     <StartCard
       translate={this._translate}
@@ -195,6 +197,8 @@ Start.prototype._show = function () {
       onOpen={() => injector.get('fpbFiles').open()}
       onNotation={() => injector.get('fpbInfo').open('notation')}
       onFirstSteps={() => injector.get('fpbInfo').open('help')}
+      canLearn={Boolean(lessons && lessons.isEnabled())}
+      onLearn={() => lessons.start(lessons.firstOpen())}
       examples={this.examples()}
       loading={this._loading}
       onExample={(example) => this.openExample(example)}

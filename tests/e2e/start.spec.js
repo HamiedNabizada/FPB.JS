@@ -5,6 +5,7 @@ import basis from './fixtures/temperieren.json';
 import { noteById } from './helpers/ui';
 import { installFakeFileSystem, fileSystem, nextPick } from './helpers/fileSystem';
 import { pickFile } from './helpers/importDialog';
+import { openLibraryPage, createModeler, libraryBuilt } from './library/libPage';
 
 /**
  * The start card on an empty canvas (016e D3, V12): how to begin, drawn,
@@ -296,5 +297,38 @@ test.describe('Name of a new model', () => {
     await importer.goto();
     await importer.import(JSON.parse(JSON.stringify(basis)));
     expect(await page.evaluate(() => window.fpbjs.getProjectDefinition().name)).toBe('FPBJS_Project');
+  });
+});
+
+test.describe('Start card and lessons (037)', () => {
+
+  const LESSON = '.fpb-lesson';
+  const kicker = (page) => page.locator(`${LESSON} .fpb-lesson-kicker`);
+
+  test('the start card offers Learn beside First steps; it starts lesson 1', async ({ page }) => {
+    const { errors } = await start(page);
+    const learn = page.locator(`${CARD} .fpb-start-learn`);
+    await expect(learn).toHaveText('Learn');
+    const help = page.locator(`${CARD} .fpb-start-help`);
+    await expect(help.locator('button').first()).toHaveClass(/fpb-start-learn/);
+    await learn.click();
+    await expect(kicker(page)).toHaveText('Lesson 1 of 7 · Step 1 of 5');
+    await expect(page.locator(CARD)).toHaveCount(0);
+    expect(errors).toEqual([]);
+  });
+
+  test('Learn starts the first lesson not done yet', async ({ page }) => {
+    await page.addInitScript(() => window.localStorage.setItem('fpbjs.lessons.done', JSON.stringify(['io'])));
+    await start(page);
+    await page.locator(`${CARD} .fpb-start-learn`).click();
+    await expect(kicker(page)).toHaveText('Lesson 2 of 7 · Step 1 of 3');
+  });
+
+  test('without the option the start card has no Learn', async ({ page }) => {
+    expect(libraryBuilt(), 'dist/fpbjs.js is missing, run `npm run build:lib` first').toBe(true);
+    await openLibraryPage(page);
+    await createModeler(page);
+    await expect(page.locator(CARD)).toBeVisible();
+    await expect(page.locator(`${CARD} .fpb-start-learn`)).toHaveCount(0);
   });
 });

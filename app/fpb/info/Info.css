@@ -144,6 +144,66 @@ dialog.fpb-dialog.fpb-info-dialog {
   font-weight: 600;
 }
 
+/* Help: the lessons (037), a click starts one */
+.fpb-info-lessons {
+  margin: 8px 0 14px;
+  padding: 0;
+  list-style: none;
+}
+
+.fpb-info-lessons li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+
+.fpb-info-lesson {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 4px;
+  border: 0;
+  border-radius: var(--fpb-radius-control);
+  background: none;
+  color: var(--fpb-accent);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.fpb-info-lesson:hover .fpb-info-lesson-title {
+  text-decoration: underline;
+}
+
+.fpb-info-lesson:focus-visible {
+  outline: 2px solid var(--fpb-accent);
+  outline-offset: 2px;
+}
+
+.fpb-info-lesson-mark {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--fpb-line-strong);
+  border-radius: 50%;
+  color: var(--fpb-text);
+  font-size: 11px;
+}
+
+.fpb-info-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
 /* a button that reads like the links beside it */
 .fpb-info-link-button {
   padding: 0;

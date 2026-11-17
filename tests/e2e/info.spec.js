@@ -151,7 +151,7 @@ test.describe('Information (033)', () => {
     const { errors } = await start(page);
     await open(page, 'help');
     const panel = dialog(page).getByRole('tabpanel');
-    await expect(panel.getByRole('heading', { level: 3 })).toHaveText('First steps');
+    await expect(panel.getByRole('heading', { level: 3 })).toHaveText(['First steps', 'Lessons']);
     const steps = panel.locator('ol.fpb-info-steps > li');
     await expect(steps).toHaveCount(6);
     await expect(steps.first()).toHaveText('Place a system limit on the canvas. It is the first tool on the left.');
@@ -169,7 +169,7 @@ test.describe('Information (033)', () => {
     await page.evaluate(() => window.fpbjs.get('fpbI18n').set('de'));
     await open(page, 'help');
     const panel = dialog(page).getByRole('tabpanel');
-    await expect(panel.getByRole('heading', { level: 3 })).toHaveText('Erste Schritte');
+    await expect(panel.getByRole('heading', { level: 3 })).toHaveText(['Erste Schritte', 'Lektionen']);
     const steps = panel.locator('ol.fpb-info-steps > li');
     await expect(steps.first()).toHaveText('Leg eine Systemgrenze auf die Fläche. Sie ist das erste Werkzeug links.');
     await expect(steps.first().locator('strong')).toHaveText('Systemgrenze');
@@ -276,5 +276,65 @@ test.describe('Information (033)', () => {
     const list = await dialog(page).locator('dl.fpb-notation').boundingBox();
     const flows = await dialog(page).locator('.fpb-notation-flows').boundingBox();
     expect(flows.y - (list.y + list.height)).toBeGreaterThanOrEqual(12);
+  });
+});
+
+test.describe('Lessons in the help (037)', () => {
+
+  const LESSON = '.fpb-lesson';
+  const lessonsIn = (page) => dialog(page).locator('.fpb-info-lessons');
+
+  test('the help lists the seven lessons with a tick for the done ones; a click starts one', async ({ page }) => {
+    await page.addInitScript(() => window.localStorage.setItem('fpbjs.lessons.done', JSON.stringify(['io', 'resource'])));
+    const { errors } = await start(page);
+    await open(page, 'help');
+    await expect(dialog(page).locator('h3', { hasText: 'Lessons' })).toBeVisible();
+    const items = lessonsIn(page).locator('.fpb-info-lesson');
+    await expect(items).toHaveCount(7);
+    await expect(items.nth(0)).toContainText('Input and output');
+    await expect(items.nth(0).locator('.fpb-info-lesson-mark')).toHaveText('✓');
+    await expect(items.nth(1).locator('.fpb-info-lesson-mark')).toHaveText('2');
+    await expect(items.nth(2).locator('.fpb-info-lesson-mark')).toHaveText('✓');
+    await expect(items.nth(0)).toHaveAccessibleName(/Input and output.*done/);
+    await items.nth(3).click();
+    await expect(dialog(page)).toHaveCount(0);
+    await expect(page.locator(`${LESSON} .fpb-lesson-kicker`)).toHaveText('Lesson 4 of 7 · Step 1 of 3');
+    expect(errors).toEqual([]);
+  });
+
+  test('a lesson with its card closed can be continued from the help, without loading it again', async ({ page }) => {
+    await start(page);
+    await page.evaluate(() => window.fpbjs.get('fpbLessons').start(1));
+    await expect(page.locator(LESSON)).toBeVisible();
+    await page.locator(`${LESSON} .fpb-lesson-close`).click();
+    await open(page, 'help');
+    const resume = lessonsIn(page).locator('.fpb-info-lesson-resume');
+    await expect(resume).toHaveCount(1);
+    await expect(resume).toHaveText('Continue');
+    const imports = await page.evaluate(() => {
+      window.__imports = 0;
+      window.fpbjs.get('eventBus').on('import.done', () => { window.__imports++; });
+      return true;
+    });
+    expect(imports).toBe(true);
+    await resume.click();
+    await expect(dialog(page)).toHaveCount(0);
+    await expect(page.locator(`${LESSON} .fpb-lesson-kicker`)).toHaveText('Lesson 2 of 7 · Step 1 of 3');
+    expect(await page.evaluate(() => window.__imports)).toBe(0);
+  });
+
+  test('without the option, and in read-only mode, the help has no lessons', async ({ page }) => {
+    expect(libraryBuilt(), 'dist/fpbjs.js is missing, run `npm run build:lib` first').toBe(true);
+    await openLibraryPage(page);
+    await createModeler(page);
+    await page.evaluate(() => window.fpb.get('fpbInfo').open('help'));
+    await dialog(page).waitFor();
+    await expect(dialog(page).locator('.fpb-info-steps')).toBeVisible();
+    await expect(lessonsIn(page)).toHaveCount(0);
+    await page.evaluate(() => window.fpb.destroy());
+    await createModeler(page, { options: { lessons: true, readOnly: true } });
+    await page.evaluate(() => window.fpb.get('fpbInfo').open('help'));
+    await dialog(page).waitFor();
+    await expect(lessonsIn(page)).toHaveCount(0);
   });
 });

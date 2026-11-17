@@ -142,7 +142,7 @@ function Shortcuts(props) {
 
 /** The first steps from an empty canvas to a model (033), then the notation and where to report an issue */
 function Help(props) {
-  const { translate, select, offers } = props;
+  const { translate, select, offers, lessons, close } = props;
   const key = keyLabel(getCtrlKey(), translate);
   const steps = FIRST_STEPS.map((step) => translate(step, { key }))
     .concat(lastStep(offers).map((part) => translate(part, { key })).join(' '));
@@ -157,6 +157,7 @@ function Help(props) {
         </li>
       ))}
     </ol>,
+    lessons && <Lessons key="lessons" translate={translate} lessons={lessons} close={close} />,
     <p key="l" class="fpb-info-links">
       <button type="button" class="fpb-info-link-button" onClick={() => select('notation', true)}>
         {translate('Symbols of VDI 3682')}
@@ -165,6 +166,39 @@ function Help(props) {
       <OutLink href={`${REPOSITORY}/issues`}>{translate('Report an issue')}</OutLink>
     </p>
   ];
+}
+
+/**
+ * The lessons on VDI 3682 (037) under the first steps: a click closes the
+ * dialog and starts one; a lesson with its card closed can be continued.
+ */
+function Lessons(props) {
+  const { translate, lessons, close } = props;
+  const go = (action) => {
+    close();
+    action();
+  };
+  return (
+    <section class="fpb-info-lessons-section">
+      <h3>{translate('Lessons')}</h3>
+      <ol class="fpb-info-lessons">
+        {lessons.list.map((lesson) => (
+          <li key={lesson.id}>
+            <button type="button" class="fpb-info-lesson" onClick={() => go(() => lessons.onStart(lesson.index))}>
+              <span class="fpb-info-lesson-mark" aria-hidden="true">{lesson.done ? '✓' : String(lesson.index + 1)}</span>
+              <span class="fpb-info-lesson-title">{lesson.title}</span>
+              {lesson.done && <span class="fpb-info-hidden">{', ' + translate('done')}</span>}
+            </button>
+            {lessons.active === lesson.index && !lessons.open && (
+              <button type="button" class="fpb-info-link-button fpb-info-lesson-resume" onClick={() => go(lessons.onResume)}>
+                {translate('Continue')}
+              </button>
+            )}
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
 }
 
 const PANELS = { about: About, notation: Notation, shortcuts: Shortcuts, help: Help };
@@ -192,7 +226,7 @@ function useNarrow() {
  * WAI-ARIA tabs pattern, the arrow keys move between them and select.
  */
 export default function InfoDialog(props) {
-  const { close, titleId, translate, initialTab, onTab, offers = { check: true, save: true } } = props;
+  const { close, titleId, translate, initialTab, onTab, offers = { check: true, save: true }, lessons = null } = props;
   const [tab, setTab] = useState(initialTab);
   const narrow = useNarrow();
   const tabRefs = useRef({});
@@ -261,7 +295,7 @@ export default function InfoDialog(props) {
               tabIndex={0}
               hidden={t.id !== tab}
             >
-              {t.id === tab && <Panel translate={translate} idPrefix={id('panel', t.id)} select={select} offers={offers} />}
+              {t.id === tab && <Panel translate={translate} idPrefix={id('panel', t.id)} select={select} offers={offers} lessons={lessons} close={close} />}
             </div>
           );
         })}

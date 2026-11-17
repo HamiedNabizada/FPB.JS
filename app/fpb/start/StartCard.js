@@ -8,7 +8,7 @@ import { h } from '@bpmn-io/properties-panel/preact';
  * anywhere.
  */
 export default function StartCard(props) {
-  const { translate, canOpen, ctrlKey, onOpen, onNotation, onFirstSteps, examples = [], loading, onExample } = props;
+  const { translate, canOpen, ctrlKey, onOpen, onNotation, onFirstSteps, examples = [], loading, onExample, canLearn, onLearn } = props;
   return (
     <div class="fpb-start-card">
       <h2 class="fpb-start-title">{translate('Start a model')}</h2>
@@ -40,6 +40,11 @@ export default function StartCard(props) {
         </div>
       )}
       <div class="fpb-start-help">
+        {canLearn && (
+          <button type="button" class="fpb-button fpb-button--quiet fpb-start-learn" onClick={onLearn}>
+            {translate('Learn')}
+          </button>
+        )}
         <button type="button" class="fpb-button fpb-button--quiet fpb-start-first-steps" onClick={onFirstSteps}>
           {translate('First steps')}
         </button>

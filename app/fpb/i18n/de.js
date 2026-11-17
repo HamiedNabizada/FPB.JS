@@ -768,7 +768,13 @@ const de = {
   'Next lesson': 'Nächste Lektion',
   'Close the lesson': 'Lektion schließen',
   'Show all steps': 'Alle Schritte zeigen',
-  'Show only the current step': 'Nur den aktuellen Schritt zeigen'
+  'Show only the current step': 'Nur den aktuellen Schritt zeigen',
+
+  // --- lessons (start/StartCard.js, info/InfoDialog.js, 037): the way in ---
+  'Learn': 'Lernen',
+  'Lessons': 'Lektionen',
+  'Continue': 'Fortsetzen',
+  'done': 'erledigt'
 };
 
 export default de;

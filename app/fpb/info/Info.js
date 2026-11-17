@@ -27,6 +27,24 @@ Info.prototype.offers = function () {
   };
 };
 
+/**
+ * The lessons for the help (037), or null without the option or in
+ * read-only mode
+ */
+Info.prototype._lessons = function () {
+  const lessons = this._injector.get('fpbLessons', false);
+  if (!lessons || !lessons.isEnabled()) {
+    return null;
+  }
+  return {
+    list: lessons.list(),
+    active: lessons.active(),
+    open: lessons.isOpen(),
+    onStart: (index) => lessons.start(index),
+    onResume: () => lessons.resume()
+  };
+};
+
 Info.prototype.open = function (tab) {
   if (tab) {
     this._tab = tab;
@@ -35,6 +53,7 @@ Info.prototype.open = function (tab) {
     translate: this._translate,
     initialTab: this._tab,
     offers: this.offers(),
+    lessons: this._lessons(),
     onTab: (chosen) => {
       this._tab = chosen;
     }
