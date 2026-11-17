@@ -97,6 +97,10 @@ describe('lesson 1, input and output', () => {
     expect(ticks('io', [io({ drill: [600, 200] }).p])[1]).toBe(false);
   });
 
+  it('does not take an operator that sticks out of the limit', () => {
+    expect(ticks('io', [io({ drill: [400, 200] }).p])[1]).toBe(false);
+  });
+
   it('wants the raw part on the upper border and stops counting after an open step', () => {
     expect(ticks('io', [io({ raw: [INSIDE.x, INSIDE.y] }).p])).toEqual([true, true, false, false, false]);
   });
@@ -174,6 +178,10 @@ describe('lesson 3, technical resource', () => {
 
   it('wants the drilling machine outside the system limit', () => {
     expect(ticks('resource', [withResource({ machineInside: true, machine: [225, 320] })])[0]).toBe(false);
+  });
+
+  it('does not take a drilling machine that overlaps the border', () => {
+    expect(ticks('resource', [withResource({ machine: [460, 200] })])[0]).toBe(false);
   });
 
   it('wants the usage', () => {

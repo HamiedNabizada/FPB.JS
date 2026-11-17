@@ -44,16 +44,32 @@ export function createView(processShapes, current, translate) {
       return getSystemLimit(process);
     },
 
-    /** 'upper', 'bottom' (on a border), 'inside', 'outside', or null */
+    /**
+     * 'upper', 'bottom' (a state on a border), 'inside', 'outside', or null.
+     * A state counts by its centre, as rule B1; an operator or a resource
+     * only wholly inside or wholly outside, as B2 and B3: one that crosses
+     * the border is 'across'.
+     */
     place(element, process = shapes[0]) {
       const limit = getSystemLimit(process);
       if (!element || !limit) {
         return null;
       }
+      if (!is(element, 'fpb:State')) {
+        const left = element.x;
+        const right = element.x + element.width;
+        const top = element.y;
+        const bottom = element.y + element.height;
+        if (left >= limit.x && right <= limit.x + limit.width && top >= limit.y && bottom <= limit.y + limit.height) {
+          return 'inside';
+        }
+        const apart = right <= limit.x || left >= limit.x + limit.width || bottom <= limit.y || top >= limit.y + limit.height;
+        return apart ? 'outside' : 'across';
+      }
       const cx = element.x + element.width / 2;
       const cy = element.y + element.height / 2;
       const within = cx >= limit.x && cx <= limit.x + limit.width;
-      const border = within && is(element, 'fpb:State') ? checkIfOnSystemBorder(limit, element) : '';
+      const border = within ? checkIfOnSystemBorder(limit, element) : '';
       if (border === 'onUpperBorder') {
         return 'upper';
       }

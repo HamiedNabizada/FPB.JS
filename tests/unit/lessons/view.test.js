@@ -77,6 +77,17 @@ describe('createView', () => {
     expect(createView([p], p, german).place(beside)).toBe('outside');
   });
 
+  it('a resource or operator that crosses the border is neither inside nor outside (B2, B3)', () => {
+    const machine = resource('Bohrmaschine', 430, 250);
+    const drill = operator('Bohren', 400, 150);
+    const p = process([drill], [machine]);
+    const view = createView([p], p, german);
+    expect(view.place(machine)).toBe('across');
+    expect(view.place(drill)).toBe('across');
+    expect(view.place(operator('Bohren', 225, 250))).toBe('inside');
+    expect(view.place(resource('Bohrmaschine', 600, 250))).toBe('outside');
+  });
+
   it('has no place without a system limit', () => {
     const lone = product('Rohteil', UPPER.x, UPPER.y);
     const p = process([], [lone], { limit: false });
