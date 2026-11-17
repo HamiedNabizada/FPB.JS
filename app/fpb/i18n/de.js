@@ -751,11 +751,11 @@ const de = {
   'The model check knows more rules and checks along with every change. All lessons are done.': 'Die Modellprüfung kennt noch mehr Regeln und prüft bei jeder Änderung mit. Alle Lektionen sind erledigt.',
   'Open the model check': 'Modellprüfung öffnen',
   'The list explains every error. A click on it shows the element.': 'Die Liste erklärt jeden Fehler. Ein Klick darauf zeigt das Element.',
-  'States lie in the system limit or on it': 'Zustände liegen in der Systemgrenze oder auf ihr',
-  'A state outside does not belong to the process.': 'Ein Zustand außerhalb gehört nicht zum Prozess.',
-  'Technical resources lie outside': 'Technische Ressourcen liegen außerhalb',
-  'The resource carries out the process, it is not converted.': 'Die Ressource führt den Prozess aus, sie wird nicht umgewandelt.',
-  'Between two states there is a process operator': 'Zwischen zwei Zuständen liegt ein Prozessoperator',
+  'Drag the state outside onto the system limit': 'Den Zustand außerhalb auf die Systemgrenze ziehen',
+  'The list of the model check names it. A state outside does not belong to the process.': 'Die Liste der Modellprüfung nennt ihn. Ein Zustand außerhalb gehört nicht zum Prozess.',
+  'Drag the technical resource out of the system limit': 'Die technische Ressource aus der Systemgrenze ziehen',
+  'There is room to the right, the usage stays. The resource carries out the process, it is not converted.': 'Rechts ist Platz, die Nutzung bleibt. Die Ressource führt den Prozess aus, sie wird nicht umgewandelt.',
+  'Put a process operator between the two states': 'Einen Prozessoperator zwischen die zwei Zustände setzen',
   'Delete the flow, put the process operator “Deburring” between them, connect again.': 'Fluss löschen, Prozessoperator „Entgraten“ dazwischen legen, neu verbinden.',
 
   // --- lessons (lessons/LessonCard.js, Lessons.js, 037): the card ---

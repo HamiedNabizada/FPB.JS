@@ -315,15 +315,15 @@ const ERRORS = {
       done: (view, state) => Boolean(state && state.checkOpened)
     },
     {
-      text: markText('States lie in the system limit or on it'),
-      hint: markText('A state outside does not belong to the process.'),
+      text: markText('Drag the state outside onto the system limit'),
+      hint: markText('The list of the model check names it. A state outside does not belong to the process.'),
       show: null,
       done: (view) => noIssue(view, 'B1')
         && view.flow(view.find(ENERGY, NAMES.ELECTRICITY), view.find(OPERATOR, NAMES.DRILLING))
     },
     {
-      text: markText('Technical resources lie outside'),
-      hint: markText('The resource carries out the process, it is not converted.'),
+      text: markText('Drag the technical resource out of the system limit'),
+      hint: markText('There is room to the right, the usage stays. The resource carries out the process, it is not converted.'),
       show: null,
       done: (view) => {
         const machine = view.find(RESOURCE, NAMES.DRILLING_MACHINE);
@@ -331,7 +331,7 @@ const ERRORS = {
       }
     },
     {
-      text: markText('Between two states there is a process operator'),
+      text: markText('Put a process operator between the two states'),
       hint: markText('Delete the flow, put the process operator “Deburring” between them, connect again.'),
       show: null,
       done: (view) => {
