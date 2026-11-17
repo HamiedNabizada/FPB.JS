@@ -667,7 +667,22 @@ const de = {
   'Add the sub-process to the file or remove decomposedView from the operator.': 'Füge den Teilprozess der Datei hinzu oder entferne decomposedView beim Operator.',
   'updateDepedencies called with invalid element': 'Interner Fehler: updateDepedencies mit ungültigem Element aufgerufen',
   'Import failed unexpectedly': 'Import unerwartet fehlgeschlagen',
-  'An unexpected error occurred during import: {message}': 'Beim Import ist ein unerwarteter Fehler aufgetreten: {message}'
+  'An unexpected error occurred during import: {message}': 'Beim Import ist ein unerwarteter Fehler aufgetreten: {message}',
+
+  // --- lessons (lessons/, 037): the running example ---
+  'Raw part': 'Rohteil',
+  'Drilling': 'Bohren',
+  'Part': 'Bauteil',
+  'Electricity': 'Strom',
+  'Drilling program': 'Bohrprogramm',
+  'Drilling machine': 'Bohrmaschine',
+  'Drilled part': 'Gebohrtes Teil',
+  'Deburring': 'Entgraten',
+  'Chips': 'Späne',
+  'Inspecting': 'Prüfen',
+  'Good part': 'Gutteil',
+  'Scrap': 'Ausschuss',
+  'Manufacturing': 'Fertigen'
 };
 
 export default de;
