@@ -78,8 +78,10 @@ TouchInteraction.prototype._onTouchStart = function (event) {
     return;
   }
   // the message stack (016e) scrolls and is tapped as a page would be,
-  // the buttons of the start card (016e D3) are tapped as well
-  if (domClosest(event.target, '.fpb-notifications', true) || domClosest(event.target, '.fpb-start', true)) {
+  // the buttons of the start card (016e D3) and the card of a lesson (037)
+  // are tapped and scrolled as well
+  if (domClosest(event.target, '.fpb-notifications', true) || domClosest(event.target, '.fpb-start', true)
+    || domClosest(event.target, '.fpb-lesson', true)) {
     return;
   }
   const point = toClientPoint(event.touches[0]);

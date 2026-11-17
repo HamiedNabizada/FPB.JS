@@ -59,6 +59,19 @@ test.describe('Lessons', () => {
     expect(errors).toEqual([]);
   });
 
+  test('on a low canvas the card stays readable, collapsed beside the palette', async ({ page }) => {
+    const errors = await open(page, { width: 1400, height: 520 });
+    await startLesson(page, 0);
+    const card = await box(page, CARD);
+    const palette = await box(page, '.djs-palette');
+    expect(card.height).toBeGreaterThanOrEqual(56);
+    await expect(page.locator(KICKER)).toBeVisible();
+    await expect(page.locator(`${CARD} .fpb-lesson-current`)).toHaveText('Add a system limit');
+    const apart = card.x >= palette.x + palette.width || card.y >= palette.y + palette.height;
+    expect(apart).toBe(true);
+    expect(errors).toEqual([]);
+  });
+
   test('the card moves beside the open overview', async ({ page }) => {
     await open(page);
     await startLesson(page, 0);
@@ -144,6 +157,18 @@ test.describe('Lessons', () => {
     await expect(page.locator(KICKER)).toHaveText('Lesson 4 of 7 · Step 1 of 3');
     await expect(page.locator(DIALOG)).toHaveCount(0);
     expect(await active(page)).toBe(3);
+  });
+
+  test('going on from an untouched lesson does not mark it done', async ({ page }) => {
+    await open(page);
+    await startLesson(page, 0);
+    await page.evaluate(() => window.fpbjs.get('fpbLessons').start(1));
+    await expect(page.locator(KICKER)).toHaveText('Lesson 2 of 7 · Step 1 of 3');
+    await page.evaluate(() => window.fpbjs.get('fpbLessons').start(2));
+    await expect(page.locator(KICKER)).toHaveText('Lesson 3 of 7 · Step 1 of 2');
+    const list = await lessons(page);
+    expect(list.map((lesson) => lesson.done)).toEqual([false, false, false, false, false, false, false]);
+    expect(await page.evaluate(() => window.fpbjs.get('fpbLessons').firstOpen())).toBe(0);
   });
 
   test('a lesson model opens without the report of the import', async ({ page }) => {
@@ -242,6 +267,45 @@ test.describe('Lessons in the library', () => {
     await page.evaluate(() => window.fpb.destroy());
     await createModeler(page, { options: { lessons: true } });
     expect(await page.evaluate(() => window.fpb.get('fpbLessons').isEnabled())).toBe(true);
+  });
+});
+
+test.describe('Lessons on a touch screen without sheets', () => {
+
+  test('a swipe on the card moves neither the model beneath nor the canvas', async ({ browser }) => {
+    const context = await browser.newContext({ viewport: { width: 1200, height: 700 }, hasTouch: true, isMobile: false });
+    const page = await context.newPage();
+    await page.goto('/');
+    await page.waitForFunction(() => window.fpbjs && window.fpbjs.get);
+    await page.evaluate(() => window.fpbjs.get('fpbLessons').start(4));
+    await expect(page.locator(CARD)).toBeVisible();
+    expect(await page.evaluate(() => window.fpbjs.get('fpbSheets').isActive())).toBe(false);
+    // the model under the card: its system limit (model x 440) at about x 100 on screen
+    const before = await page.evaluate(() => {
+      const canvas = window.fpbjs.get('canvas');
+      const vb = canvas.viewbox();
+      canvas.viewbox({ x: 340, y: vb.y, width: vb.width, height: vb.height });
+      const limit = window.fpbjs.get('elementRegistry').filter((e) => e.type === 'fpb:SystemLimit')[0];
+      return { x: limit.x, y: limit.y, view: canvas.viewbox().x };
+    });
+    const card = await box(page, CARD);
+    const x = card.x + card.width / 2;
+    const cdp = await context.newCDPSession(page);
+    const send = (type, points) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: points });
+    await send('touchStart', [{ x, y: card.y + card.height - 20 }]);
+    for (let i = 1; i <= 10; i++) {
+      await send('touchMove', [{ x: x + 3 * i, y: card.y + card.height - 20 - 8 * i }]);
+      await page.waitForTimeout(20);
+    }
+    await send('touchEnd', []);
+    await page.waitForTimeout(400);
+    const after = await page.evaluate(() => {
+      const limit = window.fpbjs.get('elementRegistry').filter((e) => e.type === 'fpb:SystemLimit')[0];
+      return { x: limit.x, y: limit.y, view: window.fpbjs.get('canvas').viewbox().x };
+    });
+    expect(after).toEqual(before);
+    expect(await page.evaluate(() => window.fpbjs.get('commandStack').canUndo())).toBe(false);
+    await context.close();
   });
 });
 

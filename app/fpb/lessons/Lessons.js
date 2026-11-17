@@ -14,6 +14,10 @@ const DONE_KEY = 'fpbjs.lessons.done';
 const COLLAPSED_KEY = 'fpbjs.lessons.collapsed';
 // below this much room the card shows collapsed
 const MIN_HEIGHT = 200;
+// the room a collapsed card needs; with less below the palette it moves beside it
+const COLLAPSED_HEIGHT = 96;
+// below the bar of the layers at the top left
+const TOP = 72;
 const GAP = 12;
 const HIGHLIGHT = 'fpb-lesson-highlight';
 const HIGHLIGHT_TIME = 2600;
@@ -65,6 +69,8 @@ export default function Lessons(eventBus, canvas, injector, translate, config, f
   this._open = false;
   this._pending = null;
   this._loading = false;
+  // an import runs: the model on the canvas changes under the active lesson
+  this._importing = false;
   this._checkOpened = false;
   this._lastDone = null;
   // the last word for screen readers: { key, args } of the catalog, translated when drawn
@@ -75,6 +81,13 @@ export default function Lessons(eventBus, canvas, injector, translate, config, f
   this._tooLow = false;
   this._destroyed = false;
 
+  // no checks while an import replaces the model: the layer switch of the
+  // importer would check the old lesson against the new model (final review)
+  // (the pause ends below, where the next lesson begins or the old one ends)
+  eventBus.on('FPBJS.import', 3000, () => {
+    this._importing = true;
+  });
+
   const update = () => this._update();
   eventBus.on(['commandStack.changed', 'elements.changed', 'root.set', 'fpbValidation.changed',
     'i18n.changed', 'layerPanel.processSwitched'], update);
@@ -84,6 +97,7 @@ export default function Lessons(eventBus, canvas, injector, translate, config, f
   });
 
   eventBus.on(['import.done', 'model.new'], () => {
+    this._importing = false;
     if (this._pending !== null) {
       const index = this._pending;
       this._pending = null;
@@ -98,7 +112,9 @@ export default function Lessons(eventBus, canvas, injector, translate, config, f
     }
   });
   eventBus.on('import.error', () => {
+    this._importing = false;
     this._pending = null;
+    this._update();
   });
   eventBus.on('readOnly.changed', () => {
     if (!this.isEnabled()) {
@@ -333,7 +349,7 @@ Lessons.prototype._view = function () {
 };
 
 Lessons.prototype._update = function () {
-  if (!this._open || this._active === null || this._destroyed) {
+  if (!this._open || this._active === null || this._destroyed || this._importing) {
     return;
   }
   const index = this._active;
@@ -456,23 +472,31 @@ Lessons.prototype._layout = function () {
   let left;
   let bottom;
   let top;
+  let beside = false;
   if (map && map.classList.contains('open')) {
     const box = map.getBoundingClientRect();
     left = box.right - frame.left + GAP;
     bottom = frame.bottom - box.bottom;
-    top = paletteBox && left < paletteBox.right - frame.left ? paletteBox.bottom - frame.top + GAP : 72;
+    top = paletteBox && left < paletteBox.right - frame.left ? paletteBox.bottom - frame.top + GAP : TOP;
   } else {
     const anchor = toggle || map;
     const box = anchor ? anchor.getBoundingClientRect() : null;
     left = paletteBox ? paletteBox.left - frame.left : 20;
     bottom = box && box.height ? frame.bottom - box.top + GAP / 2 : 20;
-    top = paletteBox ? paletteBox.bottom - frame.top + GAP : 72;
+    top = paletteBox ? paletteBox.bottom - frame.top + GAP : TOP;
+    // a low canvas: no room below the palette, so beside it (final review)
+    if (paletteBox && frame.height - bottom - top < COLLAPSED_HEIGHT) {
+      left = paletteBox.right - frame.left + GAP;
+      top = TOP;
+      beside = true;
+    }
   }
-  const room = Math.max(0, frame.height - bottom - top);
+  // never lower than a collapsed card, which must stay readable
+  const room = Math.max(COLLAPSED_HEIGHT, frame.height - bottom - top);
   element.style.left = Math.round(left) + 'px';
   element.style.bottom = Math.round(bottom) + 'px';
   element.style.maxHeight = Math.round(room) + 'px';
-  const tooLow = room < MIN_HEIGHT && this._collapsedNow !== false;
+  const tooLow = (beside || room < MIN_HEIGHT) && this._collapsedNow !== false;
   if (tooLow !== this._tooLow) {
     this._tooLow = tooLow;
     this._update();
