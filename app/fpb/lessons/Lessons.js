@@ -2,6 +2,7 @@
 import { h, render } from '@bpmn-io/properties-panel/preact';
 
 import { is } from '../help/utils';
+import { markText } from '../i18n/markText';
 import { collectProcessShapes } from '../help/processShapes';
 import { LESSONS } from './content';
 import { buildModel } from './buildModel';
@@ -16,6 +17,10 @@ const MIN_HEIGHT = 200;
 const GAP = 12;
 const HIGHLIGHT = 'fpb-lesson-highlight';
 const HIGHLIGHT_TIME = 2600;
+// the sheet of a lesson on narrow touch screens (016f E2)
+const SHEET = 'lesson';
+const SHEET_TITLE = markText('Lesson');
+const BAR_GAP = 8;
 
 function read(key) {
   try {
@@ -40,6 +45,10 @@ function write(key, value) {
  * model and opens it like a file; going from one lesson model to the next
  * asks nothing. Opening another model or a new one ends the lesson.
  *
+ * On narrow touch screens the card is a bar on the canvas; a tap opens the
+ * whole lesson as a sheet, and the bar stays when another sheet takes its
+ * place.
+ *
  * Only with the option `lessons: true` and not in read-only mode.
  * Fires `lessons.changed` ({ active, open }).
  */
@@ -60,6 +69,7 @@ export default function Lessons(eventBus, canvas, injector, translate, config, f
   this._lastDone = null;
   this._announcement = '';
   this._element = null;
+  this._sheetBody = null;
   this._collapsedNow = undefined;
   this._tooLow = false;
   this._destroyed = false;
@@ -231,6 +241,12 @@ Lessons.prototype.close = function () {
   this._changed();
 };
 
+/** The sheets while they are in use, else null */
+Lessons.prototype._sheets = function () {
+  const sheets = this._injector.get('fpbSheets', false);
+  return sheets && sheets.isActive() ? sheets : null;
+};
+
 /** Marks the tool of a step for a moment */
 Lessons.prototype.show = function (selector) {
   const target = selector && document.querySelector(selector);
@@ -323,24 +339,46 @@ Lessons.prototype._update = function () {
       write(DONE_KEY, JSON.stringify(done.concat(lesson.id)));
     }
   }
-  const element = this._mount();
-  render(
+  const sheets = this._sheets();
+  const card = (collapsed, onToggle, announcement) => (
     <LessonCard
       translate={this._translate}
       lesson={lesson}
       index={index}
       count={LESSONS.length}
       progress={progress}
-      collapsed={this._showCollapsed()}
-      announcement={this._announcement}
-      onToggle={() => this._toggle()}
+      collapsed={collapsed}
+      announcement={announcement}
+      onToggle={onToggle}
       onClose={() => this.close()}
       onShow={(selector) => this.show(selector)}
       onNext={() => this.next()}
-    />,
-    element
+    />
   );
+  const element = this._mount();
+  element.classList.toggle('is-bar', Boolean(sheets));
+  if (sheets) {
+    render(card(true, () => sheets.open(SHEET, { title: SHEET_TITLE }), this._announcement), element);
+    const body = sheets.current() === SHEET ? sheets.body() : null;
+    if (body) {
+      this._sheetBody = body;
+      render(card(false, () => sheets.close(), ''), body);
+    } else {
+      this._clearSheet();
+    }
+  } else {
+    this._clearSheet();
+    render(card(this._showCollapsed(), () => this._toggle(), this._announcement), element);
+  }
   this._layout();
+};
+
+/** Takes the lesson out of a sheet that shows something else now */
+Lessons.prototype._clearSheet = function () {
+  if (this._sheetBody) {
+    render(null, this._sheetBody);
+    this._sheetBody = null;
+  }
 };
 
 /** A polite word for screen readers when a step ticks off or the lesson is done */
@@ -373,6 +411,11 @@ Lessons.prototype._mount = function () {
 };
 
 Lessons.prototype._unmount = function () {
+  const sheets = this._sheets();
+  if (sheets && sheets.current() === SHEET) {
+    sheets.close();
+  }
+  this._clearSheet();
   if (this._element) {
     render(null, this._element);
     this._element.remove();
@@ -392,6 +435,12 @@ Lessons.prototype._layout = function () {
   if (!element) {
     return;
   }
+  if (element.classList.contains('is-bar')) {
+    Object.assign(element.style, { left: BAR_GAP + 'px', right: BAR_GAP + 'px', bottom: BAR_GAP + 'px', width: 'auto', maxHeight: '' });
+    return;
+  }
+  element.style.right = '';
+  element.style.width = '';
   const container = this._canvas.getContainer();
   const frame = container.getBoundingClientRect();
   const palette = container.querySelector('.djs-palette');

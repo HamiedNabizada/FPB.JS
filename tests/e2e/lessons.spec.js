@@ -1,5 +1,5 @@
 // tests/e2e/lessons.spec.js
-import { test, expect } from './support/test';
+import { test, expect, devices } from './support/test';
 import { ImportPage } from './pages/ImportPage';
 import { ModelerPage } from './pages/ModelerPage';
 import { openLibraryPage, createModeler, libraryBuilt } from './library/libPage';
@@ -235,5 +235,55 @@ test.describe('Lessons in the library', () => {
     await page.evaluate(() => window.fpb.destroy());
     await createModeler(page, { options: { lessons: true } });
     expect(await page.evaluate(() => window.fpb.get('fpbLessons').isEnabled())).toBe(true);
+  });
+});
+
+test.describe('Lessons on narrow touch screens', () => {
+  const { defaultBrowserType: a, ...phone } = devices['Pixel 5'];
+
+  /** A phone held upright, as in sheets.spec.js */
+  const keepScreenUpright = (page) => page.addInitScript(() => {
+    const width = screen.width;
+    const height = screen.height;
+    Object.defineProperty(screen, 'width', { get: () => Math.min(width, height) });
+    Object.defineProperty(screen, 'height', { get: () => Math.max(width, height) });
+    Object.defineProperty(screen, 'orientation', {
+      get: () => ({ type: 'portrait-primary', angle: 0, addEventListener() {}, removeEventListener() {} })
+    });
+    Object.defineProperty(window, 'orientation', { get: () => 0 });
+  });
+
+  test('the lesson is a bar on the canvas; a tap opens it as a sheet, which the model check replaces', async ({ browser }) => {
+    const context = await browser.newContext(phone);
+    const page = await context.newPage();
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await keepScreenUpright(page);
+    await page.goto('/');
+    await page.waitForFunction(() => window.fpbjs && window.fpbjs.get && window.fpbjs.get('fpbSheets').isActive());
+    await page.evaluate(() => window.fpbjs.get('fpbLessons').start(1));
+
+    const bar = page.locator(`${CARD}.is-bar`);
+    await expect(bar).toBeVisible();
+    await expect(bar.locator('.fpb-lesson-current')).toHaveText('Put the energy “Electricity” on the upper border');
+    await expect(bar.locator('.fpb-lesson-steps')).toHaveCount(0);
+    const canvas = await box(page, '.djs-container');
+    const barBox = await box(page, `${CARD}.is-bar`);
+    expect(barBox.y + barBox.height).toBeLessThanOrEqual(canvas.y + canvas.height + 1);
+    expect(barBox.width).toBeGreaterThan(canvas.width * 0.6);
+
+    await bar.locator('.fpb-lesson-toggle').tap();
+    const sheet = page.locator('.fpb-sheet');
+    await expect(sheet.locator('.fpb-sheet-title')).toHaveText('Lesson');
+    await expect(sheet.locator('.fpb-lesson-steps > li')).toHaveCount(3);
+
+    await page.evaluate(() => window.fpbjs.get('fpbValidation').openPanel());
+    await expect(sheet.locator('.fpb-lesson-steps')).toHaveCount(0);
+    await expect(bar).toBeVisible();
+
+    await bar.locator('.fpb-lesson-toggle').tap();
+    await expect(sheet.locator('.fpb-lesson-steps > li')).toHaveCount(3);
+    expect(errors).toEqual([]);
+    await context.close();
   });
 });
