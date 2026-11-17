@@ -67,7 +67,8 @@ export default function Lessons(eventBus, canvas, injector, translate, config, f
   this._loading = false;
   this._checkOpened = false;
   this._lastDone = null;
-  this._announcement = '';
+  // the last word for screen readers: { key, args } of the catalog, translated when drawn
+  this._announcement = null;
   this._element = null;
   this._sheetBody = null;
   this._collapsedNow = undefined;
@@ -141,6 +142,7 @@ Lessons.prototype.list = function () {
   return LESSONS.map((lesson, index) => ({
     index,
     id: lesson.id,
+    key: lesson.title,
     title: this._translate(lesson.title),
     done: done.includes(lesson.id)
   }));
@@ -277,7 +279,7 @@ Lessons.prototype._begin = function (index) {
   this._active = index;
   this._open = true;
   this._lastDone = null;
-  this._announcement = '';
+  this._announcement = null;
   this._checkOpened = false;
   this._noteCheck();
   this._update();
@@ -367,7 +369,7 @@ Lessons.prototype._update = function () {
     const body = sheets.current() === SHEET ? sheets.body() : null;
     if (body) {
       this._sheetBody = body;
-      render(card(false, () => sheets.close(), ''), body);
+      render(card(false, () => sheets.close(), null), body);
     } else {
       this._clearSheet();
     }
@@ -393,14 +395,13 @@ Lessons.prototype._announce = function (index, progress) {
   if (!before) {
     return;
   }
-  const translate = this._translate;
   if (progress.finished && before.some((value) => !value)) {
-    this._announcement = translate('Lesson {number} of {count} · done', { number: String(index + 1), count: String(LESSONS.length) });
+    this._announcement = { key: markText('Lesson {number} of {count} · done'), args: { number: String(index + 1), count: String(LESSONS.length) } };
     return;
   }
   const ticked = progress.done.findIndex((value, at) => value && !before[at]);
   if (ticked !== -1) {
-    this._announcement = translate('Step {number} done', { number: String(ticked + 1) });
+    this._announcement = { key: markText('Step {number} done'), args: { number: String(ticked + 1) } };
   }
 };
 

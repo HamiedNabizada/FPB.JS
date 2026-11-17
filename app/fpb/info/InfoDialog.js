@@ -186,7 +186,7 @@ function Lessons(props) {
           <li key={lesson.id}>
             <button type="button" class="fpb-info-lesson" onClick={() => go(() => lessons.onStart(lesson.index))}>
               <span class="fpb-info-lesson-mark" aria-hidden="true">{lesson.done ? '✓' : String(lesson.index + 1)}</span>
-              <span class="fpb-info-lesson-title">{lesson.title}</span>
+              <span class="fpb-info-lesson-title">{translate(lesson.key)}</span>
               {lesson.done && <span class="fpb-info-hidden">{', ' + translate('done')}</span>}
             </button>
             {lessons.active === lesson.index && !lessons.open && (

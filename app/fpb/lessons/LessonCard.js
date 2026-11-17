@@ -4,6 +4,7 @@ import { h } from '@bpmn-io/properties-panel/preact';
 /**
  * The card of a lesson (037): head with the lesson and the step, the
  * explanation and the steps; collapsed only the head and the current step.
+ * `announcement` ({ key, args } or null) is the word for screen readers.
  */
 export default function LessonCard(props) {
   const { translate, lesson, index, count, progress, collapsed, announcement, onToggle, onClose, onShow, onNext } = props;
@@ -67,7 +68,7 @@ export default function LessonCard(props) {
           {next}
         </div>
       )}
-      <p class="fpb-lesson-live" aria-live="polite">{announcement}</p>
+      <p class="fpb-lesson-live" aria-live="polite">{announcement ? translate(announcement.key, announcement.args) : ''}</p>
     </div>
   );
 }
