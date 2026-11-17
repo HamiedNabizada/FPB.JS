@@ -563,9 +563,10 @@ export interface FpbFiles {
    * Opens a file without the dialog, as one dropped on the canvas; errors go
    * to the message stack. With a handle, save() writes into that file;
    * not for XML and for pictures that carry the model (.png, .svg, .pdf,
-   * since 2.2): save() then asks for a new JSON file.
+   * since 2.2): save() then asks for a new JSON file. A model with unsaved
+   * changes asks first, unless `options.ask` is false.
    */
-  openFile(file: File, handle?: any): Promise<boolean>;
+  openFile(file: File, handle?: any, options?: { ask?: boolean }): Promise<boolean>;
   /** Shows the dialog "Export", also in read-only mode */
   export(): { close(result?: any): void; closed: Promise<any> };
   /**
@@ -659,6 +660,36 @@ export interface FpbShare {
   openFromLocation(location?: { hash: string; search: string; pathname: string; href?: string }): Promise<boolean>;
 }
 
+/**
+ * Lessons on VDI 3682 (037): a card at the bottom left of the canvas whose
+ * steps tick off when the model meets them. With the option `lessons: true`,
+ * not in read-only mode. Fires `lessons.changed` ({ active, open }).
+ */
+export interface FpbLessons {
+  /** Option lessons on and not read-only */
+  isEnabled(): boolean;
+  /** The seven lessons: title in the language of the interface, key of the catalog, done in this browser */
+  list(): Array<{ index: number; id: string; key: string; title: string; done: boolean }>;
+  /** The first lesson not done yet (0 when all are) */
+  firstOpen(): number;
+  /**
+   * Opens the start model of lesson `index` (0 for lesson 1) and shows its
+   * card; asks first when an own model has unsaved changes. Resolves true
+   * when the lesson started.
+   */
+  start(index: number): Promise<boolean>;
+  /** The lesson whose model is open, or null; another model ends it */
+  active(): number | null;
+  /** Whether the card is shown */
+  isOpen(): boolean;
+  /** Shows the card of the active lesson again, without loading its model */
+  resume(): void;
+  /** Hides the card; the lesson stays active */
+  close(): void;
+  /** Starts the lesson after the active one */
+  next(): Promise<boolean>;
+}
+
 /** Readiness of the user interface components, used by the import */
 export interface UiReadiness {
   isReady(): boolean;
@@ -681,6 +712,7 @@ export interface FpbServiceMap {
   fpbInfo: FpbInfo;
   fpbFiles: FpbFiles;
   fpbShare: FpbShare;
+  fpbLessons: FpbLessons;
   fpbStart: FpbStart;
   fpbSheets: FpbSheets;
   amlOverview: FpbAmlOverview;
@@ -784,6 +816,12 @@ export interface CreateFpbModelerOptions {
    * link pasted into the open page. Default false; the web app sets true.
    */
   shareLink?: boolean;
+  /**
+   * Lessons on VDI 3682 (037, since 2.2): the start card offers "Learn",
+   * the help lists the seven lessons, get('fpbLessons') starts them.
+   * Default false; the web app sets true.
+   */
+  lessons?: boolean;
   /**
    * Sheets on narrow touch screens (016f E2): properties, layers and the
    * model check open as one sheet from the bottom in `container`, an element
