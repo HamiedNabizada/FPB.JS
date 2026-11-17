@@ -628,6 +628,8 @@ export const SURFACES = [
   {
     name: 'information',
     scope: [DIALOG],
+    // the help lists the lessons (037)
+    options: { lessons: true },
     // About (033): the author and the paper to cite are names, not English
     data: [
       'Hamied Nabizada, Helmut-Schmidt-Universität Hamburg',
@@ -666,7 +668,59 @@ export const SURFACES = [
     name: 'start card',
     scope: ['.fpb-start-card'],
     model: 'empty',
+    // with Learn (037)
+    options: { lessons: true },
     open: (page) => page.locator('.fpb-start-card').waitFor({ timeout: 3000 })
+  },
+  // the lessons (037): a card with its steps, a finished one, the help to continue
+  {
+    name: 'lesson card',
+    scope: ['.fpb-lesson'],
+    model: 'empty',
+    options: { lessons: true },
+    open: async (page) => {
+      await page.evaluate(() => window.fpb.get('fpbLessons').start(6));
+      await page.locator('.fpb-lesson .fpb-lesson-show').waitFor({ timeout: 5000 });
+    }
+  },
+  {
+    name: 'lesson card, done',
+    scope: ['.fpb-lesson'],
+    model: 'empty',
+    options: { lessons: true },
+    open: async (page) => {
+      await page.evaluate(() => window.fpb.get('fpbLessons').start(2));
+      await page.locator('.fpb-lesson').waitFor({ timeout: 5000 });
+      await page.evaluate(() => {
+        const fpb = window.fpb;
+        const modeling = fpb.get('modeling');
+        const operator = fpb.get('elementRegistry').filter((e) => e.type === 'fpb:ProcessOperator')[0];
+        const shape = fpb.get('elementFactory').createShape({ type: 'fpb:TechnicalResource' });
+        const machine = modeling.createShape(shape, { x: 1000, y: 280 }, fpb.get('canvas').getRootElement());
+        modeling.updateLabel(machine, 'Drilling machine');
+        modeling.connect(operator, machine, { type: 'fpb:Usage' });
+      });
+      await page.locator('.fpb-lesson .fpb-lesson-next').waitFor({ timeout: 5000 });
+    }
+  },
+  {
+    name: 'help with a lesson to continue',
+    scope: [DIALOG],
+    model: 'empty',
+    options: { lessons: true },
+    data: [
+      'Hamied Nabizada, Helmut-Schmidt-Universität Hamburg',
+      'Nabizada, H.; Köcher, A.; Hildebrandt, C.; Fay, A. (2020). Offenes, webbasiertes Werkzeug zur Informationsmodellierung mit formalisierter Prozessbeschreibung.',
+      'In Automation 2020 (',
+      '). VDI Verlag.'
+    ],
+    open: async (page) => {
+      await page.evaluate(() => window.fpb.get('fpbLessons').start(1));
+      await page.locator('.fpb-lesson').waitFor({ timeout: 5000 });
+      await page.evaluate(() => window.fpb.get('fpbLessons').close());
+      await page.evaluate(() => window.fpb.get('fpbInfo').open('help'));
+      await page.locator(DIALOG + ' .fpb-info-lesson-resume').waitFor({ timeout: 3000 });
+    }
   },
   {
     name: 'AML file overview',
@@ -787,6 +841,19 @@ export const SURFACES = [
  * device of a phone.
  */
 export const PHONE_SURFACES = [
+  {
+    name: 'lesson bar and its sheet',
+    scope: ['.fpb-lesson', '#sheets'],
+    sheets: true,
+    viewport: { width: 393, height: 727 },
+    model: 'empty',
+    options: { lessons: true },
+    open: async (page) => {
+      await page.evaluate(() => window.fpb.get('fpbLessons').start(1));
+      await page.locator('.fpb-lesson.is-bar .fpb-lesson-toggle').click();
+      await page.locator('#sheets .fpb-sheet .fpb-lesson-steps').waitFor({ timeout: 3000 });
+    }
+  },
   {
     name: 'sheet of the properties',
     scope: ['#sheets'],
