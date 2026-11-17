@@ -196,9 +196,9 @@ const BRANCHING = {
       { key: 'drill', type: 'operator', name: NAMES.DRILLING, x: 575, y: 170 },
       { key: 'part', type: 'product', name: NAMES.PART, x: 535, y: 320 },
       { key: 'inspect', type: 'operator', name: NAMES.INSPECTING, x: 485, y: 440 },
-      { key: 'good', type: 'product', name: NAMES.GOOD_PART, x: 475, y: 695 },
-      { key: 'scrap', type: 'product', name: NAMES.SCRAP, x: 595, y: 695 },
-      { key: 'chips', type: 'product', name: NAMES.CHIPS, x: 775, y: 695 }
+      { key: 'good', type: 'product', name: NAMES.GOOD_PART, x: 520, y: 695 },
+      { key: 'scrap', type: 'product', name: NAMES.SCRAP, x: 650, y: 695 },
+      { key: 'chips', type: 'product', name: NAMES.CHIPS, x: 780, y: 695 }
     ],
     flows: [{ from: 'raw', to: 'drill' }, { from: 'part', to: 'inspect' }]
   },
@@ -293,15 +293,16 @@ const ERRORS = {
     name: markText('Finding errors'), limitName: PROCESS_NAME,
     limit: { x: 440, y: 160, width: 420, height: 560 },
     nodes: [
-      { key: 'power', type: 'energy', name: NAMES.ELECTRICITY, x: 630, y: 45 },
-      { key: 'raw', type: 'product', name: NAMES.RAW_PART, x: 550, y: 135 },
-      { key: 'drill', type: 'operator', name: NAMES.DRILLING, x: 500, y: 240 },
-      { key: 'machine', type: 'resource', name: NAMES.DRILLING_MACHINE, x: 690, y: 240 },
-      { key: 'drilled', type: 'product', name: NAMES.DRILLED_PART, x: 550, y: 380 },
-      { key: 'part', type: 'product', name: NAMES.PART, x: 550, y: 695 }
+      { key: 'power', type: 'energy', name: NAMES.ELECTRICITY, x: 660, y: 45 },
+      { key: 'raw', type: 'product', name: NAMES.RAW_PART, x: 555, y: 135 },
+      { key: 'drill', type: 'operator', name: NAMES.DRILLING, x: 505, y: 240 },
+      { key: 'machine', type: 'resource', name: NAMES.DRILLING_MACHINE, x: 705, y: 240 },
+      { key: 'drilled', type: 'product', name: NAMES.DRILLED_PART, x: 555, y: 380 },
+      { key: 'part', type: 'product', name: NAMES.PART, x: 555, y: 695 }
     ],
     flows: [
-      { from: 'power', to: 'drill' }, { from: 'raw', to: 'drill' },
+      // electricity enters the right of drilling, clear of the raw part
+      { from: 'power', to: 'drill', toX: 635 }, { from: 'raw', to: 'drill' },
       { from: 'drill', to: 'drilled' }, { from: 'drilled', to: 'part' }
     ],
     usages: [{ operator: 'drill', resource: 'machine' }]

@@ -146,6 +146,13 @@ test.describe('Lessons', () => {
     expect(await active(page)).toBe(3);
   });
 
+  test('a lesson model opens without the report of the import', async ({ page }) => {
+    await open(page);
+    await startLesson(page, 6);
+    await expect(page.locator('.fpb-notification[data-id="import.report"]')).toHaveCount(0);
+    expect(await page.evaluate(() => window.fpbjs.get('fpbValidation').getCounts().error)).toBe(3);
+  });
+
   test('a lesson asks before it replaces an own model; cancel keeps the model', async ({ page }) => {
     await open(page);
     await new ModelerPage(page).createSystemLimit({ x: 600, y: 300 });

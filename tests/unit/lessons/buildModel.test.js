@@ -116,6 +116,15 @@ describe('buildModel', () => {
     expect(bent[3]).toMatchObject({ x: 400, y: 220 });
   });
 
+  it('lets a flow enter its target at a given x', () => {
+    const spec = { ...SPEC, flows: [{ from: 'power', to: 'drill', toX: 450 }], usages: [] };
+    const model = buildModel(spec, german);
+    const flow = all(model).find((d) => d.$type === 'fpb:Flow');
+    const points = visual(model, flow.id).waypoints;
+    expect(points[0]).toMatchObject({ x: 500, y: 125 });
+    expect(points[points.length - 1]).toMatchObject({ x: 450, y: 220 });
+  });
+
   it('routes a usage between the sides that face each other', () => {
     const model = buildModel(SPEC, german);
     const usage = all(model).find((d) => d.$type === 'fpb:Usage');

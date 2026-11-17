@@ -86,6 +86,11 @@ export default function Lessons(eventBus, canvas, injector, translate, config, f
     if (this._pending !== null) {
       const index = this._pending;
       this._pending = null;
+      // the report of the import says nothing a student needs: the card does
+      const notifications = this._injector.get('fpbNotifications', false);
+      if (notifications) {
+        notifications.dismiss('import.report');
+      }
       this._begin(index);
     } else if (this._active !== null) {
       this._end();

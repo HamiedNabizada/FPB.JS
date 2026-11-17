@@ -8,7 +8,7 @@ import { v4 as uuid } from 'uuid';
  *
  * spec = { name, limitName?, limit: { x, y, width, height },
  *   nodes: [{ key, type: 'product'|'energy'|'information'|'operator'|'resource', name, x, y }],
- *   flows: [{ from, to, type?: 'parallel'|'alternative' }],
+ *   flows: [{ from, to, type?: 'parallel'|'alternative', toX? }],
  *   usages: [{ operator, resource }] }
  * Names are keys of the catalog; `translate` gives them in the language of
  * the interface.
@@ -32,10 +32,13 @@ function identification(id, name) {
   return { $type: 'fpb:Identification', uniqueIdent: id, longName: '', shortName: name, versionNumber: '1', revisionNumber: '0' };
 }
 
-/** From the bottom of the source to the top of the target, bent once in the middle */
-function route(source, target, straight) {
+/**
+ * From the bottom of the source to the top of the target, bent once in the
+ * middle; `toX` enters the target there instead of in its middle
+ */
+function route(source, target, straight, toX) {
   const from = { x: source.x + source.width / 2, y: source.y + source.height };
-  const to = { x: target.x + target.width / 2, y: target.y };
+  const to = { x: typeof toX === 'number' ? toX : target.x + target.width / 2, y: target.y };
   if (straight || from.x === to.x) {
     return [from, to];
   }
@@ -116,7 +119,7 @@ export function buildModel(spec, translate) {
     const source = byKey.get(flow.from);
     const target = byKey.get(flow.to);
     const type = FLOW_TYPES[flow.type] || 'fpb:Flow';
-    const item = connect(type, source, target, route(source.box, target.box, flow.type === 'alternative'), inner);
+    const item = connect(type, source, target, route(source.box, target.box, flow.type === 'alternative', flow.toX), inner);
     // a state is assigned to the operators it is connected with
     if (isState(source.kind)) {
       assign(source, target);
