@@ -57,7 +57,7 @@ export default function Start(eventBus, canvas, injector, fpbjs, translate, conf
     self._importing = false;
   });
 
-  eventBus.on(['import.done', 'import.error', 'model.new', 'commandStack.changed', 'readOnly.changed', 'i18n.changed'], update);
+  eventBus.on(['import.done', 'import.error', 'model.new', 'commandStack.changed', 'readOnly.changed', 'i18n.changed', 'lessons.changed'], update);
 
   // a card cut off on a small canvas takes the wheel
   eventBus.on('canvas.resized', function () {
@@ -156,7 +156,14 @@ Start.prototype._wanted = function () {
     && !this._importing
     && !this._creating
     && !(readOnly && readOnly.isEnabled())
+    && !this._inLesson()
     && !(this._fpbjs.getProcesses() || []).length;
+};
+
+/** A lesson (037) brings its own empty model: no card beside it */
+Start.prototype._inLesson = function () {
+  const lessons = this._injector.get('fpbLessons', false);
+  return Boolean(lessons && lessons.active() !== null);
 };
 
 Start.prototype._update = function () {

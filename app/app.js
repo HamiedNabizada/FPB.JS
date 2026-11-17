@@ -38,6 +38,8 @@ var modeler = new FpbModeler({
   // the example models of the start card (016e D3), files of the web app
   // the dialog "Export" offers the model as a link (035)
   shareLink: true,
+  // lessons on VDI 3682 from the start card and the help (037)
+  lessons: true,
   examples: [
     // titles and descriptions are keys of the catalog: the start card shows them translated
     { title: markText('Temperieren'), description: markText('Heating with inspection, one decomposition'), url: 'examples/temperieren.json' },

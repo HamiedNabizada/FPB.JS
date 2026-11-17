@@ -63,6 +63,7 @@ import ValidationModule from './validation';
 import AppendModule from './append';
 import ClipboardModule from './clipboard';
 import ShareModule from './share';
+import LessonsModule from './lessons';
 import AccessibilityModule from './a11y';
 import PreviewModule from './preview';
 import AutosaveModule from './autosave';
@@ -164,6 +165,8 @@ FpbModeler.prototype._modules = [
     FilesModule,
     // a model as a link, offered with the option shareLink (035)
     ShareModule,
+    // lessons on VDI 3682, offered with the option lessons (037)
+    LessonsModule,
     StartModule,
     SheetsModule,
     LabelEditingModule,

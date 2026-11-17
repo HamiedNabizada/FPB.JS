@@ -4,7 +4,7 @@
 // the column "Erledigt, wenn" of the spec, and one just beside it.
 import { describe, it, expect } from 'vitest';
 
-import { LESSONS } from '../../../app/fpb/lessons/lessons.js';
+import { LESSONS } from '../../../app/fpb/lessons/content.js';
 import { progressOf } from '../../../app/fpb/lessons/progress.js';
 import { createView } from '../../../app/fpb/lessons/view.js';
 import { buildModel } from '../../../app/fpb/lessons/buildModel.js';

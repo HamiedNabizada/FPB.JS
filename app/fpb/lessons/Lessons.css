@@ -1,0 +1,181 @@
+/* The card of a lesson (037), bottom left on the canvas; place and height from Lessons.js */
+.fpb-lesson {
+  position: absolute;
+  left: 20px;
+  bottom: 64px;
+  z-index: 160;
+  width: min(340px, calc(100% - 40px));
+  overflow-y: auto;
+  border-radius: var(--fpb-radius-card);
+  box-shadow: var(--fpb-shadow-float);
+}
+
+.fpb-lesson-card {
+  padding: 10px 14px 12px;
+  background: var(--fpb-surface);
+  color: var(--fpb-text);
+  font-family: var(--fpb-font);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.fpb-lesson-card.is-collapsed {
+  padding-bottom: 10px;
+}
+
+.fpb-lesson-head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.fpb-lesson-kicker {
+  flex: 1;
+  color: var(--fpb-text-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.fpb-lesson-toggle,
+.fpb-lesson-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border: 0;
+  border-radius: var(--fpb-radius-control);
+  background: none;
+  color: var(--fpb-text-subtle);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.fpb-lesson-toggle:hover,
+.fpb-lesson-close:hover {
+  background: var(--fpb-line);
+  color: var(--fpb-text);
+}
+
+.fpb-lesson-current {
+  margin: 4px 0 0;
+  font-weight: 600;
+}
+
+.fpb-lesson-title {
+  margin: 2px 0 4px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.fpb-lesson-intro {
+  margin: 0 0 8px;
+  color: var(--fpb-text-muted);
+  font-size: 13px;
+}
+
+.fpb-lesson-steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fpb-lesson-steps > li {
+  display: flex;
+  gap: 10px;
+  padding: 6px 0;
+  border-top: 1px solid var(--fpb-line);
+}
+
+.fpb-lesson-mark {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--fpb-line-strong);
+  border-radius: 50%;
+  font-size: 12px;
+}
+
+.fpb-lesson-steps > li.is-done .fpb-lesson-mark {
+  border-color: #13ae4d;
+  background: #13ae4d;
+  color: #fff;
+}
+
+.fpb-lesson-steps > li.is-done .fpb-lesson-text {
+  color: var(--fpb-text-muted);
+}
+
+.fpb-lesson-steps > li.is-current .fpb-lesson-mark {
+  border-color: var(--fpb-accent);
+  color: var(--fpb-accent);
+  font-weight: 600;
+}
+
+.fpb-lesson-steps > li.is-current .fpb-lesson-text {
+  font-weight: 600;
+}
+
+.fpb-lesson-steps > li.is-later {
+  opacity: 0.6;
+}
+
+.fpb-lesson-hint {
+  display: block;
+  margin-top: 2px;
+  color: var(--fpb-text-muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.fpb-lesson-show {
+  margin-top: 4px;
+  padding: 2px 8px;
+  border: 1px solid var(--fpb-accent);
+  border-radius: var(--fpb-radius-control);
+  background: none;
+  color: var(--fpb-accent);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 400;
+  cursor: pointer;
+}
+
+.fpb-lesson-outro {
+  margin: 10px 0 0;
+  padding: 8px 10px;
+  border-radius: var(--fpb-radius-control);
+  background: var(--fpb-accent-surface);
+  font-size: 13px;
+}
+
+.fpb-lesson-next {
+  margin-top: 8px;
+}
+
+/* for screen readers only */
+.fpb-lesson-live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* "Show the tool": an orange frame that pulses twice */
+.fpb-lesson-highlight {
+  outline: 3px solid #f08c00 !important;
+  outline-offset: 2px;
+  animation: fpb-lesson-pulse 0.65s ease-in-out 4 alternate;
+}
+
+@keyframes fpb-lesson-pulse {
+  from { outline-color: #f08c00; }
+  to { outline-color: rgba(240, 140, 0, 0.2); }
+}

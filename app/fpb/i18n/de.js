@@ -756,7 +756,19 @@ const de = {
   'Technical resources lie outside': 'Technische Ressourcen liegen außerhalb',
   'The resource carries out the process, it is not converted.': 'Die Ressource führt den Prozess aus, sie wird nicht umgewandelt.',
   'Between two states there is a process operator': 'Zwischen zwei Zuständen liegt ein Prozessoperator',
-  'Delete the flow, put the process operator “Deburring” between them, connect again.': 'Fluss löschen, Prozessoperator „Entgraten“ dazwischen legen, neu verbinden.'
+  'Delete the flow, put the process operator “Deburring” between them, connect again.': 'Fluss löschen, Prozessoperator „Entgraten“ dazwischen legen, neu verbinden.',
+
+  // --- lessons (lessons/LessonCard.js, Lessons.js, 037): the card ---
+  'Lesson': 'Lektion',
+  'Lesson {number} of {count} · Step {step} of {steps}': 'Lektion {number} von {count} · Schritt {step} von {steps}',
+  'Lesson {number} of {count} · done': 'Lektion {number} von {count} · erledigt',
+  'Lesson {number} {title}': 'Lektion {number} {title}',
+  'Step {number} done': 'Schritt {number} erledigt',
+  'Show the tool': 'Werkzeug zeigen',
+  'Next lesson': 'Nächste Lektion',
+  'Close the lesson': 'Lektion schließen',
+  'Show all steps': 'Alle Schritte zeigen',
+  'Show only the current step': 'Nur den aktuellen Schritt zeigen'
 };
 
 export default de;

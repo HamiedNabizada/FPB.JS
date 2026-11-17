@@ -235,9 +235,12 @@ Files.prototype.pickToOpen = function () {
  *
  * @param {File} file
  * @param {FileSystemFileHandle} [handle] the file to save into later
+ * @param {{ ask?: boolean }} [options] ask: false opens without the question
+ *   about unsaved changes (the lessons, 037, going from one lesson model to
+ *   the next)
  * @return {Promise<boolean>} true when the file went to the importer
  */
-Files.prototype.openFile = function (file, handle) {
+Files.prototype.openFile = function (file, handle, options) {
   if (this._isReadOnly()) {
     this._notInReadOnly();
     return Promise.resolve(false);
@@ -252,7 +255,8 @@ Files.prototype.openFile = function (file, handle) {
       this.open({ file, handle: handle || null, parsed });
       return false;
     }
-    return this.confirmReplace().then((confirmed) => {
+    const confirm = options && options.ask === false ? Promise.resolve(true) : this.confirmReplace();
+    return confirm.then((confirmed) => {
       if (!confirmed || this._isReadOnly()) {
         return false;
       }

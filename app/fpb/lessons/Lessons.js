@@ -1,0 +1,425 @@
+/** @jsx h */
+import { h, render } from '@bpmn-io/properties-panel/preact';
+
+import { is } from '../help/utils';
+import { collectProcessShapes } from '../help/processShapes';
+import { LESSONS } from './content';
+import { buildModel } from './buildModel';
+import { createView } from './view';
+import { progressOf } from './progress';
+import LessonCard from './LessonCard';
+
+const DONE_KEY = 'fpbjs.lessons.done';
+const COLLAPSED_KEY = 'fpbjs.lessons.collapsed';
+// below this much room the card shows collapsed
+const MIN_HEIGHT = 200;
+const GAP = 12;
+const HIGHLIGHT = 'fpb-lesson-highlight';
+const HIGHLIGHT_TIME = 2600;
+
+function read(key) {
+  try {
+    return window.localStorage.getItem(key);
+  } catch (error) {
+    return null;
+  }
+}
+
+function write(key, value) {
+  try {
+    window.localStorage.setItem(key, value);
+  } catch (error) {
+    // without storage the lessons run, they only forget
+  }
+}
+
+/**
+ * The lessons on VDI 3682 (037): a card at the bottom left of the canvas
+ * with the explanation and the steps of one lesson. Each step ticks off when
+ * the model meets it, however one got there. A lesson brings its start
+ * model and opens it like a file; going from one lesson model to the next
+ * asks nothing. Opening another model or a new one ends the lesson.
+ *
+ * Only with the option `lessons: true` and not in read-only mode.
+ * Fires `lessons.changed` ({ active, open }).
+ */
+export default function Lessons(eventBus, canvas, injector, translate, config, fpbjs) {
+  this._eventBus = eventBus;
+  this._canvas = canvas;
+  this._injector = injector;
+  this._translate = translate;
+  this._config = config || {};
+  this._fpbjs = fpbjs;
+
+  // the lesson whose model is open, whether its card shows, the import of ours
+  this._active = null;
+  this._open = false;
+  this._pending = null;
+  this._loading = false;
+  this._checkOpened = false;
+  this._lastDone = null;
+  this._announcement = '';
+  this._element = null;
+  this._collapsedNow = undefined;
+  this._tooLow = false;
+  this._destroyed = false;
+
+  const update = () => this._update();
+  eventBus.on(['commandStack.changed', 'elements.changed', 'root.set', 'fpbValidation.changed',
+    'i18n.changed', 'layerPanel.processSwitched'], update);
+  eventBus.on(['fpbValidation.panelChanged', 'sheets.changed'], () => {
+    this._noteCheck();
+    this._update();
+  });
+
+  eventBus.on(['import.done', 'model.new'], () => {
+    if (this._pending !== null) {
+      const index = this._pending;
+      this._pending = null;
+      this._begin(index);
+    } else if (this._active !== null) {
+      this._end();
+    }
+  });
+  eventBus.on('import.error', () => {
+    this._pending = null;
+  });
+  eventBus.on('readOnly.changed', () => {
+    if (!this.isEnabled()) {
+      this._end();
+    }
+  });
+  eventBus.on('minimap.toggle', () => this._layout());
+
+  this._onResize = () => this._layout();
+  if (typeof window !== 'undefined') {
+    window.addEventListener('resize', this._onResize);
+  }
+  eventBus.on('diagram.destroy', () => {
+    this._destroyed = true;
+    this._unmount();
+    if (typeof window !== 'undefined') {
+      window.removeEventListener('resize', this._onResize);
+    }
+  });
+}
+
+Lessons.$inject = ['eventBus', 'canvas', 'injector', 'translate', 'config', 'fpbjs'];
+
+Lessons.prototype.isEnabled = function () {
+  const readOnly = this._injector.get('readOnly', false);
+  return this._config.lessons === true && !(readOnly && readOnly.isEnabled());
+};
+
+Lessons.prototype._doneIds = function () {
+  try {
+    const list = JSON.parse(read(DONE_KEY) || '[]');
+    return Array.isArray(list) ? list : [];
+  } catch (error) {
+    return [];
+  }
+};
+
+/** The lessons with their title in the language of the interface and whether they are done */
+Lessons.prototype.list = function () {
+  const done = this._doneIds();
+  return LESSONS.map((lesson, index) => ({
+    index,
+    id: lesson.id,
+    title: this._translate(lesson.title),
+    done: done.includes(lesson.id)
+  }));
+};
+
+/** The first lesson not done yet; lesson 1 when all are */
+Lessons.prototype.firstOpen = function () {
+  const open = this.list().find((lesson) => !lesson.done);
+  return open ? open.index : 0;
+};
+
+/** The lesson whose model is open, or null */
+Lessons.prototype.active = function () {
+  return this._active;
+};
+
+/** Whether the card is on the canvas */
+Lessons.prototype.isOpen = function () {
+  return this._open;
+};
+
+/**
+ * Opens the start model of lesson `index` (0 for lesson 1) and shows its card.
+ * Asks first when the model on the canvas is no lesson model and has
+ * unsaved changes.
+ *
+ * @return {Promise<boolean>} true when the lesson started
+ */
+Lessons.prototype.start = function (index) {
+  const lesson = LESSONS[index];
+  if (!lesson || !this.isEnabled() || this._loading) {
+    return Promise.resolve(false);
+  }
+  this._loading = true;
+  const ask = this._active === null;
+  const files = this._injector.get('fpbFiles', false);
+  const finish = (started) => {
+    this._loading = false;
+    if (!started) {
+      this._pending = null;
+    }
+    return started;
+  };
+
+  if (!lesson.start) {
+    const confirm = ask && files ? files.confirmReplace() : Promise.resolve(true);
+    return confirm.then((confirmed) => {
+      if (!confirmed || !this.isEnabled()) {
+        return finish(false);
+      }
+      this._pending = index;
+      this._fpbjs.newModel();
+      return finish(this._active === index);
+    }, () => finish(false));
+  }
+
+  if (!files) {
+    return Promise.resolve(finish(false));
+  }
+  const translate = this._translate;
+  const title = translate('Lesson {number} {title}', { number: String(index + 1), title: translate(lesson.title) });
+  const file = new File([JSON.stringify(buildModel(lesson.start, translate))], title + '.json', { type: 'application/json' });
+  this._pending = index;
+  const imported = this._whenImported(index);
+  return files.openFile(file, undefined, { ask }).then((opened) => {
+    if (!opened) {
+      return finish(false);
+    }
+    return imported.then(finish);
+  }, () => finish(false));
+};
+
+/** Resolves true once lesson `index` began after its import, false when the import failed */
+Lessons.prototype._whenImported = function (index) {
+  return new Promise((resolve) => {
+    const eventBus = this._eventBus;
+    const finish = () => {
+      eventBus.off(['import.done', 'import.error', 'model.new'], finish);
+      resolve(this._active === index);
+    };
+    // after the listener above, which begins the lesson
+    eventBus.on(['import.done', 'import.error', 'model.new'], 500, finish);
+  });
+};
+
+/** Shows the card of the active lesson again, without loading its model */
+Lessons.prototype.resume = function () {
+  if (this._active === null || this._open) {
+    return;
+  }
+  this._open = true;
+  this._update();
+  this._changed();
+};
+
+/** Hides the card; the lesson stays active while its model is open */
+Lessons.prototype.close = function () {
+  if (!this._open) {
+    return;
+  }
+  this._open = false;
+  this._unmount();
+  this._changed();
+};
+
+/** Marks the tool of a step for a moment */
+Lessons.prototype.show = function (selector) {
+  const target = selector && document.querySelector(selector);
+  if (!target) {
+    return;
+  }
+  target.classList.remove(HIGHLIGHT);
+  // a reflow, so that the animation starts again
+  void target.offsetWidth;
+  target.classList.add(HIGHLIGHT);
+  setTimeout(() => target.classList.remove(HIGHLIGHT), HIGHLIGHT_TIME);
+};
+
+/** Starts the lesson after the active one */
+Lessons.prototype.next = function () {
+  if (this._active !== null && this._active + 1 < LESSONS.length) {
+    return this.start(this._active + 1);
+  }
+  return Promise.resolve(false);
+};
+
+Lessons.prototype._begin = function (index) {
+  this._active = index;
+  this._open = true;
+  this._lastDone = null;
+  this._announcement = '';
+  this._checkOpened = false;
+  this._noteCheck();
+  this._update();
+  this._changed();
+};
+
+Lessons.prototype._end = function () {
+  if (this._active === null && !this._open) {
+    return;
+  }
+  this._active = null;
+  this._open = false;
+  this._unmount();
+  this._changed();
+};
+
+Lessons.prototype._changed = function () {
+  this._eventBus.fire('lessons.changed', { active: this._active, open: this._open });
+};
+
+/** Lesson 7 asks whether the list of the model check was open once */
+Lessons.prototype._noteCheck = function () {
+  const validation = this._injector.get('fpbValidation', false);
+  if (this._active !== null && validation && validation.isPanelOpen()) {
+    this._checkOpened = true;
+  }
+};
+
+/** Collapsed as chosen, or because there is too little room */
+Lessons.prototype._showCollapsed = function () {
+  if (this._tooLow) {
+    return true;
+  }
+  if (typeof this._collapsedNow === 'boolean') {
+    return this._collapsedNow;
+  }
+  return read(COLLAPSED_KEY) === '1';
+};
+
+Lessons.prototype._toggle = function () {
+  this._collapsedNow = !this._showCollapsed();
+  this._tooLow = false;
+  write(COLLAPSED_KEY, this._collapsedNow ? '1' : '0');
+  this._update();
+};
+
+Lessons.prototype._view = function () {
+  const project = this._fpbjs.getProjectDefinition && this._fpbjs.getProjectDefinition();
+  const root = this._canvas.getRootElement();
+  return createView(project ? collectProcessShapes(project) : [], root && is(root, 'fpb:Process') ? root : null, this._translate);
+};
+
+Lessons.prototype._update = function () {
+  if (!this._open || this._active === null || this._destroyed) {
+    return;
+  }
+  const index = this._active;
+  const lesson = LESSONS[index];
+  const progress = progressOf(lesson, this._view(), { checkOpened: this._checkOpened });
+  this._announce(index, progress);
+  if (progress.finished) {
+    const done = this._doneIds();
+    if (!done.includes(lesson.id)) {
+      write(DONE_KEY, JSON.stringify(done.concat(lesson.id)));
+    }
+  }
+  const element = this._mount();
+  render(
+    <LessonCard
+      translate={this._translate}
+      lesson={lesson}
+      index={index}
+      count={LESSONS.length}
+      progress={progress}
+      collapsed={this._showCollapsed()}
+      announcement={this._announcement}
+      onToggle={() => this._toggle()}
+      onClose={() => this.close()}
+      onShow={(selector) => this.show(selector)}
+      onNext={() => this.next()}
+    />,
+    element
+  );
+  this._layout();
+};
+
+/** A polite word for screen readers when a step ticks off or the lesson is done */
+Lessons.prototype._announce = function (index, progress) {
+  const before = this._lastDone;
+  this._lastDone = progress.done.slice();
+  if (!before) {
+    return;
+  }
+  const translate = this._translate;
+  if (progress.finished && before.some((value) => !value)) {
+    this._announcement = translate('Lesson {number} of {count} · done', { number: String(index + 1), count: String(LESSONS.length) });
+    return;
+  }
+  const ticked = progress.done.findIndex((value, at) => value && !before[at]);
+  if (ticked !== -1) {
+    this._announcement = translate('Step {number} done', { number: String(ticked + 1) });
+  }
+};
+
+Lessons.prototype._mount = function () {
+  if (!this._element) {
+    const element = this._element = document.createElement('aside');
+    element.className = 'fpb-lesson';
+    element.setAttribute('role', 'region');
+    this._canvas.getContainer().appendChild(element);
+  }
+  this._element.setAttribute('aria-label', this._translate('Lesson'));
+  return this._element;
+};
+
+Lessons.prototype._unmount = function () {
+  if (this._element) {
+    render(null, this._element);
+    this._element.remove();
+    this._element = null;
+  }
+  this._collapsedNow = undefined;
+  this._tooLow = false;
+};
+
+/**
+ * Puts the card above the button of the overview, or beside the open
+ * overview, and no higher than the room below the palette. With too little
+ * room it shows collapsed.
+ */
+Lessons.prototype._layout = function () {
+  const element = this._element;
+  if (!element) {
+    return;
+  }
+  const container = this._canvas.getContainer();
+  const frame = container.getBoundingClientRect();
+  const palette = container.querySelector('.djs-palette');
+  const map = container.querySelector('.djs-minimap');
+  const toggle = map && map.querySelector('.toggle');
+  const paletteBox = palette ? palette.getBoundingClientRect() : null;
+  let left;
+  let bottom;
+  let top;
+  if (map && map.classList.contains('open')) {
+    const box = map.getBoundingClientRect();
+    left = box.right - frame.left + GAP;
+    bottom = frame.bottom - box.bottom;
+    top = paletteBox && left < paletteBox.right - frame.left ? paletteBox.bottom - frame.top + GAP : 72;
+  } else {
+    const anchor = toggle || map;
+    const box = anchor ? anchor.getBoundingClientRect() : null;
+    left = paletteBox ? paletteBox.left - frame.left : 20;
+    bottom = box && box.height ? frame.bottom - box.top + GAP / 2 : 20;
+    top = paletteBox ? paletteBox.bottom - frame.top + GAP : 72;
+  }
+  const room = Math.max(0, frame.height - bottom - top);
+  element.style.left = Math.round(left) + 'px';
+  element.style.bottom = Math.round(bottom) + 'px';
+  element.style.maxHeight = Math.round(room) + 'px';
+  const tooLow = room < MIN_HEIGHT && this._collapsedNow !== false;
+  if (tooLow !== this._tooLow) {
+    this._tooLow = tooLow;
+    this._update();
+  }
+};
