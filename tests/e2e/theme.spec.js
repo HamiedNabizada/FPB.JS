@@ -54,4 +54,22 @@ test.describe('Light and dark', () => {
     await page.waitForFunction(() => window.fpbjs && window.fpbjs.get);
     expect(await theme(page)).toBe('light');
   });
+
+  test('the dashed line of a system limit is white in dark and black in light', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await open(page);
+    // the same rendering as for a loaded model: no fill attribute on the rect
+    const stroke = () => page.evaluate(() => {
+      const canvas = window.fpbjs.get('canvas');
+      const rect = document.querySelector('.djs-visual.fpb-systemlimit rect');
+      if (!rect) {
+        const shape = window.fpbjs.get('elementFactory').createShape({ type: 'fpb:SystemLimit' });
+        window.fpbjs.get('modeling').createShape(shape, { x: 400, y: 300 }, canvas.getRootElement());
+      }
+      return getComputedStyle(document.querySelector('.djs-visual.fpb-systemlimit rect')).stroke;
+    });
+    expect(await stroke()).toBe('rgb(255, 255, 255)');
+    await toggle(page);
+    expect(await stroke()).toBe('rgb(0, 0, 0)');
+  });
 });

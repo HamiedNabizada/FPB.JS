@@ -248,7 +248,12 @@ body {
   stroke: #ffffff !important;
 }
 
-/* SystemLimit dashed borders - keep default behavior (user prefers black for distinction) */
+/* SystemLimit dashed border: always white in dark mode. The renderer sets the
+   stroke as inline style (no fill attribute), so the rect[fill="none"] rule
+   below never reached it and loaded or created limits stayed black. */
+[data-theme="dark"] .fpb-systemlimit > rect {
+  stroke: #ffffff !important;
+}
 
 /* Grid styling for dark mode - try multiple selectors to catch the grid */
 [data-theme="dark"] .djs-grid {
