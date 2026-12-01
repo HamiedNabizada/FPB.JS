@@ -313,7 +313,7 @@ const de = {
   'Save (in Chrome and Edge into the opened file)': 'Speichern (in Chrome und Edge in die geöffnete Datei)',
   'Save under a new name': 'Unter neuem Namen speichern',
   'Editing': 'Bearbeiten',
-  'Undo (within the current layer)': 'Rückgängig (auf der aktuellen Ebene)',
+  'Undo, also of a step on another layer': 'Rückgängig, auch einen Schritt auf einer anderen Ebene',
   'Redo': 'Wiederholen',
   'Delete selected elements (asks first if another layer is affected)': 'Ausgewählte Elemente löschen (fragt vorher, wenn eine andere Ebene betroffen ist)',
   'Select all elements of the layer': 'Alle Elemente der Ebene auswählen',

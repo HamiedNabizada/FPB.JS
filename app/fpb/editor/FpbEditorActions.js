@@ -6,7 +6,8 @@ import { isCmd, isKey } from 'diagram-js/lib/features/keyboard/KeyboardUtil';
  *   an element with consequences on another layer still asks first;
  * - selectAll (Ctrl/Cmd+A) selects every element of the current layer;
  * - copy and paste (Ctrl/Cmd+C, Ctrl/Cmd+V) through fpbCopyPaste.
- * Undo/redo (Ctrl/Cmd+Z, Ctrl/Cmd+Y, Ctrl/Cmd+Shift+Z) come from diagram-js.
+ * Undo/redo (Ctrl/Cmd+Z, Ctrl/Cmd+Y, Ctrl/Cmd+Shift+Z): the keys of
+ * diagram-js, the actions through layerUndoBoundary, also across layers (043).
  */
 export default function FpbEditorActions(injector, eventBus, keyboard, selection, elementRegistry, canvas, fpbDelete, fpbCopyPaste) {
 

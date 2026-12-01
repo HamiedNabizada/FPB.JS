@@ -75,6 +75,12 @@ SwitchProcess.prototype.execute = function (context) {
     if (systemLimit) {
         stateShapes.forEach(element => {
             canvas.addShape(element.state, systemLimit)
+            // the name label of a state comes back as the same object, so
+            // that the history of the layer still fits it (043, final review)
+            const label = element.state.labels && element.state.labels[0];
+            if (label) {
+                canvas.addShape(label, systemLimit);
+            }
         });
     }
     processFlows.forEach(element => {
@@ -94,12 +100,13 @@ SwitchProcess.prototype.postExecute = function (context) {
     const modeling = this._modeling;
     const stateShapes = context.stateShapes;
 
+    // A state with a name shows it: its label came back in execute and gets
+    // the name as it is now (another layer may have changed it); a state
+    // without a label yet gets one. Before 043 every visit removed the label
+    // and made a new one, and the steps recorded on an earlier visit went to
+    // a label no longer on the canvas (final review of 043).
     stateShapes.forEach((state) => {
         if (state.state.businessObject.name) {
-            if(state.state.labels[0]){
-                collectionRemove(state.state.labels, state.state.labels[0]);
-                delete state.state.businessObject.di.label;
-            }
             modeling.updateLabel(state.state, state.state.businessObject.name);
         }
     });

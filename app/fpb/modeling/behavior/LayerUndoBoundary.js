@@ -41,6 +41,8 @@ export default function LayerUndoBoundary(eventBus, commandStack, canvas, inject
   let switched = false;
   // a switch of this service, going to a segment: none of the above
   let moving = false;
+  // keepHistory runs (PDF export): its switches only pass through
+  let keeping = false;
   // the visits of layers; segments[pos] is the layer on the canvas, whose
   // steps are the live stack of diagram-js
   let segments = [];
@@ -66,15 +68,25 @@ export default function LayerUndoBoundary(eventBus, commandStack, canvas, inject
     });
   });
 
-  // a switch by the user (not one of this service, not one passing through)
-  eventBus.on('commandStack.process.switch.preExecute', function (event) {
+  // a switch by the user (not one of this service, not one passing through):
+  // the steps of the layer left are taken before the switch adds to them,
+  // and kept once the switch went through (a failed one changes nothing)
+  let leaving = null;
+  const byUser = (event) => {
     const hints = (event.context && event.context.hints) || {};
-    if (moving || hints.fpbTransient || hints.fpbHistory) {
+    return !(moving || keeping || hints.fpbTransient || hints.fpbHistory);
+  };
+  eventBus.on('commandStack.process.switch.preExecute', function (event) {
+    leaving = byUser(event) ? Object.assign({ layer: canvas.getRootElement() }, live()) : null;
+  });
+  eventBus.on('commandStack.process.switch.postExecuted', function (event) {
+    if (!leaving || !byUser(event)) {
       return;
     }
     // the layer left keeps its steps; one without any is no stop on the way
     // back. Going somewhere drops nothing: only a new step does (below)
-    segments[pos] = Object.assign({ layer: canvas.getRootElement() }, live());
+    segments[pos] = leaving;
+    leaving = null;
     if (!segments[pos].stack.length) {
       segments.splice(pos, 1);
     }
@@ -95,7 +107,9 @@ export default function LayerUndoBoundary(eventBus, commandStack, canvas, inject
   // Fired after the outermost command has finished, so changing the stack is safe here.
   eventBus.on('commandStack.changed', function (event) {
     const trigger = event && event.trigger;
-    if (moving || trigger === OWN || trigger === 'clear' || trigger === 'fpb.historyKept') {
+    // keepHistory puts everything back as it was: its switches are no steps
+    // (final review of 043: a PDF export dropped the steps to redo elsewhere)
+    if (moving || keeping || trigger === OWN || trigger === 'clear' || trigger === 'fpb.historyKept') {
       return;
     }
     if (boundary) {
@@ -226,9 +240,11 @@ export default function LayerUndoBoundary(eventBus, commandStack, canvas, inject
     const recorded = commandStack._stack.slice();
     const position = commandStack._stackIdx;
 
+    keeping = true;
     try {
       return await work();
     } finally {
+      keeping = false;
       commandStack._stack.length = 0;
       recorded.forEach(function (action) {
         commandStack._stack.push(action);

@@ -140,6 +140,116 @@ test.describe('Undo across layers (043)', () => {
     expect(nachIds(await exportiere(page))).toEqual(nachIds(before));
   });
 
+  // --- final review of 043: the name labels of states ---
+
+  /** A new named state inside the limit of the layer on the canvas */
+  const newState = (page, name) => page.evaluate((n) => {
+    const registry = window.fpbjs.get('elementRegistry');
+    const limit = registry.filter((e) => e.type === 'fpb:SystemLimit')[0];
+    const shape = window.fpbjs.get('elementFactory').createShape({ type: 'fpb:Product' });
+    const state = window.fpbjs.get('modeling').createShape(shape, { x: limit.x + 90, y: limit.y + limit.height / 2 }, limit);
+    if (n) {
+      window.fpbjs.get('modeling').updateLabel(state, n);
+    }
+    return state.id;
+  }, name);
+
+  /** The label of a state: one, on the canvas, under its state, showing `name` */
+  const labelOf = (page, id) => page.evaluate((stateId) => {
+    const registry = window.fpbjs.get('elementRegistry');
+    const state = registry.get(stateId);
+    const label = state.labels && state.labels[0];
+    const gfx = label && registry.getGraphics(label);
+    return {
+      count: state.labels ? state.labels.length : 0,
+      onCanvas: !!(label && registry.get(label.id) === label),
+      text: gfx ? gfx.textContent : null,
+      // where the label sits beside its state, rounded
+      offset: label ? [Math.round(label.x - state.x), Math.round(label.y - state.y)].join(',') : null
+    };
+  }, id);
+
+  test('moving a named state on a child layer and taking it back from the parent keeps its label with it', async ({ page }) => {
+    const { importer, errors } = await start(page);
+    await importer.switchToChildLayer();
+    const id = await newState(page, 'Zwischenstand');
+    const { offset } = await labelOf(page, id);
+    await page.evaluate((stateId) => {
+      const state = window.fpbjs.get('elementRegistry').get(stateId);
+      window.fpbjs.get('modeling').moveElements([state], { x: 40, y: 0 });
+    }, id);
+    await toParent(page);
+    await press(page, 'Control+z');
+    expect(await labelOf(page, id)).toEqual({ count: 1, onCanvas: true, text: 'Zwischenstand', offset });
+    // the next move takes the label along, where it belongs
+    await page.evaluate((stateId) => {
+      const state = window.fpbjs.get('elementRegistry').get(stateId);
+      window.fpbjs.get('modeling').moveElements([state], { x: 0, y: 30 });
+    }, id);
+    expect((await labelOf(page, id)).offset).toBe(offset);
+    expect(errors).toEqual([]);
+  });
+
+  test('naming a state on a child layer, then undo and redo from the parent, shows the name', async ({ page }) => {
+    const { importer, errors } = await start(page);
+    await importer.switchToChildLayer();
+    const id = await newState(page, null);
+    await page.evaluate((stateId) => {
+      const state = window.fpbjs.get('elementRegistry').get(stateId);
+      window.fpbjs.get('modeling').updateLabel(state, 'Benannt');
+    }, id);
+    await toParent(page);
+    await press(page, 'Control+z');
+    await press(page, 'Control+y');
+    expect(await labelOf(page, id)).toMatchObject({ count: 1, onCanvas: true, text: 'Benannt' });
+    await toParent(page);
+    await importer.switchToChildLayer();
+    expect(await labelOf(page, id)).toMatchObject({ count: 1, onCanvas: true, text: 'Benannt' });
+    expect(errors).toEqual([]);
+  });
+
+  test('renaming a state through its label, then undo from the parent, shows the old name', async ({ page }) => {
+    const { importer, errors } = await start(page);
+    await importer.switchToChildLayer();
+    const id = await newState(page, 'Alt');
+    await page.evaluate((stateId) => {
+      const state = window.fpbjs.get('elementRegistry').get(stateId);
+      window.fpbjs.get('modeling').updateLabel(state.labels[0], 'Neu');
+    }, id);
+    await toParent(page);
+    await press(page, 'Control+z');
+    expect(await labelOf(page, id)).toMatchObject({ count: 1, onCanvas: true, text: 'Alt' });
+    expect(errors).toEqual([]);
+  });
+
+  test('a PDF export in between keeps the steps to redo on other layers', async ({ page }) => {
+    const { importer } = await start(page);
+    const topId = await top(page);
+    await rename(page, 'Prüfen', 'Kontrollieren');
+    await importer.switchToChildLayer();
+    const childNames = await names(page);
+    await rename(page, childNames.find((n) => n !== 'Rohstoff' && n !== 'Warmprodukt') || childNames[0], 'Neu auf der Kind-Ebene');
+    const renamed = await exportiere(page);
+    // both taken back: the step of the child layer waits there to be redone
+    await press(page, 'Control+z');
+    await press(page, 'Control+z');
+    expect(await root(page)).toBe(topId);
+    // the export passes through every layer and comes back (keepHistory)
+    await page.evaluate(async () => {
+      const history = window.fpbjs.get('layerUndoBoundary');
+      const canvas = window.fpbjs.get('canvas');
+      const start = canvas.getRootElement();
+      const child = window.fpbjs.getProcesses().find((p) => p && p.process && p.process.isDecomposedProcessOperator);
+      await history.keepHistory(async () => {
+        window.fpbjs.get('modeling').switchProcess(child.process.isDecomposedProcessOperator.decomposedView, { fpbTransient: true });
+        window.fpbjs.get('modeling').switchProcess(start, { fpbTransient: true });
+      });
+    });
+    await press(page, 'Control+y');
+    await press(page, 'Control+y');
+    expect(nachIds(await exportiere(page))).toEqual(nachIds(renamed));
+  });
+
   test('decomposing still ends the history', async ({ page }) => {
     await start(page);
     await rename(page, 'Prüfen', 'Kontrollieren');
