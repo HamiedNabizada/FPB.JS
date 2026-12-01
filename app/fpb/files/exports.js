@@ -20,8 +20,10 @@ import { packText } from '../share/codec.js';
  * @param {Object} fpbjs the modeler
  * @param {{ format: string, scope?: 'model'|'layer'|'selection', layout?: boolean, embed?: boolean }} choices
  *   `embed`: SVG, PNG and PDF carry the whole model with its layout (034)
- * @return {Promise<{ data: string|Blob|Uint8Array, extension: string, mime: string, eventData?: *, wholeModel: boolean, removedLinks?: string[] }>}
- *   `wholeModel`: the file holds the whole model with its layout
+ * @return {Promise<{ data: string|Blob|Uint8Array, extension: string, mime: string, eventData?: *, wholeModel: boolean, removedLinks?: string[], reduced?: number|null }>}
+ *   `wholeModel`: the file holds the whole model with its layout;
+ *   `reduced`: PNG and PDF, the share of the usual resolution when a layer
+ *   was too large for it (038), else null
  */
 export async function exportContent(fpbjs, { format, scope = 'model', layout = true, embed = false }) {
   fpbjs.get('eventBus').fire('dataStore.updateAll', {});
@@ -54,13 +56,18 @@ export async function exportContent(fpbjs, { format, scope = 'model', layout = t
     const svg = await currentSvg(fpbjs);
     return { data: modelText ? await embedModel('svg', svg, modelText) : svg, extension: 'svg', mime: 'image/svg+xml', wholeModel: false };
   }
+  // the smallest share of the usual resolution a picture had to take (038)
+  let reduced = null;
+  const onReduced = (share) => {
+    reduced = reduced === null ? share : Math.min(reduced, share);
+  };
   if (format === 'png') {
-    const png = dataUrlToBlob(await exportPNG(await currentSvg(fpbjs), { scale: 2 }));
-    return { data: modelText ? await embedModel('png', png, modelText) : png, extension: 'png', mime: 'image/png', wholeModel: false };
+    const png = dataUrlToBlob(await exportPNG(await currentSvg(fpbjs), { scale: 2, onReduced }));
+    return { data: modelText ? await embedModel('png', png, modelText) : png, extension: 'png', mime: 'image/png', wholeModel: false, reduced };
   }
   if (format === 'pdf') {
     const shapes = collectProcessShapes(fpbjs.getProjectDefinition());
-    const rendered = await renderLayers(fpbjs, shapes, async () => exportPNG(await currentSvg(fpbjs), { scale: 2 }));
+    const rendered = await renderLayers(fpbjs, shapes, async () => exportPNG(await currentSvg(fpbjs), { scale: 2, onReduced }));
     const layers = rendered.map((layer) => ({ name: layer.name, pngDataUrl: layer.image }));
     const translate = fpbjs.get('translate', false) || fill;
     const subject = translate('VDI 3682 Formalized Process Description');
@@ -68,7 +75,7 @@ export async function exportContent(fpbjs, { format, scope = 'model', layout = t
     const blob = layers.length === 1
       ? exportPDF(layers[0].pngDataUrl, { title: layers[0].name || translate('FPB Diagram'), subject, model })
       : exportMultiLayerPDF(layers, { title: translate('FPB Diagram'), subject, model });
-    return { data: blob, extension: 'pdf', mime: 'application/pdf', wholeModel: false };
+    return { data: blob, extension: 'pdf', mime: 'application/pdf', wholeModel: false, reduced };
   }
   throw new Error(`Unsupported export format: ${format}`);
 }
