@@ -52,6 +52,10 @@ jobs:
       # weitere Specs laden sie; ohne --ignore-scripts baute prepare sie mit
       - run: npm run build:lib
 
+      # Die Web-App als Build (dist/web mit sw.js): offline.spec.js prüft
+      # Manifest und Service Worker daran; ohne Build übersprang er sich (041)
+      - run: npm run build:web
+
       # Playwright startet den Dev-Server selbst (webServer in playwright.config.js)
       - run: npm run test:e2e
 

@@ -17,6 +17,9 @@ const cleanCss = {
   }
 };
 
+// The service worker of the web app (041): build/offlineFiles.js
+const { OfflineFiles } = require('./build/offlineFiles');
+
 module.exports = (env, argv) => {
   const isProduction = argv.mode === 'production';
   const shouldAnalyze = argv.analyze;
@@ -112,6 +115,9 @@ module.exports = (env, argv) => {
           { from: 'css/dark-mode.css', context: 'app', to: '../css/dark-mode.css' },
           { from: 'fpb/**/*.css', context: 'app', to: '../css/' },
           { from: 'favicon.*', context: 'app', to: '.' },
+          // installable app (041): manifest and icons
+          { from: 'manifest.webmanifest', context: 'app', to: '.' },
+          { from: 'icons/*', context: 'app', to: '.' },
           // the example models of the start card (016e D3); files of the web
           // app only, never in the bundle of the library (T9)
           { from: 'examples/*', context: 'app', to: '.' },
@@ -119,6 +125,9 @@ module.exports = (env, argv) => {
           { from: 'NOTICE', to: '.' }
         ]
       }),
+      // offline only in a build: a service worker would keep the files of
+      // the dev server and hide every change (041)
+      ...(isProduction ? [OfflineFiles] : []),
       ...(shouldAnalyze ? [new BundleAnalyzerPlugin()] : [])
     ],
     mode: isProduction ? 'production' : 'development',

@@ -6,6 +6,7 @@ import Toolbar from './fpb/toolbar';
 import configFile from './config';
 import { markText } from './fpb/i18n/markText';
 import AmlModule from './fpb/aml';
+import { registerOffline } from './fpb/offline/offline';
 
 
 
@@ -94,6 +95,9 @@ try {
 
 // a model in the address: a shared link (#m=) or a file online (?open=), 035
 modeler.get('fpbShare').openFromLocation();
+
+// installable, and usable without a network once opened (041); in a build only
+registerOffline(modeler);
 
 // Debug: Watch for panel containers disappearing (remove after bug is found)
 if (process.env.NODE_ENV !== 'production') {

@@ -230,6 +230,16 @@ describe('Autosave', () => {
     expect(verlassen()).toBe(false);
   });
 
+  it('nach allowLeaving warnt das Verlassen nicht mehr, die Rettungskopie entsteht trotzdem (041)', async () => {
+    const { autosave, processes } = await starten({ id: 'tab-b' });
+    processes.push({ neu: true });
+    autosave.allowLeaving();
+    const event = new Event('beforeunload', { cancelable: true });
+    window.dispatchEvent(event);
+    expect(event.defaultPrevented).toBe(false);
+    expect(JSON.parse(window.localStorage.getItem('fpbjs.autosave.rescue.tab-b')).model).toEqual([{ neu: true }]);
+  });
+
   it('der nächste Start übernimmt Rettungskopien in den Speicher und bietet sie an', async () => {
     window.localStorage.setItem('fpbjs.autosave.rescue.weg', JSON.stringify(sicherung('weg', [{ gerettet: true }])));
     const store = createMemoryStore();
