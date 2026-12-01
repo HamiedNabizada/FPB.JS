@@ -63,7 +63,8 @@ test.describe('Kopieren zwischen Tabs (040)', () => {
     await importer.import(clone());
 
     await page.bringToFront();
-    await auswaehlen(page, ['Warmprodukt', 'Prüfen']);
+    // Rohstoff trägt ein Merkmal (Paket fpbch; ohne Merkmal fiel der Fehler nicht auf)
+    await auswaehlen(page, ['Rohstoff', 'Warmprodukt', 'Prüfen']);
     await page.keyboard.press('Control+c');
 
     await zweiter.bringToFront();
@@ -92,14 +93,15 @@ test.describe('Kopieren zwischen Tabs (040)', () => {
     await expect.poll(() => zaehle(zweiter, 'Prüfen')).toBe(2);
     expect(await zaehle(zweiter, 'Warmprodukt')).toBe(2);
     const kopie = await auswahlInfo(zweiter);
-    expect(kopie.map((e) => e.name).sort()).toEqual(['Prüfen', 'Warmprodukt']);
+    expect(kopie.map((e) => e.name).sort()).toEqual(['Prüfen', 'Rohstoff', 'Warmprodukt']);
     expect(kopie.find((e) => e.name === 'Warmprodukt').ausgehend).toEqual(['fpb:Flow -> Prüfen']);
     // die Merkmale reisen mit
     const merkmale = await zweiter.evaluate(() => window.fpbjs.get('selection').get()
       .map((e) => (e.businessObject.characteristics || []).length));
     const original = await page.evaluate(() => window.fpbjs.get('elementRegistry')
-      .filter((e) => ['Warmprodukt', 'Prüfen'].includes(e.businessObject && e.businessObject.name) && !e.waypoints && e.type !== 'label')
+      .filter((e) => ['Rohstoff', 'Warmprodukt', 'Prüfen'].includes(e.businessObject && e.businessObject.name) && !e.waypoints && e.type !== 'label')
       .map((e) => (e.businessObject.characteristics || []).length));
+    expect(original.reduce((a, b) => a + b, 0)).toBeGreaterThan(0);
     expect(merkmale.reduce((a, b) => a + b, 0)).toBe(original.reduce((a, b) => a + b, 0));
     expect(fehler).toEqual([]);
     expect(fehlerZwei).toEqual([]);
@@ -132,6 +134,28 @@ test.describe('Kopieren zwischen Tabs (040)', () => {
     await expect.poll(() => zaehle(page, 'Prüfen')).toBe(2);
     await page.waitForTimeout(500);
     expect(await zaehle(page, 'Prüfen')).toBe(2);
+  });
+
+  test('ohne Einfügen-Ereignis nimmt Strg+V die jüngste Kopie, auch aus einem anderen Tab', async ({ page, context, browserName }) => {
+    test.slow(browserName !== 'chromium', 'zwei Seiten mit Modell');
+    await vorbereiten(page);
+    const zweiter = await context.newPage();
+    await zweiter.setViewportSize({ width: 1600, height: 1000 });
+    const importer = new ImportPage(zweiter);
+    await importer.goto();
+    await importer.import(clone());
+    await ohneEinfuegenEreignis(zweiter);
+    // der zweite Tab kopiert zuerst, danach der erste: die Kopie des ersten ist die jüngste
+    await auswaehlen(zweiter, ['Warmprodukt']);
+    await zweiter.keyboard.press('Control+c');
+    await page.bringToFront();
+    await auswaehlen(page, ['Prüfen']);
+    await page.keyboard.press('Control+c');
+    await zweiter.bringToFront();
+    await zweiter.evaluate(() => window.fpbjs.get('canvas').focus());
+    await zweiter.keyboard.press('Control+v');
+    await expect.poll(() => zaehle(zweiter, 'Prüfen')).toBe(2);
+    expect(await zaehle(zweiter, 'Warmprodukt')).toBe(1);
   });
 
   test('ohne eigene Kopie und ohne Einfügen-Ereignis sagt eine Meldung, warum nichts kommt', async ({ page }) => {

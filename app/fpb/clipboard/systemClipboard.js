@@ -59,19 +59,46 @@ export function toPayload(clipboard) {
 
 const isNumber = (value) => typeof value === 'number' && isFinite(value);
 
-// any text can stand in the clipboard: business data only of the types of
-// FPB.js (fpb-moddle), which the factory knows
-function onlyFpbTypes(value) {
+// Any text can stand in the clipboard: business data only of the types a
+// copy carries (fpb-moddle; characteristics are in the package fpbch). An
+// unknown type made the factory throw in the middle of the paste command,
+// which left the command stack stuck (final review of 040).
+const DATA_TYPES = [
+  'fpb:Identification',
+  'fpbch:Characteristics', 'fpbch:DescriptiveElement', 'fpbch:RelationalElement',
+  'fpbch:ValidityLimits', 'fpbch:ValueWithUnit'
+];
+// a copy is small; deeper or longer text is no copy of FPB.js
+const MAX_DEPTH = 12;
+const MAX_LENGTH = 2000000;
+const MAX_SHAPES = 2000;
+
+function knownData(value, depth) {
   if (value === null || typeof value !== 'object') {
     return true;
   }
-  if (Array.isArray(value)) {
-    return value.every(onlyFpbTypes);
-  }
-  if ('$type' in value && !(typeof value.$type === 'string' && /^fpb:[A-Za-z]+$/.test(value.$type))) {
+  if (depth > MAX_DEPTH) {
     return false;
   }
-  return Object.keys(value).every((key) => key === '$type' || onlyFpbTypes(value[key]));
+  if (Array.isArray(value)) {
+    return value.every((entry) => knownData(entry, depth + 1));
+  }
+  if ('$type' in value && DATA_TYPES.indexOf(value.$type) === -1) {
+    return false;
+  }
+  return Object.keys(value).every((key) => key === '$type' || knownData(value[key], depth + 1));
+}
+
+/** The identification of a shape: one object of its type, or none */
+function validIdentification(value) {
+  return value === null || value === undefined
+    || (typeof value === 'object' && !Array.isArray(value) && value.$type === 'fpb:Identification' && knownData(value, 0));
+}
+
+/** The characteristics of a shape: a list of objects of their type */
+function validCharacteristics(value) {
+  return value === undefined || (Array.isArray(value)
+    && value.every((entry) => entry && entry.$type === 'fpbch:Characteristics' && knownData(entry, 0)));
 }
 
 /**
@@ -79,7 +106,7 @@ function onlyFpbTypes(value) {
  * copy of FPB.js (another program put text there, or another version)
  */
 export function parsePayload(text) {
-  if (typeof text !== 'string' || text.charAt(0) !== '{') {
+  if (typeof text !== 'string' || text.charAt(0) !== '{' || text.length > MAX_LENGTH) {
     return null;
   }
   let data;
@@ -88,13 +115,14 @@ export function parsePayload(text) {
   } catch (error) {
     return null;
   }
-  if (!data || data.fpbjs !== MARKER || data.version !== VERSION || !Array.isArray(data.shapes)) {
+  if (!data || data.fpbjs !== MARKER || data.version !== VERSION || !Array.isArray(data.shapes)
+    || data.shapes.length > MAX_SHAPES) {
     return null;
   }
   const shapes = data.shapes.filter((shape) => shape && TYPES.indexOf(shape.type) !== -1
     && isNumber(shape.dx) && isNumber(shape.dy) && isNumber(shape.width) && isNumber(shape.height));
   if (!shapes.length || shapes.length !== data.shapes.length
-    || !shapes.every((shape) => onlyFpbTypes(shape.identification) && onlyFpbTypes(shape.characteristics))) {
+    || !shapes.every((shape) => validIdentification(shape.identification) && validCharacteristics(shape.characteristics))) {
     return null;
   }
   const connections = (Array.isArray(data.connections) ? data.connections : []).filter((connection) => connection
@@ -113,7 +141,7 @@ export function parsePayload(text) {
       width: shape.width,
       height: shape.height,
       name: typeof shape.name === 'string' ? shape.name : '',
-      identification: shape.identification && typeof shape.identification === 'object' ? shape.identification : null,
+      identification: shape.identification || null,
       characteristics: Array.isArray(shape.characteristics) ? shape.characteristics : []
     })),
     connections

@@ -56,6 +56,8 @@ export default function FpbEditorActions(injector, eventBus, keyboard, selection
   const container = canvas.getContainer();
   let copied = false;
   let pasteTimer = null;
+  // presses of Ctrl/Cmd+V still waiting for their paste event
+  let waiting = 0;
   // when the wait ran out and pasted: a late paste event must not paste twice
   let waitedAt = 0;
 
@@ -67,22 +69,42 @@ export default function FpbEditorActions(injector, eventBus, keyboard, selection
     }
     if (isCopy(event)) {
       copied = Boolean(fpbCopyPaste.copy(selection.get()));
+      // the copy event follows at once, or never (Safari): a later copy of
+      // selected text must not get the model (final review of 040)
+      setTimeout(function () {
+        copied = false;
+      }, 0);
       return false;
     }
     if (isPaste(event)) {
       clearTimeout(pasteTimer);
-      // no paste event: only the copy of this tab is at hand
+      waiting += 1;
+      // no paste event: the latest copy of this site, as often as pressed
       pasteTimer = setTimeout(function () {
+        const times = waiting;
         pasteTimer = null;
+        waiting = 0;
         waitedAt = Date.now();
-        fpbCopyPaste.pasteText(undefined);
+        for (let i = 0; i < times; i++) {
+          fpbCopyPaste.pasteText(undefined);
+        }
       }, PASTE_WAIT);
       return false;
     }
   });
 
+  /**
+   * An event of the drawing itself, not of a button or field that lies on
+   * the canvas (the card of a lesson, the list of the model check)
+   */
+  function ofTheDrawing(event) {
+    const target = event.target;
+    const binding = keyboard.getBinding ? keyboard.getBinding() : null;
+    return target === container || target === document.body || Boolean(binding && binding.contains && binding.contains(target));
+  }
+
   function onCopy(event) {
-    if (!copied || isTyping(event, injector)) {
+    if (!copied || isTyping(event, injector) || !ofTheDrawing(event)) {
       return;
     }
     copied = false;
@@ -94,15 +116,19 @@ export default function FpbEditorActions(injector, eventBus, keyboard, selection
   }
 
   function onPaste(event) {
-    if (isTyping(event, injector) || isReadOnly(injector)) {
+    if (isTyping(event, injector) || isReadOnly(injector) || !ofTheDrawing(event)) {
       return;
     }
     event.preventDefault();
     const late = !pasteTimer && Date.now() - waitedAt < 2000;
-    clearTimeout(pasteTimer);
-    pasteTimer = null;
     if (late) {
       return;
+    }
+    // one press answered; the others keep waiting
+    waiting = Math.max(0, waiting - 1);
+    if (!waiting) {
+      clearTimeout(pasteTimer);
+      pasteTimer = null;
     }
     const data = event.clipboardData;
     fpbCopyPaste.pasteText(data ? data.getData('text/plain') : undefined);
