@@ -25,7 +25,7 @@ export const keyboardShortcuts = [
       { keys: [`${ctrlKey}+A`], description: markText('Select all elements of the layer') },
       { keys: [`${ctrlKey}+F`], description: markText('Search all layers and jump to an element') },
       { keys: [`${ctrlKey}+C`], description: markText('Copy selected elements') },
-      { keys: [`${ctrlKey}+V`], description: markText('Paste copied elements (new ids, without decomposition)') }
+      { keys: [`${ctrlKey}+V`], description: markText('Paste copied elements, also from another tab (new ids, without decomposition)') }
     ]
   },
   {

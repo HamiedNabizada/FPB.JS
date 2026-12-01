@@ -1,6 +1,8 @@
 import { isAny } from '../help/utils';
 import { getSystemLimit } from '../help/helpUtils';
 import { cloneModdle } from '../help/moddleClone';
+import { markText } from '../i18n/markText';
+import { toPayload, parsePayload } from './systemClipboard';
 
 const COPYABLE = ['fpb:State', 'fpb:ProcessOperator', 'fpb:TechnicalResource'];
 const CONNECTIONS = ['fpb:Flow', 'fpb:ParallelFlow', 'fpb:AlternativeFlow', 'fpb:Usage'];
@@ -18,16 +20,30 @@ const OFFSET = 40;
  * Own implementation instead of the diagram-js clipboard because FPB elements
  * carry their own business objects and the containers of the layer.
  */
-export default function FpbCopyPaste(canvas, elementFactory, fpbFactory, commandStack, selection) {
+export default function FpbCopyPaste(canvas, elementFactory, fpbFactory, commandStack, selection, injector, translate) {
   this._canvas = canvas;
   this._elementFactory = elementFactory;
   this._fpbFactory = fpbFactory;
   this._commandStack = commandStack;
   this._selection = selection;
+  this._injector = injector;
+  this._translate = translate;
   this._clipboard = null;
+  // the last copy from another tab, so that pasting it again moves on
+  this._foreign = null;
 }
 
-FpbCopyPaste.$inject = ['canvas', 'elementFactory', 'fpbFactory', 'commandStack', 'selection'];
+FpbCopyPaste.$inject = ['canvas', 'elementFactory', 'fpbFactory', 'commandStack', 'selection', 'injector', 'translate'];
+
+const CANNOT_READ = markText('The browser does not let FPB.js read the clipboard, so nothing from another tab can be pasted. Copy in this tab works as before.');
+
+function systemClipboard() {
+  return typeof navigator !== 'undefined' ? navigator.clipboard : null;
+}
+
+function newId() {
+  return Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+}
 
 FpbCopyPaste.prototype.isEmpty = function () {
   return !this._clipboard || !this._clipboard.shapes.length;
@@ -70,29 +86,87 @@ FpbCopyPaste.prototype.copy = function (elements) {
     });
   });
 
-  this._clipboard = { shapes: shapes, connections: connections, left: left, top: top, pastes: 0 };
+  this._clipboard = { id: newId(), shapes: shapes, connections: connections, left: left, top: top, pastes: 0 };
+  this._writeSystem(this._clipboard);
   return this._clipboard;
 };
 
-/** Pastes the copy into the current layer, slightly offset, and selects it. */
-FpbCopyPaste.prototype.paste = function () {
+/**
+ * The copy also goes as text into the clipboard of the system, for another
+ * tab (040). Without leave of the browser it stays in this tab only.
+ */
+FpbCopyPaste.prototype._writeSystem = function (clipboard) {
+  const system = systemClipboard();
+  if (!system || typeof system.writeText !== 'function') {
+    return;
+  }
+  try {
+    system.writeText(toPayload(clipboard)).catch(function () {});
+  } catch (error) {
+    // the copy in this tab still holds
+  }
+};
+
+/**
+ * Pastes after Ctrl/Cmd+V (040): the copy in `text` when it comes from
+ * another tab, else the copy of this tab. `text` is what the paste event of
+ * the browser carried, or undefined when the browser sent none (then only
+ * the copy of this tab is at hand).
+ *
+ * @return {Array} the pasted elements
+ */
+FpbCopyPaste.prototype.pasteText = function (text) {
+  const foreign = parsePayload(text);
+  if (foreign && !(this._clipboard && foreign.id === this._clipboard.id)) {
+    // the same copy pasted again moves on, as within the tab
+    const known = this._foreign && this._foreign.id === foreign.id ? this._foreign : foreign;
+    this._foreign = known;
+    return this.paste(known);
+  }
   if (this.isEmpty()) {
+    if (text === undefined) {
+      this._notify(CANNOT_READ);
+    }
+    return [];
+  }
+  return this.paste();
+};
+
+/** The text of the last copy of this tab, for the copy event of the browser */
+FpbCopyPaste.prototype.text = function () {
+  return this._clipboard ? toPayload(this._clipboard) : null;
+};
+
+FpbCopyPaste.prototype._notify = function (message) {
+  const notifications = this._injector.get('fpbNotifications', false);
+  if (notifications) {
+    notifications.show({ key: 'clipboard.read', type: 'info', message: this._translate(message) });
+  }
+};
+
+/**
+ * Pastes the copy (default: the one of this tab) into the current layer,
+ * slightly offset, and selects it.
+ */
+FpbCopyPaste.prototype.paste = function (clipboard) {
+  const copy = clipboard || this._clipboard;
+  if (!copy || !copy.shapes.length) {
     return [];
   }
   const systemLimit = this._systemLimit();
   if (!systemLimit) {
     return [];
   }
-  const steps = this._clipboard.pastes + 1;
+  const steps = copy.pastes + 1;
   const context = {
-    clipboard: this._clipboard,
+    clipboard: copy,
     systemLimit: systemLimit,
     root: this._canvas.getRootElement(),
     // next to the original, and the next paste next to that one
-    origin: { x: this._clipboard.left + OFFSET * steps, y: this._clipboard.top + OFFSET * steps }
+    origin: { x: copy.left + OFFSET * steps, y: copy.top + OFFSET * steps }
   };
   this._commandStack.execute('fpb.paste', context);
-  this._clipboard.pastes = steps;
+  copy.pastes = steps;
 
   if (context.created && context.created.length) {
     this._selection.select(context.created);

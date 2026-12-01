@@ -319,7 +319,9 @@ const de = {
   'Select all elements of the layer': 'Alle Elemente der Ebene auswählen',
   'Search all layers and jump to an element': 'Alle Ebenen durchsuchen und zu einem Element springen',
   'Copy selected elements': 'Ausgewählte Elemente kopieren',
-  'Paste copied elements (new ids, without decomposition)': 'Kopierte Elemente einfügen (neue IDs, ohne Dekomposition)',
+  'Paste copied elements, also from another tab (new ids, without decomposition)': 'Kopierte Elemente einfügen, auch aus einem anderen Tab (neue IDs, ohne Dekomposition)',
+  // copy between tabs (clipboard/FpbCopyPaste.js, 040)
+  'The browser does not let FPB.js read the clipboard, so nothing from another tab can be pasted. Copy in this tab works as before.': 'Der Browser lässt FPB.js die Zwischenablage nicht lesen, darum lässt sich nichts aus einem anderen Tab einfügen. Kopieren innerhalb dieses Tabs geht wie bisher.',
   'Tools': 'Werkzeuge',
   'Hand tool (press again to leave it)': 'Handwerkzeug (erneut drücken zum Beenden)',
   'Lasso tool': 'Lassowerkzeug',

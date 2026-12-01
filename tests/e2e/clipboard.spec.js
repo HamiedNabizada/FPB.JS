@@ -43,6 +43,106 @@ const auswahlInfo = (page) => page.evaluate(() => window.fpbjs.get('selection').
   ausgehend: e.outgoing.map((c) => c.type + ' -> ' + c.target.businessObject.name),
 })));
 
+const zaehle = (page, name) => page.evaluate((n) => window.fpbjs.get('elementRegistry')
+  .filter((e) => e.businessObject && e.businessObject.name === n && !e.waypoints && e.type !== 'label').length, name);
+
+test.describe('Kopieren zwischen Tabs (040)', () => {
+
+  test('Strg+C in einem Tab, Strg+V in einem anderen fügt die Elemente samt Verbindung und Daten ein', async ({ page, context, browserName }) => {
+    test.slow(browserName !== 'chromium', 'zwei Seiten mit Modell; WebKit braucht dafür unter Last über eine Minute');
+    if (browserName === 'chromium') {
+      await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    }
+    const { fehler } = await vorbereiten(page);
+    const zweiter = await context.newPage();
+    const fehlerZwei = [];
+    zweiter.on('pageerror', (e) => fehlerZwei.push(e.message));
+    await zweiter.setViewportSize({ width: 1600, height: 1000 });
+    const importer = new ImportPage(zweiter);
+    await importer.goto();
+    await importer.import(clone());
+
+    await page.bringToFront();
+    await auswaehlen(page, ['Warmprodukt', 'Prüfen']);
+    await page.keyboard.press('Control+c');
+
+    await zweiter.bringToFront();
+    expect(await zaehle(zweiter, 'Prüfen')).toBe(1);
+    await zweiter.evaluate(() => {
+      window.fpbjs.get('selection').select([]);
+      window.fpbjs.get('canvas').focus();
+    });
+    if (browserName === 'chromium') {
+      await zweiter.keyboard.press('Control+v');
+    } else if (browserName === 'firefox') {
+      // Firefox leert die Daten künstlicher Einfügen-Ereignisse: der Text geht
+      // direkt an die Stelle, an die das echte Ereignis ihn reicht
+      const text = await page.evaluate(() => window.fpbjs.get('fpbCopyPaste').text());
+      await zweiter.evaluate((t) => window.fpbjs.get('fpbCopyPaste').pasteText(t), text);
+    } else {
+      // Playwright reicht die Zwischenablage des Systems nur in Chromium durch:
+      // hier trägt das Ereignis den Text, den der erste Tab abgelegt hat
+      const text = await page.evaluate(() => window.fpbjs.get('fpbCopyPaste').text());
+      await zweiter.evaluate((t) => {
+        const data = new DataTransfer();
+        data.setData('text/plain', t);
+        window.fpbjs.get('canvas').getContainer().dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
+      }, text);
+    }
+    await expect.poll(() => zaehle(zweiter, 'Prüfen')).toBe(2);
+    expect(await zaehle(zweiter, 'Warmprodukt')).toBe(2);
+    const kopie = await auswahlInfo(zweiter);
+    expect(kopie.map((e) => e.name).sort()).toEqual(['Prüfen', 'Warmprodukt']);
+    expect(kopie.find((e) => e.name === 'Warmprodukt').ausgehend).toEqual(['fpb:Flow -> Prüfen']);
+    // die Merkmale reisen mit
+    const merkmale = await zweiter.evaluate(() => window.fpbjs.get('selection').get()
+      .map((e) => (e.businessObject.characteristics || []).length));
+    const original = await page.evaluate(() => window.fpbjs.get('elementRegistry')
+      .filter((e) => ['Warmprodukt', 'Prüfen'].includes(e.businessObject && e.businessObject.name) && !e.waypoints && e.type !== 'label')
+      .map((e) => (e.businessObject.characteristics || []).length));
+    expect(merkmale.reduce((a, b) => a + b, 0)).toBe(original.reduce((a, b) => a + b, 0));
+    expect(fehler).toEqual([]);
+    expect(fehlerZwei).toEqual([]);
+  });
+
+  test('anderer Text in der Zwischenablage stört das Einfügen der eigenen Kopie nicht', async ({ page }) => {
+    await vorbereiten(page);
+    await auswaehlen(page, ['Prüfen']);
+    await page.keyboard.press('Control+c');
+    // ein anderes Programm hat seither Text abgelegt, der Browser reicht ihn beim Einfügen herein
+    await page.evaluate(() => {
+      const data = new DataTransfer();
+      data.setData('text/plain', 'hallo');
+      window.fpbjs.get('canvas').getContainer().dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
+    });
+    await expect.poll(() => zaehle(page, 'Prüfen')).toBe(2);
+  });
+
+  // Safari schickt kein Einfügen-Ereignis, solange nichts Bearbeitbares den Fokus hat
+  const ohneEinfuegenEreignis = (page) => page.evaluate(() => {
+    window.addEventListener('paste', (event) => event.stopImmediatePropagation(), true);
+  });
+
+  test('kommt kein Einfügen-Ereignis, fügt Strg+V die eigene Kopie ein, einmal', async ({ page }) => {
+    await vorbereiten(page);
+    await ohneEinfuegenEreignis(page);
+    await auswaehlen(page, ['Prüfen']);
+    await page.keyboard.press('Control+c');
+    await page.keyboard.press('Control+v');
+    await expect.poll(() => zaehle(page, 'Prüfen')).toBe(2);
+    await page.waitForTimeout(500);
+    expect(await zaehle(page, 'Prüfen')).toBe(2);
+  });
+
+  test('ohne eigene Kopie und ohne Einfügen-Ereignis sagt eine Meldung, warum nichts kommt', async ({ page }) => {
+    await vorbereiten(page);
+    await ohneEinfuegenEreignis(page);
+    await page.evaluate(() => window.fpbjs.get('canvas').focus());
+    await page.keyboard.press('Control+v');
+    await expect(page.locator('.fpb-notification').filter({ hasText: 'The browser does not let FPB.js read the clipboard' })).toBeVisible();
+  });
+});
+
 test.describe('Kopieren und Einfügen', () => {
 
   test('Strg+C und Strg+V kopieren Auswahl samt Verbindungen mit neuen IDs', async ({ page }) => {
@@ -52,7 +152,8 @@ test.describe('Kopieren und Einfügen', () => {
 
     await page.keyboard.press('Control+c');
     await page.keyboard.press('Control+v');
-    await page.waitForTimeout(300);
+    // Strg+V wartet kurz auf das Einfügen-Ereignis des Browsers (040)
+    await expect.poll(async () => (await auswahlInfo(page)).map((e) => e.id).join()).not.toBe(original.map((e) => e.id).join());
 
     const kopie = await auswahlInfo(page);
     expect(kopie).toHaveLength(2);
@@ -101,7 +202,7 @@ test.describe('Kopieren und Einfügen', () => {
 
     await page.keyboard.press('Control+c');
     await page.keyboard.press('Control+v');
-    await page.waitForTimeout(300);
+    await expect.poll(() => zaehle(page, 'Prüfen')).toBe(2);
     await page.keyboard.press('Control+z');
     await page.waitForTimeout(300);
 
@@ -115,10 +216,10 @@ test.describe('Kopieren und Einfügen', () => {
 
     await page.keyboard.press('Control+c');
     await page.keyboard.press('Control+v');
-    await page.waitForTimeout(200);
+    await expect.poll(() => zaehle(page, 'Warmprodukt')).toBe(2);
     const erste = (await auswahlInfo(page))[0];
     await page.keyboard.press('Control+v');
-    await page.waitForTimeout(200);
+    await expect.poll(() => zaehle(page, 'Warmprodukt')).toBe(3);
     const zweite = (await auswahlInfo(page))[0];
 
     expect(erste.x).toBe(original.x + 40);
