@@ -121,7 +121,7 @@ test.describe('Information (033)', () => {
       const heading = id && document.getElementById(id);
       return heading ? heading.textContent : null;
     }));
-    expect(names).toEqual(['Files', 'Editing', 'Tools', 'Zoom & Navigation', 'Element Movement', 'Canvas Panning', 'Alignment', 'Distribution']);
+    expect(names).toEqual(['Files', 'Editing', 'Without a mouse', 'Tools', 'Zoom & Navigation', 'Element Movement', 'Canvas Panning', 'Alignment', 'Distribution']);
   });
 
   test('About names version, licence, origin and how to cite', async ({ page }) => {
