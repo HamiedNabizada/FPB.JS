@@ -15,14 +15,57 @@ function target(props = {}) {
   }, props);
 }
 
-function setup({ controller = {}, waiting = null } = {}) {
-  const registration = target({ waiting, installing: null });
+function setup({ controller = {}, waiting = null, confirm = () => Promise.resolve(true) } = {}) {
+  const registration = target({ waiting, installing: null, update: vi.fn() });
   const container = target({ controller });
   const notes = [];
-  const host = { notify: (note) => notes.push(note), translate: (key) => key, reload: vi.fn() };
+  let visible = null;
+  const host = {
+    notify: (note) => notes.push(note),
+    translate: (key) => key,
+    reload: vi.fn(),
+    confirmReload: vi.fn(confirm),
+    whenVisible: (fn) => { visible = fn; }
+  };
   watchForUpdates(registration, container, host);
-  return { registration, container, notes, host };
+  return { registration, container, notes, host, becomeVisible: () => visible && visible() };
 }
+
+/** A new worker that installs and waits */
+function install(registration, worker = target({ state: 'installed', postMessage: vi.fn() })) {
+  registration.installing = worker;
+  registration.fire('updatefound');
+  worker.fire('statechange');
+  registration.installing = null;
+  registration.waiting = worker;
+  return worker;
+}
+
+describe('a new version of the web app (final review of 041)', () => {
+
+  it('with unsaved changes the user is asked first; cancelled, nothing changes', async () => {
+    const { registration, notes, host } = setup({ confirm: () => Promise.resolve(false) });
+    const worker = install(registration);
+    await notes[0].actions[0].run();
+    expect(host.confirmReload).toHaveBeenCalled();
+    expect(worker.postMessage).not.toHaveBeenCalled();
+  });
+
+  it('the button reaches the version that waits now, also a newer one, which is offered again', async () => {
+    const { registration, notes } = setup();
+    install(registration);
+    const newer = install(registration);
+    expect(notes).toHaveLength(2);
+    await notes[0].actions[0].run();
+    expect(newer.postMessage).toHaveBeenCalledWith({ type: 'SKIP_WAITING' });
+  });
+
+  it('looks for a new version whenever the page comes back into view', () => {
+    const { registration, becomeVisible } = setup();
+    becomeVisible();
+    expect(registration.update).toHaveBeenCalled();
+  });
+});
 
 describe('a new version of the web app', () => {
 
@@ -39,7 +82,7 @@ describe('a new version of the web app', () => {
     expect(notes[0].actions[0].label).toBe('Reload');
   });
 
-  it('takes over and reloads only when the user asks', () => {
+  it('takes over and reloads only when the user asks', async () => {
     const { registration, container, notes, host } = setup();
     const worker = target({ state: 'installed', postMessage: vi.fn() });
     registration.installing = worker;
@@ -48,7 +91,7 @@ describe('a new version of the web app', () => {
     // another tab let it take over: this one does not reload by itself
     container.fire('controllerchange');
     expect(host.reload).not.toHaveBeenCalled();
-    notes[0].actions[0].run();
+    await notes[0].actions[0].run();
     expect(worker.postMessage).toHaveBeenCalledWith({ type: 'SKIP_WAITING' });
     container.fire('controllerchange');
     expect(host.reload).toHaveBeenCalledTimes(1);

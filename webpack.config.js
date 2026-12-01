@@ -17,28 +17,8 @@ const cleanCss = {
   }
 };
 
-// The service worker of the web app (041): app/sw.js with the files of this
-// build and a version, as dist/web/sw.js. Only the two style sheets the page
-// links come from dist/css; the others there are for library hosts, and one
-// file missing on a server would stop the whole cache.
-const OfflineFiles = {
-  apply(compiler) {
-    const { Compilation, sources } = compiler.webpack;
-    compiler.hooks.thisCompilation.tap('OfflineFiles', (compilation) => {
-      compilation.hooks.processAssets.tap({ name: 'OfflineFiles', stage: Compilation.PROCESS_ASSETS_STAGE_REPORT }, (assets) => {
-        const files = Object.keys(assets)
-          .filter((name) => !/\.map$/.test(name) && name !== 'sw.js' && !/LICENSE/.test(name))
-          .filter((name) => !name.startsWith('../') || name === '../css/fpbjs.css' || name === '../css/dark-mode.css')
-          .sort();
-        const template = fs.readFileSync(path.join(__dirname, 'app', 'sw.js'), 'utf8');
-        const source = template
-          .replace("'__FPBJS_VERSION__'", JSON.stringify(compilation.hash))
-          .replace('__FPBJS_FILES__', JSON.stringify(files, null, 2));
-        compilation.emitAsset('sw.js', new sources.RawSource(source));
-      });
-    });
-  }
-};
+// The service worker of the web app (041): build/offlineFiles.js
+const { OfflineFiles } = require('./build/offlineFiles');
 
 module.exports = (env, argv) => {
   const isProduction = argv.mode === 'production';

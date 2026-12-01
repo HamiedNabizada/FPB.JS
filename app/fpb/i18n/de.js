@@ -387,6 +387,8 @@ const de = {
   'A new version of FPB.js is ready': 'Eine neue Version von FPB.js ist bereit',
   'Reload to use it. FPB.js asks first if the model has unsaved changes.': 'Zum Verwenden neu laden. Hat das Modell ungesicherte Änderungen, fragt FPB.js vorher.',
   'Reload': 'Neu laden',
+  'Reload with unsaved changes?': 'Mit ungesicherten Änderungen neu laden?',
+  'The model has changes that are in no file. The browser keeps a backup, and FPB.js offers it after the reload.': 'Das Modell hat Änderungen, die in keiner Datei stehen. Der Browser hält eine Sicherung, und FPB.js bietet sie nach dem Neuladen an.',
   '{name} has changed on disk': '{name} wurde auf dem Datenträger geändert',
   'Another program changed the file after FPB.js opened or saved it.': 'Ein anderes Programm hat die Datei geändert, nachdem FPB.js sie geöffnet oder gespeichert hat.',
   'Saving overwrites those changes. Cancel and use Save as to keep both.': 'Speichern überschreibt diese Änderungen. Brich ab und nimm "Speichern unter", um beide zu behalten.',

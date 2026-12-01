@@ -125,7 +125,7 @@ export default function Autosave(eventBus, fpbjs, config, injector) {
   if (typeof window !== 'undefined') {
     this._onBeforeUnload = function (event) {
       self._leaving();
-      if (self._dirty) {
+      if (self._dirty && !self._leaveAllowed) {
         event.preventDefault();
         // Older browsers show the dialog only with a returnValue
         event.returnValue = '';
@@ -191,6 +191,15 @@ Autosave.prototype._offerAgain = function () {
 /** True if the model has changes that are in no file */
 Autosave.prototype.isDirty = function () {
   return this._dirty;
+};
+
+/**
+ * The user agreed to leave already (a new version of the web app, 041):
+ * the page goes without the warning of the browser; the rescue copy is
+ * still written, and the next start offers it.
+ */
+Autosave.prototype.allowLeaving = function () {
+  this._leaveAllowed = true;
 };
 
 /**

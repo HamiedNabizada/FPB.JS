@@ -1,4 +1,5 @@
 {
+  "id": "./",
   "name": "FPB.js",
   "short_name": "FPB.js",
   "description": "Modeler for the formalized process description after VDI 3682",
