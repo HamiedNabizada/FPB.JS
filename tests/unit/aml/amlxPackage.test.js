@@ -66,6 +66,38 @@ describe('AutomationML packages', () => {
     expect(() => unpackAmlx(engine, encode('not a zip'))).toThrow();
   });
 
+  // final review of 042: a signature no longer matches once the main document changes
+  const ORIGIN = 'http://schemas.openxmlformats.org/package/2006/relationships/digital-signature/origin';
+  const SIGNATURE = 'http://schemas.openxmlformats.org/package/2006/relationships/digital-signature/signature';
+
+  function signedPackage() {
+    const stream = new MemoryStream(null, true, true);
+    const container = new AutomationMLContainer(stream, FileMode.Create, FileAccess.ReadWrite);
+    container.addRoot(encode(AML), new Uri('/plant.aml', UriKind.Relative));
+    const pkg = container.package;
+    const originUri = new Uri('/package/services/digital-signature/origin.psdor', UriKind.Relative);
+    const origin = pkg.createPart(originUri, 'application/vnd.openxmlformats-package.digital-signature-origin');
+    pkg.createRelationship(originUri, engine.TargetMode.Internal, ORIGIN);
+    const signatureUri = new Uri('/package/services/digital-signature/xml-signature/sig1.psdsxs', UriKind.Relative);
+    const signature = pkg.createPart(signatureUri, 'application/vnd.openxmlformats-package.digital-signature-xmlsignature+xml');
+    signature.getStream(FileMode.Create, FileAccess.ReadWrite).write(encode('<Signature/>'));
+    origin.createRelationship(new Uri('xml-signature/sig1.psdsxs', UriKind.Relative), engine.TargetMode.Internal, SIGNATURE);
+    container.close();
+    return stream.toArray();
+  }
+
+  it('tells a signed package when it opens', () => {
+    expect(unpackAmlx(engine, signedPackage()).signed).toBe(true);
+    expect(unpackAmlx(engine, foreignPackage()).signed).toBe(false);
+  });
+
+  it('takes the signature out when the main document is written, and says so', () => {
+    const result = packAmlx(engine, { text: AML.replace('Plant', 'P2'), packageBytes: signedPackage(), rootUri: '/plant.aml', withReport: true });
+    expect(result.signatureRemoved).toBe(true);
+    expect(parts(result.bytes)).toEqual(['/plant.aml']);
+    expect(unpackAmlx(engine, result.bytes).signed).toBe(false);
+  });
+
   it('keeps the bytes of a package as text and back', () => {
     const bytes = foreignPackage();
     const back = fromBase64(toBase64(bytes));

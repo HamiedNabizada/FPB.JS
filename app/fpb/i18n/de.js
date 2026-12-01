@@ -414,6 +414,10 @@ const de = {
   'Writes a new AutomationML file with the FPD libraries.': 'Schreibt eine neue AutomationML-Datei mit den FPD-Bibliotheken.',
   // AutomationML packages (files/ExportDialog.js, files/Files.js, 042)
   'AutomationML package (AMLX)': 'AutomationML-Paket (AMLX)',
+  'Writes the main document of {file} alone; only AMLX keeps the other parts of the package.': 'Schreibt nur das Hauptdokument von {file}; die anderen Teile des Pakets behält nur AMLX.',
+  'Only an AMLX export keeps the rest of {file}.': 'Nur ein AMLX-Export behält den Rest von {file}.',
+  'The package is signed. Saving it from FPB.js changes the main document and removes the signature, which would no longer match.': 'Das Paket ist signiert. Speichern aus FPB.js ändert das Hauptdokument und entfernt die Signatur, die dann nicht mehr passen würde.',
+  'Sign the package again afterwards with the tool that signed it.': 'Danach das Paket mit dem Werkzeug neu signieren, das es signiert hat.',
   'AutomationML package': 'AutomationML-Paket',
   'Writes the process into {file}; every other part of the package stays.': 'Schreibt den Prozess in {file}; alle anderen Teile des Pakets bleiben.',
   'Writes a new AutomationML package with the process as its main document.': 'Schreibt ein neues AutomationML-Paket mit dem Prozess als Hauptdokument.',

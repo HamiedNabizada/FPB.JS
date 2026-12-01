@@ -208,8 +208,8 @@ AmlSupport.prototype.inspect = function (text) {
  */
 AmlSupport.prototype.unpack = function (bytes) {
   return this._load().then(({ engine }) => {
-    const { text, rootUri } = unpackAmlx(engine, bytes);
-    return { text, package: { data: toBase64(bytes), rootUri } };
+    const { text, rootUri, signed } = unpackAmlx(engine, bytes);
+    return { text, package: { data: toBase64(bytes), rootUri, signed } };
   });
 };
 
@@ -249,7 +249,9 @@ AmlSupport.prototype.importAml = function (text, options = {}) {
     this._prebuilt = { source: amlSource, ...describe(amlIndex, doc, ih, found, amlSource) };
     // what the mapper changed while reading (B26), then what the file carries beyond FPD
     this._eventBus.fire('aml.importNotes', {
-      notes: readingNotes(result.warnings, this._translate).concat(importNotes(this._prebuilt.overview, this._translate))
+      notes: readingNotes(result.warnings, this._translate)
+        .concat(importNotes(this._prebuilt.overview, this._translate))
+        .concat(pack && pack.signed ? [signedNote(this._translate)] : [])
     });
 
     this._eventBus.fire('FPBJS.import', {
@@ -303,7 +305,8 @@ AmlSupport.prototype.exportAml = function (options = {}) {
 
     const documentBytes = result.value.saveToStream(true);
     const text = new TextDecoder('utf-8').decode(documentBytes);
-    const keptName = source ? source.fileName : 'fpb-export.aml';
+    // without a kept file, the name the user chose (final review of 042)
+    const keptName = source ? source.fileName : (options.fileName || 'fpb-export.aml');
     const baseName = keptName.replace(/\.amlx?$/i, '');
     let pack = source ? source.package || null : null;
     let bytes = documentBytes;
@@ -311,15 +314,19 @@ AmlSupport.prototype.exportAml = function (options = {}) {
     let fileName = pack ? baseName + '.aml' : keptName;
     // the name of the kept file: a package stays the file to save into
     let sourceName = keptName;
+    let signatureRemoved = false;
     if (options.package) {
       // the main document into its package, every other part stays (042)
-      bytes = packAmlx(engine, {
+      const packed = packAmlx(engine, {
         text,
         packageBytes: pack ? fromBase64(pack.data) : null,
         rootUri: pack ? pack.rootUri : null,
-        fileName: baseName + '.amlx'
+        fileName: baseName + '.amlx',
+        withReport: true
       });
-      pack = { data: toBase64(bytes), rootUri: unpackAmlx(engine, bytes).rootUri };
+      bytes = packed.bytes;
+      signatureRemoved = packed.signatureRemoved;
+      pack = { data: toBase64(bytes), rootUri: packed.rootUri, signed: false };
       fileName = baseName + '.amlx';
       sourceName = fileName;
     }
@@ -336,6 +343,7 @@ AmlSupport.prototype.exportAml = function (options = {}) {
       bytes,
       text,
       fileName,
+      signatureRemoved,
       warnings: result.warnings,
       removedLinks: result.warnings.filter((w) => w.startsWith('Removed link '))
     };
@@ -367,6 +375,18 @@ function describe(amlIndex, doc, ih, found, source) {
   const links = new AmlLinks();
   links.set(ih ? amlLinkList(findForeignLinks(doc, ih), buildFpdElementIndex(ih)) : []);
   return { index, overview, links };
+}
+
+/**
+ * A signed package (final review of 042): the signature covers the main
+ * document, which saving changes; FPB.js takes it out then
+ */
+function signedNote(translate) {
+  return {
+    message: translate('The package is signed. Saving it from FPB.js changes the main document and removes the signature, which would no longer match.'),
+    details: null,
+    hint: translate('Sign the package again afterwards with the tool that signed it.')
+  };
 }
 
 /** Notes for the import report: which elements carry more than FPD */

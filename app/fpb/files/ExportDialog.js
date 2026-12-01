@@ -181,9 +181,12 @@ export default function ExportDialog(props) {
           ))}
           {format === 'aml' && (
             <p class="fpb-export-note aml-target-hint">
-              {amlSource
-                ? translate('Writes the process into {file}; everything else in that file stays.', { file: amlSource })
-                : translate('Writes a new AutomationML file with the FPD libraries.')}
+              {amlPackage
+                // from a package AML writes the main document alone (final review of 042)
+                ? translate('Writes the main document of {file} alone; only AMLX keeps the other parts of the package.', { file: amlSource })
+                : (amlSource
+                  ? translate('Writes the process into {file}; everything else in that file stays.', { file: amlSource })
+                  : translate('Writes a new AutomationML file with the FPD libraries.'))}
             </p>
           )}
           {format === 'amlx' && (
@@ -195,7 +198,9 @@ export default function ExportDialog(props) {
           )}
           {format !== 'aml' && format !== 'amlx' && amlSource && (
             <p class="fpb-export-note aml-kept-hint">
-              {translate('Only an AML export keeps the rest of {file}.', { file: amlSource })}
+              {amlPackage
+                ? translate('Only an AMLX export keeps the rest of {file}.', { file: amlSource })
+                : translate('Only an AML export keeps the rest of {file}.', { file: amlSource })}
             </p>
           )}
         </fieldset>

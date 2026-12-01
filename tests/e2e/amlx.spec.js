@@ -116,6 +116,48 @@ test.describe('AutomationML packages (042)', () => {
     expect(mainDocument(file.bytes)).toMatch(/<CAEXFile/);
   });
 
+  // --- final review of 042 ---
+
+  test('the content decides: a package named .aml opens as a package', async ({ page }) => {
+    await start(page);
+    const outcome = await openPackage(page, makePackage(MIXED), 'Plant.aml');
+    expect(outcome.errors).toEqual([]);
+    const hasPackage = await page.evaluate(() => !!window.fpbjs.get('amlSupport').getSource().package);
+    expect(hasPackage).toBe(true);
+  });
+
+  test('from a package the export dialog says what AML and AMLX keep', async ({ page }) => {
+    await start(page);
+    await openPackage(page, makePackage(MIXED));
+    await page.locator('#exportButton').click();
+    const dialog = page.locator(EXPORT);
+    await dialog.locator('#exportFormat-aml').check();
+    await expect(dialog.locator('.aml-target-hint')).toContainText('main document of Plant.amlx alone');
+    await dialog.locator('#exportFormat-amlx').check();
+    await expect(dialog.locator('.aml-target-hint')).toContainText('every other part of the package stays');
+    await dialog.locator('#exportFormat-json').check();
+    await expect(dialog.locator('.aml-kept-hint')).toContainText('Only an AMLX export keeps the rest of Plant.amlx');
+  });
+
+  test('a signed package says on opening that saving removes the signature', async ({ page }) => {
+    await start(page);
+    const signed = (() => {
+      const ORIGIN = 'http://schemas.openxmlformats.org/package/2006/relationships/digital-signature/origin';
+      const stream = new MemoryStream(null, true, true);
+      const container = new AutomationMLContainer(stream, FileMode.Create, FileAccess.ReadWrite);
+      container.addRoot(encode(MIXED), new Uri('/Plant.aml', UriKind.Relative));
+      const originUri = new Uri('/package/services/digital-signature/origin.psdor', UriKind.Relative);
+      container.package.createPart(originUri, 'application/vnd.openxmlformats-package.digital-signature-origin');
+      container.package.createRelationship(originUri, engine.TargetMode.Internal, ORIGIN);
+      container.close();
+      return Buffer.from(stream.toArray());
+    })();
+    const outcome = await openPackage(page, signed);
+    expect(outcome.errors).toEqual([]);
+    // the notes of an AML import go into the message of the import report
+    await expect(page.locator('.fpb-notification').filter({ hasText: 'The package is signed' })).toHaveCount(1);
+  });
+
   test('a damaged package says what is wrong and keeps the model', async ({ page }) => {
     await start(page);
     await openImportDialog(page);

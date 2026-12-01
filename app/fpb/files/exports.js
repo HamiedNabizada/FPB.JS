@@ -23,7 +23,7 @@ import { packText } from '../share/codec.js';
  * @return {Promise<{ data: string|Blob|Uint8Array, extension: string, mime: string, eventData?: *, wholeModel: boolean, removedLinks?: string[] }>}
  *   `wholeModel`: the file holds the whole model with its layout
  */
-export async function exportContent(fpbjs, { format, scope = 'model', layout = true, embed = false }) {
+export async function exportContent(fpbjs, { format, scope = 'model', layout = true, embed = false, fileName = null }) {
   fpbjs.get('eventBus').fire('dataStore.updateAll', {});
 
   // XML, AML and PDF need a process; an empty model failed with the words of
@@ -44,12 +44,17 @@ export async function exportContent(fpbjs, { format, scope = 'model', layout = t
   }
   if (format === 'aml' || format === 'amlx') {
     // amlx: an AutomationML package with the process as main document (042)
-    const result = await fpbjs.get('amlSupport').exportAml({ package: format === 'amlx' });
+    const result = await fpbjs.get('amlSupport').exportAml({
+      package: format === 'amlx',
+      // a new package is named as the file the user chose (final review of 042)
+      fileName: fileName ? fileName + '.' + format : undefined
+    });
     return {
       data: result.bytes,
       extension: format,
       mime: format === 'amlx' ? 'application/zip' : 'application/xml',
-      eventData: result.text,
+      // a host gets the package itself, not its main document (final review of 042)
+      eventData: format === 'amlx' ? result.bytes : result.text,
       wholeModel: true,
       removedLinks: result.removedLinks
     };

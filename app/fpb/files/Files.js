@@ -5,6 +5,8 @@ import ExportDialog from './ExportDialog';
 import XMLMapper from '../xml/XMLMapper.js';
 import { serializeModel } from '../export/serializeModel.js';
 import { checkFile, parseModelText, readText, readBytes } from './readModelFile';
+// no engine in here: it comes with AmlSupport on first use
+import { isAmlxBytes, decodeDocument } from '../aml/amlxPackage.js';
 import { extractModel, isPictureName } from '../embed/index.js';
 
 // the choice "Write the model into the file" (034)
@@ -184,12 +186,25 @@ Files.prototype.readFile = function (file) {
       throw unreadable;
     });
   }
-  // an AutomationML package (042): its main document, and the package to keep
-  if (amlSupport && /\.amlx$/i.test(file.name)) {
-    return readBytes(file).then((bytes) => amlSupport.unpack(bytes)).then((unpacked) => (
-      parseModelText(unpacked.text, { aml: amlSupport, convertXml: () => Promise.reject(new Error('no XML in a package')) })
-        .then((parsed) => Object.assign(parsed, { package: unpacked.package }))
-    )).catch((error) => {
+  // an AutomationML package (042): its main document, and the package to
+  // keep. The content decides, not the name: a package named .aml is one,
+  // an AML file named .amlx is none (final review of 042)
+  if (amlSupport && /\.amlx?$/i.test(file.name)) {
+    return readBytes(file).then((bytes) => {
+      if (!isAmlxBytes(bytes)) {
+        return parseModelText(decodeDocument(bytes), { aml: amlSupport, convertXml: (xml) => new XMLMapper().convertFromXML(xml) });
+      }
+      return amlSupport.unpack(bytes).then((unpacked) => parseModelText(unpacked.text, {
+        aml: amlSupport,
+        convertXml: () => Promise.reject(new Error('no XML in a package'))
+      }).then((parsed) => {
+        // a package holds AutomationML only: never JSON saved over it
+        if (parsed.kind !== 'aml') {
+          throw new Error('The package has no AutomationML main document.');
+        }
+        return Object.assign(parsed, { package: unpacked.package });
+      }));
+    }).catch((error) => {
       throw {
         message: translate('Invalid file format'),
         details: translate('The selected file could not be parsed: {message}', { message: (error && error.message) || String(error) })
@@ -502,7 +517,7 @@ Files.prototype._save = function (asNew) {
       // the model as it goes into the file: what changes while it is built
       // and written stays unsaved (016g A1)
       const baseline = this._serialize();
-      return this._saveContent(file.format).then((content) => this._write(file, content, baseline));
+      return this._saveContent(file.format, file.name).then((content) => this._write(file, content, baseline));
     });
   }).catch((error) => {
     this._saveFailed(error, attempted);
@@ -593,9 +608,9 @@ Files.prototype._saveTypes = function (format) {
 };
 
 /** The whole model with layout: JSON as the download writes it, AML, or an AML package */
-Files.prototype._saveContent = function (format) {
+Files.prototype._saveContent = function (format, name) {
   if (format === 'aml' || format === 'amlx') {
-    return this._amlSupport().exportAml({ package: format === 'amlx' }).then((result) => {
+    return this._amlSupport().exportAml({ package: format === 'amlx', fileName: name }).then((result) => {
       if (result.removedLinks.length) {
         this._reportRemovedLinks(result.removedLinks);
       }
