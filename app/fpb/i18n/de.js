@@ -383,6 +383,10 @@ const de = {
   'They are lost when the file opens.': 'Sie gehen verloren, wenn sich die Datei öffnet.',
   'Only {name} was opened. FPB.js opens one file at a time.': 'Nur {name} wurde geöffnet. FPB.js öffnet eine Datei nach der anderen.',
   'The model is empty: there is nothing to save.': 'Das Modell ist leer: Es gibt nichts zu speichern.',
+  // a new version of the installable web app (app/offline.js, 041)
+  'A new version of FPB.js is ready': 'Eine neue Version von FPB.js ist bereit',
+  'Reload to use it. FPB.js asks first if the model has unsaved changes.': 'Zum Verwenden neu laden. Hat das Modell ungesicherte Änderungen, fragt FPB.js vorher.',
+  'Reload': 'Neu laden',
   '{name} has changed on disk': '{name} wurde auf dem Datenträger geändert',
   'Another program changed the file after FPB.js opened or saved it.': 'Ein anderes Programm hat die Datei geändert, nachdem FPB.js sie geöffnet oder gespeichert hat.',
   'Saving overwrites those changes. Cancel and use Save as to keep both.': 'Speichern überschreibt diese Änderungen. Brich ab und nimm "Speichern unter", um beide zu behalten.',

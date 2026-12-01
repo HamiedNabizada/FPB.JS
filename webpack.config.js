@@ -17,6 +17,29 @@ const cleanCss = {
   }
 };
 
+// The service worker of the web app (041): app/sw.js with the files of this
+// build and a version, as dist/web/sw.js. Only the two style sheets the page
+// links come from dist/css; the others there are for library hosts, and one
+// file missing on a server would stop the whole cache.
+const OfflineFiles = {
+  apply(compiler) {
+    const { Compilation, sources } = compiler.webpack;
+    compiler.hooks.thisCompilation.tap('OfflineFiles', (compilation) => {
+      compilation.hooks.processAssets.tap({ name: 'OfflineFiles', stage: Compilation.PROCESS_ASSETS_STAGE_REPORT }, (assets) => {
+        const files = Object.keys(assets)
+          .filter((name) => !/\.map$/.test(name) && name !== 'sw.js' && !/LICENSE/.test(name))
+          .filter((name) => !name.startsWith('../') || name === '../css/fpbjs.css' || name === '../css/dark-mode.css')
+          .sort();
+        const template = fs.readFileSync(path.join(__dirname, 'app', 'sw.js'), 'utf8');
+        const source = template
+          .replace("'__FPBJS_VERSION__'", JSON.stringify(compilation.hash))
+          .replace('__FPBJS_FILES__', JSON.stringify(files, null, 2));
+        compilation.emitAsset('sw.js', new sources.RawSource(source));
+      });
+    });
+  }
+};
+
 module.exports = (env, argv) => {
   const isProduction = argv.mode === 'production';
   const shouldAnalyze = argv.analyze;
@@ -112,6 +135,9 @@ module.exports = (env, argv) => {
           { from: 'css/dark-mode.css', context: 'app', to: '../css/dark-mode.css' },
           { from: 'fpb/**/*.css', context: 'app', to: '../css/' },
           { from: 'favicon.*', context: 'app', to: '.' },
+          // installable app (041): manifest and icons
+          { from: 'manifest.webmanifest', context: 'app', to: '.' },
+          { from: 'icons/*', context: 'app', to: '.' },
           // the example models of the start card (016e D3); files of the web
           // app only, never in the bundle of the library (T9)
           { from: 'examples/*', context: 'app', to: '.' },
@@ -119,6 +145,9 @@ module.exports = (env, argv) => {
           { from: 'NOTICE', to: '.' }
         ]
       }),
+      // offline only in a build: a service worker would keep the files of
+      // the dev server and hide every change (041)
+      ...(isProduction ? [OfflineFiles] : []),
       ...(shouldAnalyze ? [new BundleAnalyzerPlugin()] : [])
     ],
     mode: isProduction ? 'production' : 'development',
