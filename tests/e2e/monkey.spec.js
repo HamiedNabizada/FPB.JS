@@ -17,7 +17,8 @@ import basis from './fixtures/temperieren.json';
  * Off by default: `MONKEY=1 npx playwright test tests/e2e/monkey.spec.js
  * --project=chromium`. MONKEY_SEEDS (default 12) seeds from MONKEY_FIRST
  * (default 1000), MONKEY_STEPS (default 150), MONKEY_SEED (a single seed, to
- * repeat a finding), MONKEY_TRACE (from that step on, the layers after each step).
+ * repeat a finding), MONKEY_TRACE (from that step on, the layers after each step),
+ * MONKEY_CPU (Chromium only: the page runs that many times slower).
  */
 
 const ON = !!process.env.MONKEY;
@@ -27,6 +28,8 @@ const SEEDS = process.env.MONKEY_SEED ? [Number(process.env.MONKEY_SEED)]
 const STEPS = Number(process.env.MONKEY_STEPS || 150);
 // MONKEY_TRACE=n: from step n on, log the layers after every step
 const TRACE = Number(process.env.MONKEY_TRACE || 0);
+// MONKEY_CPU=n: Chromium runs the page n times slower, as on a busy machine
+const CPU = Number(process.env.MONKEY_CPU || 0);
 const EXAMPLE = fs.readFileSync(path.join(__dirname, '..', '..', 'app', 'examples', 'Showcase-A-WaermetauscherMitRegelung.aml'), 'utf8');
 
 /** mulberry32 */
@@ -391,6 +394,10 @@ test.describe('Monkey', () => {
       page.on('console', (m) => { if (m.type() === 'error') consoleErrors.push(m.text()); });
       page.on('dialog', (d) => d.dismiss().catch(() => {}));
       await page.setViewportSize({ width: 1500, height: 950 });
+      if (CPU > 1) {
+        const cdp = await page.context().newCDPSession(page);
+        await cdp.send('Emulation.setCPUThrottlingRate', { rate: CPU });
+      }
 
       const rnd = random(seed);
       const importer = new ImportPage(page);
