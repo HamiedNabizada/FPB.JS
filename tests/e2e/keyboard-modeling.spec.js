@@ -53,13 +53,37 @@ async function smallModel(page, extra = []) {
     const keyboardModeling = window.fpbjs.get('keyboardModeling');
     const modeling = window.fpbjs.get('modeling');
     const directEditing = window.fpbjs.get('directEditing');
+    const placed = {};
     [['fpb:SystemLimit', 'Making a part'], ['fpb:ProcessOperator', 'Drilling'], ['fpb:Product', 'Raw part'], ...more].forEach(([type, name]) => {
       const element = keyboardModeling.place(type);
       directEditing.cancel();
       modeling.updateLabel(element, name);
+      placed[name] = element;
     });
+    // the process runs from top to bottom: the raw part above Drilling
+    const raw = placed['Raw part'];
+    const drill = placed.Drilling;
+    modeling.moveElements([raw], { x: drill.x + drill.width / 2 - (raw.x + raw.width / 2), y: drill.y - 100 - raw.y });
   }, extra);
 }
+
+/** Places a shape of `type` named `name` with its centre at x, y of the model */
+const putAt = (page, type, name, x, y) => page.evaluate(({ type, name, x, y }) => {
+  const registry = window.fpbjs.get('elementRegistry');
+  const limit = registry.filter((e) => e.type === 'fpb:SystemLimit')[0];
+  const shape = window.fpbjs.get('elementFactory').createShape({ type });
+  const target = type === 'fpb:TechnicalResource' ? window.fpbjs.get('canvas').getRootElement() : limit;
+  const element = window.fpbjs.get('modeling').createShape(shape, { x, y }, target);
+  window.fpbjs.get('modeling').updateLabel(element, name);
+  return { x: element.x, y: element.y };
+}, { type, name, x, y });
+
+const centreOf = (page, name) => page.evaluate((n) => {
+  const e = window.fpbjs.get('elementRegistry').filter((x) => x.businessObject && x.businessObject.name === n && x.type !== 'label')[0];
+  return { x: e.x + e.width / 2, y: e.y + e.height / 2, bottom: e.y + e.height };
+}, name);
+
+const entries = (page) => popup(page).locator('.entry').allInnerTexts();
 
 /** Selects the element named `name` and gives the canvas the focus */
 async function select(page, name) {
@@ -210,6 +234,115 @@ test.describe('Modeling without a mouse (039)', () => {
     await place(page, 'systemlimit', 'Can and Fan');
     await expect(popup(page)).toHaveCount(0);
     expect((await shapes(page, 'fpb:SystemLimit'))[0].name).toBe('Can and Fan');
+  });
+
+  // --- found by the review of 039 ---
+
+  test('C offers only elements below the selected one, as the context pad does', async ({ page }) => {
+    await open(page);
+    await smallModel(page);
+    const drill = await centreOf(page, 'Drilling');
+    await putAt(page, 'fpb:Product', 'Part', drill.x, drill.bottom + 120);
+    // from the operator: the part below, never the raw part above it
+    await select(page, 'Drilling');
+    await page.keyboard.press('c');
+    await expect(popup(page)).toBeVisible();
+    const fromDrill = await entries(page);
+    expect(fromDrill.some((text) => text.includes('Part') && !text.includes('Raw'))).toBe(true);
+    expect(fromDrill.some((text) => text.includes('Raw part'))).toBe(false);
+    await page.keyboard.press('Escape');
+    // from the part at the bottom nothing lies below
+    await select(page, 'Part');
+    await page.keyboard.press('c');
+    await expect(popup(page)).toHaveCount(0);
+    await expect(page.locator('.fpb-notification').filter({ hasText: 'Nothing on this layer can be connected with it.' })).toBeVisible();
+  });
+
+  test('C from an operator offers the flow, the parallel and the alternative flow', async ({ page }) => {
+    await open(page);
+    await smallModel(page);
+    const drill = await centreOf(page, 'Drilling');
+    await putAt(page, 'fpb:Product', 'Part', drill.x, drill.bottom + 120);
+    await select(page, 'Drilling');
+    await page.keyboard.press('c');
+    const texts = await entries(page);
+    expect(texts.filter((text) => text.includes('Part'))).toHaveLength(3);
+    const parallel = texts.findIndex((text) => text.includes('Part') && text.includes('parallel'));
+    expect(parallel).toBeGreaterThanOrEqual(0);
+    for (let i = 0; i < parallel; i++) {
+      await page.keyboard.press('ArrowDown');
+    }
+    await page.keyboard.press('Enter');
+    const types = await page.evaluate(() => window.fpbjs.get('elementRegistry').filter((e) => e.waypoints).map((c) => c.type));
+    expect(types).toEqual(['fpb:ParallelFlow']);
+  });
+
+  test('C keeps the branching of an operator, so normal and parallel flows never mix (rule C9)', async ({ page }) => {
+    await open(page);
+    await smallModel(page);
+    const drill = await centreOf(page, 'Drilling');
+    await putAt(page, 'fpb:Product', 'Part', drill.x - 60, drill.bottom + 120);
+    await putAt(page, 'fpb:Product', 'Chips', drill.x + 60, drill.bottom + 120);
+    await page.evaluate(() => {
+      const registry = window.fpbjs.get('elementRegistry');
+      const named = (n) => registry.filter((e) => e.businessObject && e.businessObject.name === n && e.type !== 'label')[0];
+      window.fpbjs.get('modeling').connect(named('Drilling'), named('Part'), { type: 'fpb:ParallelFlow' });
+    });
+    await select(page, 'Drilling');
+    await page.keyboard.press('c');
+    const texts = await entries(page);
+    expect(texts.filter((text) => text.includes('Chips'))).toHaveLength(1);
+    expect(texts.find((text) => text.includes('Chips'))).toContain('parallel');
+    for (let i = 0; i < texts.findIndex((text) => text.includes('Chips')); i++) {
+      await page.keyboard.press('ArrowDown');
+    }
+    await page.keyboard.press('Enter');
+    const issues = await page.evaluate(() => window.fpbjs.get('fpbValidation').run().filter((i) => i.rule === 'C9').length);
+    expect(issues).toBe(0);
+  });
+
+  test('on a low laptop screen the system limit is still placed, and the view takes it in', async ({ page }) => {
+    await page.setViewportSize({ width: 1366, height: 600 });
+    await new ImportPage(page).goto();
+    await place(page, 'systemlimit');
+    const [limit] = await shapes(page, 'fpb:SystemLimit');
+    expect(limit).toBeTruthy();
+    const box = await page.locator('.djs-visual.fpb-systemlimit rect').first().boundingBox();
+    const canvas = await page.locator('.djs-container').first().boundingBox();
+    expect(box.y).toBeGreaterThanOrEqual(canvas.y);
+    expect(box.y + box.height).toBeLessThanOrEqual(canvas.y + canvas.height);
+  });
+
+  test('a second system limit says that there is one already', async ({ page }) => {
+    await open(page);
+    await smallModel(page);
+    await place(page, 'systemlimit');
+    expect(await shapes(page, 'fpb:SystemLimit')).toHaveLength(1);
+    await expect(page.locator('.fpb-notification').filter({ hasText: 'A layer has one system limit only.' })).toBeVisible();
+  });
+
+  test('an element without a name is named as such in the list of C', async ({ page }) => {
+    await open(page);
+    await smallModel(page);
+    await page.evaluate(() => {
+      const op = window.fpbjs.get('elementRegistry').filter((e) => e.type === 'fpb:ProcessOperator')[0];
+      window.fpbjs.get('modeling').updateLabel(op, '');
+    });
+    await select(page, 'Raw part');
+    await page.keyboard.press('c');
+    await expect(popup(page).locator('.entry').first()).toContainText('(process operator without a name)');
+  });
+
+  test('N goes through the elements in read-only mode too', async ({ page }) => {
+    await open(page);
+    await smallModel(page);
+    await page.evaluate(() => {
+      window.fpbjs.get('readOnly').set(true);
+      window.fpbjs.get('selection').select([]);
+      window.fpbjs.get('canvas').focus();
+    });
+    await page.keyboard.press('n');
+    expect(await selected(page)).toHaveLength(1);
   });
 
   test('the keys are listed in the information dialog', async ({ page }) => {

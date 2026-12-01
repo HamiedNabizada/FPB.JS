@@ -29,6 +29,20 @@ const ROW = 20;
 const NEEDS_LIMIT = markText('Add a system limit first.');
 const NO_ROOM = markText('There is no free place in sight. Make room or move the view.');
 const NOTHING_TO_JOIN = markText('Nothing on this layer can be connected with it.');
+const ONE_LIMIT = markText('A layer has one system limit only.');
+const ENTRY_PARALLEL = markText('{type}: {name}, parallel flow');
+const ENTRY_ALTERNATIVE = markText('{type}: {name}, alternative flow');
+// the keys of the model check (validation/ModelChecker.js)
+const UNNAMED = {
+  state: markText('(state without a name)'),
+  operator: markText('(process operator without a name)'),
+  resource: markText('(technical resource without a name)'),
+  element: markText('(element without a name)')
+};
+// a flow goes down at least this far, as in the context pad (LAYOUT_CONSTANTS)
+const MIN_DISTANCE = 50;
+// room around an element the view takes in
+const FIT_MARGIN = 40;
 const CONNECT_TITLE = markText('Connect with');
 // the same title as the menu of the context pad
 const APPEND_TITLE = markText('Append a connected element below');
@@ -86,12 +100,16 @@ export default function KeyboardModeling(injector, eventBus, keyboard, canvas, e
 
   keyboard.addListener((context) => {
     const event = context.keyEvent;
-    if (event.ctrlKey || event.metaKey || event.altKey || isTyping(event, injector) || this._readOnly()) {
+    if (event.ctrlKey || event.metaKey || event.altKey || isTyping(event, injector)) {
       return;
     }
+    // going through the elements changes nothing: also when reading only
     if (isKey(['n', 'N'], event)) {
       this.selectNext(event.shiftKey ? -1 : 1);
       return true;
+    }
+    if (this._readOnly()) {
+      return;
     }
     if (event.key === 'F2') {
       return this.rename() || undefined;
@@ -150,9 +168,17 @@ KeyboardModeling.prototype.place = function (type) {
     this._notify(NEEDS_LIMIT);
     return null;
   }
+  if (type === 'fpb:SystemLimit' && limit) {
+    this._notify(ONE_LIMIT);
+    return null;
+  }
   const shape = this._elementFactory.createShape({ type });
   const target = inner ? limit : root;
-  const position = this._freePlace(shape, target, limit);
+  // in sight first; a system limit or a resource that does not fit there
+  // goes beside it and the view follows (a system limit is about as high as
+  // a laptop screen; final review of 039)
+  const position = this._freePlace(shape, target, limit, false)
+    || (inner ? null : this._freePlace(shape, target, limit, true));
   if (!position) {
     this._notify(NO_ROOM);
     return null;
@@ -164,7 +190,7 @@ KeyboardModeling.prototype.place = function (type) {
 
 KeyboardModeling.prototype._afterCreate = function (element) {
   this._selection.select(element);
-  this._canvas.scrollToElement(element);
+  this._bringIntoView(element);
   const directEditing = this._injector.get('directEditing', false);
   if (directEditing) {
     directEditing.activate(element);
@@ -178,12 +204,18 @@ KeyboardModeling.prototype._afterCreate = function (element) {
  * rules let the shape stand: in the system limit for states and operators,
  * beside it for technical resources, anywhere in sight for a system limit.
  */
-KeyboardModeling.prototype._freePlace = function (shape, target, limit) {
+KeyboardModeling.prototype._freePlace = function (shape, target, limit, wide) {
   const view = this._canvas.viewbox();
   const others = this._shapes().filter((element) => !is(element, 'fpb:SystemLimit'));
   const halfW = shape.width / 2;
   const halfH = shape.height / 2;
   let area = { x: view.x + GAP, y: view.y + GAP, width: view.width - 2 * GAP, height: view.height - 2 * GAP };
+  if (wide) {
+    // around the middle of the view, room for the shape three times over
+    const width = Math.max(view.width, shape.width) * 3;
+    const height = Math.max(view.height, shape.height) * 3;
+    area = { x: view.x + view.width / 2 - width / 2, y: view.y + view.height / 2 - height / 2, width, height };
+  }
   if (target === limit) {
     // wholly inside, clear of the border with its states
     area = intersect(area, { x: limit.x + GAP, y: limit.y + GAP, width: limit.width - 2 * GAP, height: limit.height - 2 * GAP });
@@ -198,10 +230,15 @@ KeyboardModeling.prototype._freePlace = function (shape, target, limit) {
   }
   const middle = { x: view.x + view.width / 2, y: view.y + view.height / 2 };
   const candidates = [];
-  for (let y = area.y + halfH; y <= area.y + area.height - halfH; y += STEP) {
-    for (let x = area.x + halfW; x <= area.x + area.width - halfW; x += STEP) {
+  // a coarser grid for the wide area keeps the number of tries small
+  const step = wide ? STEP * 4 : STEP;
+  for (let y = area.y + halfH; y <= area.y + area.height - halfH; y += step) {
+    for (let x = area.x + halfW; x <= area.x + area.width - halfW; x += step) {
       candidates.push({ x: Math.round(x), y: Math.round(y) });
     }
+  }
+  if (wide) {
+    candidates.unshift({ x: Math.round(middle.x), y: Math.round(middle.y) });
   }
   candidates.sort((a, b) => distance(a, middle) - distance(b, middle));
   const root = this._canvas.getRootElement();
@@ -223,9 +260,35 @@ KeyboardModeling.prototype._freePlace = function (shape, target, limit) {
   return null;
 };
 
+/**
+ * Brings the element into sight: the view moves to it, and zooms out (never
+ * in) when it is larger than the view
+ */
+KeyboardModeling.prototype._bringIntoView = function (element) {
+  const canvas = this._canvas;
+  const view = canvas.viewbox();
+  const inside = element.x >= view.x && element.y >= view.y
+    && element.x + element.width <= view.x + view.width && element.y + element.height <= view.y + view.height;
+  if (inside) {
+    return;
+  }
+  const { width, height } = canvas.getSize();
+  const scale = Math.min(view.scale, (width - 2 * FIT_MARGIN) / element.width, (height - 2 * FIT_MARGIN) / element.height);
+  if (!(scale > 0)) {
+    return;
+  }
+  const outer = { width: width / scale, height: height / scale };
+  canvas.viewbox({
+    x: element.x + element.width / 2 - outer.width / 2,
+    y: element.y + element.height / 2 - outer.height / 2,
+    width: outer.width,
+    height: outer.height
+  });
+};
+
 /** Selects the next (`direction` 1) or previous (-1) shape from the top left */
 KeyboardModeling.prototype.selectNext = function (direction) {
-  const shapes = this._shapes().sort((a, b) => (Math.abs(a.y - b.y) > ROW ? a.y - b.y : a.x - b.x));
+  const shapes = readingOrder(this._shapes());
   if (!shapes.length) {
     return null;
   }
@@ -293,21 +356,52 @@ KeyboardModeling.prototype._below = function (element) {
   return { x, y, cursor: { x, y } };
 };
 
-/** The elements of the layer `source` may be connected with, and how */
+/**
+ * The connections `source` may get: for each element of the layer the kinds
+ * the rules allow (`hint` as the entries of the context pad set it). As in
+ * the context pad (final review of 039):
+ * - a flow goes down only, to an element at least MIN_DISTANCE lower; this
+ *   also keeps the inputs and outputs of a decomposed layer as they are;
+ * - an operator that already has outgoing flows keeps their kind, so that
+ *   normal and branching flows never mix (rule C9); one without offers the
+ *   flow, the parallel and the alternative flow;
+ * - an operator joins a technical resource with a usage.
+ */
 KeyboardModeling.prototype._targets = function (source) {
-  return this._shapes().filter((target) => target !== source).map((target) => {
-    const attrs = this._connectAttrs(source, target);
-    return attrs ? { target, attrs } : null;
-  }).filter(Boolean);
+  const result = [];
+  const kept = outgoingFlowHint(source);
+  this._shapes().forEach((target) => {
+    if (target === source) {
+      return;
+    }
+    if (is(source, 'fpb:ProcessOperator') && is(target, 'fpb:TechnicalResource')) {
+      const attrs = this._connectAttrs(source, target, 'Usage');
+      if (attrs) {
+        result.push({ target, attrs, hint: null });
+      }
+      return;
+    }
+    if (target.y <= source.y + MIN_DISTANCE) {
+      return;
+    }
+    let hints = [kept];
+    if (kept === undefined) {
+      hints = is(source, 'fpb:ProcessOperator') ? [null, 'Parallel', 'Alternative'] : [null];
+    }
+    hints.forEach((hint) => {
+      const attrs = this._connectAttrs(source, target, hint || undefined);
+      if (attrs) {
+        result.push({ target, attrs, hint });
+      }
+    });
+  });
+  return result;
 };
 
-/** The kind of connection the rules allow from `source` to `target`, or null */
-KeyboardModeling.prototype._connectAttrs = function (source, target) {
-  // an operator joins a technical resource with a usage, as the usage entry
-  // of the context pad does by its hint
-  const usage = is(source, 'fpb:ProcessOperator') && is(target, 'fpb:TechnicalResource');
+/** The kind of connection the rules allow from `source` to `target` with `hint`, or null */
+KeyboardModeling.prototype._connectAttrs = function (source, target, hint) {
   const before = source.TemporaryFlowHint;
-  source.TemporaryFlowHint = usage ? 'Usage' : undefined;
+  source.TemporaryFlowHint = hint;
   try {
     const allowed = this._rules.allowed('connection.create', { source, target });
     return allowed && typeof allowed === 'object' ? allowed : null;
@@ -318,10 +412,12 @@ KeyboardModeling.prototype._connectAttrs = function (source, target) {
 
 KeyboardModeling.prototype.getPopupMenuEntries = function (source) {
   const entries = {};
-  this._targets(source).forEach(({ target, attrs }) => {
-    const name = target.businessObject && target.businessObject.name;
-    entries['connect-' + target.id] = {
-      label: this._translate(ENTRY, { type: typeName(target.type, this._translate), name: name || '' }),
+  const translate = this._translate;
+  this._targets(source).forEach(({ target, attrs, hint }) => {
+    const name = (target.businessObject && target.businessObject.name) || translate(unnamed(target));
+    const key = hint === 'Parallel' ? ENTRY_PARALLEL : (hint === 'Alternative' ? ENTRY_ALTERNATIVE : ENTRY);
+    entries['connect-' + (hint || 'flow') + '-' + target.id] = {
+      label: translate(key, { type: typeName(target.type, translate), name }),
       action: () => {
         this._modeling.connect(source, target, attrs);
         this._selection.select(source);
@@ -339,6 +435,53 @@ function isTyping(event, injector) {
   }
   const target = event.target;
   return Boolean(target) && (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].indexOf(target.tagName) !== -1);
+}
+
+/**
+ * The kind the outgoing flows of `source` have: 'Parallel', 'Alternative',
+ * null for normal flows, undefined when there are none
+ */
+function outgoingFlowHint(source) {
+  const flows = (source.outgoing || []).filter((connection) => is(connection, 'fpb:Flow') && !is(connection, 'fpb:Usage'));
+  if (!flows.length) {
+    return undefined;
+  }
+  if (flows.some((flow) => is(flow, 'fpb:ParallelFlow'))) {
+    return 'Parallel';
+  }
+  if (flows.some((flow) => is(flow, 'fpb:AlternativeFlow'))) {
+    return 'Alternative';
+  }
+  return null;
+}
+
+/** The words for an element without a name, as the model check says them */
+function unnamed(element) {
+  if (is(element, 'fpb:State')) {
+    return UNNAMED.state;
+  }
+  if (is(element, 'fpb:ProcessOperator')) {
+    return UNNAMED.operator;
+  }
+  if (is(element, 'fpb:TechnicalResource')) {
+    return UNNAMED.resource;
+  }
+  return UNNAMED.element;
+}
+
+/** Rows from the top, each from the left: elements whose tops lie within ROW form a row */
+function readingOrder(shapes) {
+  const byTop = shapes.slice().sort((a, b) => a.y - b.y);
+  const rows = [];
+  byTop.forEach((shape) => {
+    const row = rows[rows.length - 1];
+    if (row && shape.y - row[0].y <= ROW) {
+      row.push(shape);
+    } else {
+      rows.push([shape]);
+    }
+  });
+  return rows.flatMap((row) => row.sort((a, b) => a.x - b.x));
 }
 
 function overlaps(box, other) {
