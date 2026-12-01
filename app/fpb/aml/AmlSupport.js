@@ -4,6 +4,7 @@ import { findForeignLinks, buildFpdElementIndex, amlLinkList } from './foreignLi
 import AmlLinks from '../context-pad/AmlLinks';
 import { isAmlText } from './detect.js';
 import { readingNotes } from './readingNotes.js';
+import { unpackAmlx, packAmlx, toBase64, fromBase64 } from './amlxPackage.js';
 
 /**
  * AutomationML import and export (feature 028).
@@ -201,15 +202,28 @@ AmlSupport.prototype.inspect = function (text) {
  *
  * @return {Promise<{ hierarchies: Array, hierarchy: object|null }>}
  */
+/**
+ * The main document of an AutomationML package (.amlx, 042) and the package
+ * itself, as text for the kept file: `{ text, package: { data, rootUri } }`.
+ */
+AmlSupport.prototype.unpack = function (bytes) {
+  return this._load().then(({ engine }) => {
+    const { text, rootUri } = unpackAmlx(engine, bytes);
+    return { text, package: { data: toBase64(bytes), rootUri } };
+  });
+};
+
 AmlSupport.prototype.importAml = function (text, options = {}) {
   const fileName = options.fileName || 'model.aml';
+  // the package the file came in (042): its other parts go back into it
+  const pack = options.package || null;
   return this._load().then(({ engine, toJson, amlIndex }) => {
     const doc = parse(engine, text);
     const found = toJson.findFpdInstanceHierarchies(doc);
     const hierarchies = found.map((ih, i) => ({ id: hierarchyKey(ih, i), name: ih.name }));
 
     if (!found.length) {
-      this._pendingSource = { text, fileName, hierarchyId: null, hierarchyName: null };
+      this._pendingSource = { text, fileName, hierarchyId: null, hierarchyName: null, package: pack };
       this._fpbjs.newModel();
       this._eventBus.fire('import.report', {
         warnings: [{
@@ -228,7 +242,7 @@ AmlSupport.prototype.importAml = function (text, options = {}) {
     }
     const result = toJson.convertCaexToFpbJson(doc, ih);
     const hierarchy = { id: hierarchyKey(ih, index), name: ih.name };
-    const amlSource = { text, fileName, hierarchyId: hierarchy.id, hierarchyName: hierarchy.name };
+    const amlSource = { text, fileName, hierarchyId: hierarchy.id, hierarchyName: hierarchy.name, package: pack };
 
     // the document is loaded already: index and overview now, and a note for
     // the import report where to find what the file carries beyond FPD
@@ -251,9 +265,13 @@ AmlSupport.prototype.importAml = function (text, options = {}) {
  * and everything else stays; without one a new file is written. The result
  * becomes the kept file, so the next export builds on it.
  *
+ * With `{ package: true }` the result is an AutomationML package (.amlx,
+ * 042): the package the model came in with its other parts kept, else a new
+ * one with the main document alone. Without it, the main document as .aml.
+ *
  * @return {Promise<{ bytes: Uint8Array, text: string, fileName: string, warnings: string[], removedLinks: string[] }>}
  */
-AmlSupport.prototype.exportAml = function () {
+AmlSupport.prototype.exportAml = function (options = {}) {
   this._eventBus.fire('dataStore.updateAll', {});
   const processes = this._fpbjs.getProcesses() || [];
   if (!processes.length) {
@@ -283,15 +301,35 @@ AmlSupport.prototype.exportAml = function () {
       hierarchy = target ? { id: hierarchyKey(target, 0), name: target.name } : null;
     }
 
-    const bytes = result.value.saveToStream(true);
-    const text = new TextDecoder('utf-8').decode(bytes);
-    const fileName = source ? source.fileName : 'fpb-export.aml';
+    const documentBytes = result.value.saveToStream(true);
+    const text = new TextDecoder('utf-8').decode(documentBytes);
+    const keptName = source ? source.fileName : 'fpb-export.aml';
+    const baseName = keptName.replace(/\.amlx?$/i, '');
+    let pack = source ? source.package || null : null;
+    let bytes = documentBytes;
+    // the name of what goes out: .aml for the main document alone
+    let fileName = pack ? baseName + '.aml' : keptName;
+    // the name of the kept file: a package stays the file to save into
+    let sourceName = keptName;
+    if (options.package) {
+      // the main document into its package, every other part stays (042)
+      bytes = packAmlx(engine, {
+        text,
+        packageBytes: pack ? fromBase64(pack.data) : null,
+        rootUri: pack ? pack.rootUri : null,
+        fileName: baseName + '.amlx'
+      });
+      pack = { data: toBase64(bytes), rootUri: unpackAmlx(engine, bytes).rootUri };
+      fileName = baseName + '.amlx';
+      sourceName = fileName;
+    }
 
     this._setSource({
       text,
-      fileName,
+      fileName: sourceName,
       hierarchyId: hierarchy ? hierarchy.id : null,
-      hierarchyName: hierarchy ? hierarchy.name : null
+      hierarchyName: hierarchy ? hierarchy.name : null,
+      package: pack
     });
 
     return {

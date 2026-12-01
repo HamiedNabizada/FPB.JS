@@ -28,7 +28,7 @@ export async function exportContent(fpbjs, { format, scope = 'model', layout = t
 
   // XML, AML and PDF need a process; an empty model failed with the words of
   // the converters ("No project data found in JSON", a TypeError for PDF)
-  if (['xml', 'aml', 'pdf'].includes(format) && !(fpbjs.getProcesses() || []).some((entry) => entry && entry.process)) {
+  if (['xml', 'aml', 'amlx', 'pdf'].includes(format) && !(fpbjs.getProcesses() || []).some((entry) => entry && entry.process)) {
     const translate = fpbjs.get('translate', false) || fill;
     const message = translate(markText('The model is empty: there is no process to export.'));
     throw new Error(message);
@@ -42,9 +42,17 @@ export async function exportContent(fpbjs, { format, scope = 'model', layout = t
     const text = await new XMLMapper().convertToXML(fpbjs.getProcesses(), { withLayout: layout });
     return { data: text, extension: 'xml', mime: 'application/xml', eventData: text, wholeModel: layout };
   }
-  if (format === 'aml') {
-    const result = await fpbjs.get('amlSupport').exportAml();
-    return { data: result.bytes, extension: 'aml', mime: 'application/xml', eventData: result.text, wholeModel: true, removedLinks: result.removedLinks };
+  if (format === 'aml' || format === 'amlx') {
+    // amlx: an AutomationML package with the process as main document (042)
+    const result = await fpbjs.get('amlSupport').exportAml({ package: format === 'amlx' });
+    return {
+      data: result.bytes,
+      extension: format,
+      mime: format === 'amlx' ? 'application/zip' : 'application/xml',
+      eventData: result.text,
+      wholeModel: true,
+      removedLinks: result.removedLinks
+    };
   }
   // the model a picture carries (034), when asked
   const modelText = embed && ['svg', 'png', 'pdf'].includes(format)

@@ -35,7 +35,7 @@ describe('checkFile', () => {
     expect(checkFile({ name: 'a.aml', size: 10 }, { aml: false }).message).toBe('Invalid file type');
     expect(checkFile({ name: 'a.aml', size: 10 }, { aml: true })).toBeNull();
     expect(checkFile({ name: 'a.txt', size: 10 }, { aml: true }).details)
-      .toBe('Please select a valid JSON (.json), XML (.xml) or AutomationML (.aml) file, or a picture with its model (.png, .svg, .pdf)');
+      .toBe('Please select a valid JSON (.json), XML (.xml) or AutomationML (.aml, .amlx) file, or a picture with its model (.png, .svg, .pdf)');
   });
 
   it('refuses a file over 50 MB', () => {

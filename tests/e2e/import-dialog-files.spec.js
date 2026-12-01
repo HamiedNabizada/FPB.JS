@@ -15,7 +15,7 @@ import { openImportDialog, dropFile, pickFile, pressImport, importButton, OPEN }
  */
 
 const LABEL = `${OPEN} .fpb-drop-zone-text`;
-const DEFAULT_TEXT = 'Drop an FPB.js JSON, XML or AutomationML (.aml) file here';
+const DEFAULT_TEXT = 'Drop an FPB.js JSON, XML or AutomationML (.aml, .amlx) file here';
 
 function model(prefix, name) {
   const m = new ModelBuilder(name);
@@ -92,7 +92,7 @@ test.describe('Import dialog - choosing files', () => {
 
     await pickFile(page, JSON.stringify(model('x', 'X')), 'modell.txt', 'text/plain');
 
-    await expectError(page, 'dialog', 'Invalid file type', 'Please select a valid JSON (.json), XML (.xml) or AutomationML (.aml) file, or a picture with its model (.png, .svg, .pdf)');
+    await expectError(page, 'dialog', 'Invalid file type', 'Please select a valid JSON (.json), XML (.xml) or AutomationML (.aml, .amlx) file, or a picture with its model (.png, .svg, .pdf)');
     await expect(page.locator(LABEL)).toHaveText(DEFAULT_TEXT);
     await expect(importButton(page)).toBeDisabled();
   });

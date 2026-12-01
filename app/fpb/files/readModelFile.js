@@ -21,12 +21,13 @@ export const MAX_FILE_SIZE = 50 * 1024 * 1024;
 export function checkFile(file, { aml }) {
   const name = String(file.name || '').toLowerCase();
   // pictures may carry the model (034)
-  const extensions = (aml ? ['.json', '.xml', '.aml'] : ['.json', '.xml']).concat(['.png', '.svg', '.pdf']);
+  // with the AML module also AutomationML packages (042)
+  const extensions = (aml ? ['.json', '.xml', '.aml', '.amlx'] : ['.json', '.xml']).concat(['.png', '.svg', '.pdf']);
   if (!extensions.some((extension) => name.endsWith(extension))) {
     return {
       message: markText('Invalid file type'),
       details: aml
-        ? markText('Please select a valid JSON (.json), XML (.xml) or AutomationML (.aml) file, or a picture with its model (.png, .svg, .pdf)')
+        ? markText('Please select a valid JSON (.json), XML (.xml) or AutomationML (.aml, .amlx) file, or a picture with its model (.png, .svg, .pdf)')
         : markText('Please select a valid JSON (.json) or XML (.xml) file, or a picture with its model (.png, .svg, .pdf)')
     };
   }
@@ -68,6 +69,16 @@ export async function parseModelText(text, { aml, convertXml }) {
   } catch (error) {
     throw new Error('File format not recognized. Please select a valid FPB.js JSON file or XML file.');
   }
+}
+
+/** The bytes of a file (an AutomationML package, 042); rejects when the browser cannot read it */
+export function readBytes(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(new Uint8Array(reader.result));
+    reader.onerror = () => reject(reader.error || new Error('File read error'));
+    reader.readAsArrayBuffer(file);
+  });
 }
 
 /** The text of a file; rejects when the browser cannot read it */

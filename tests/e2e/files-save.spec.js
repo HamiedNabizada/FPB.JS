@@ -82,7 +82,8 @@ test.describe('Save', () => {
     await waitForWrites(page, 1);
 
     let disk = await fileSystem(page);
-    expect(disk.pickers).toEqual([{ kind: 'save', suggestedName: `${NAME}.json`, extensions: [['.json'], ['.aml']] }]);
+    // with the AML module also AutomationML packages (042)
+    expect(disk.pickers).toEqual([{ kind: 'save', suggestedName: `${NAME}.json`, extensions: [['.json'], ['.aml'], ['.amlx']] }]);
     expect(disk.writes[0].name).toBe('modell.json');
     await expect(noteById(page, 'files.saved')).toContainText('Saved to modell.json');
 
