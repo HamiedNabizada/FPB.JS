@@ -192,14 +192,15 @@ test.describe('Every lesson played through', () => {
       const registry = window.fpbjs.get('elementRegistry');
       const modeling = window.fpbjs.get('modeling');
       const named = (name) => registry.filter((e) => e.businessObject && e.businessObject.name === name && e.type !== 'label')[0];
-      // electricity down onto the upper border (its centre from 70 to 160)
-      modeling.moveElements([named('Electricity')], { x: 0, y: 90 });
+      // electricity down onto the upper border (its centre from 25 to 160)
+      modeling.moveElements([named('Electricity')], { x: 0, y: 135 });
     });
     await ticked(page, 2);
     await page.evaluate(() => {
       const registry = window.fpbjs.get('elementRegistry');
       const machine = registry.filter((e) => e.type === 'fpb:TechnicalResource')[0];
-      window.fpbjs.get('modeling').moveElements([machine], { x: 320, y: 0 });
+      // to the left, where the open list of the model check leaves room
+      window.fpbjs.get('modeling').moveElements([machine], { x: -320, y: 0 });
     });
     await ticked(page, 3);
     await page.evaluate(() => {
@@ -207,7 +208,7 @@ test.describe('Every lesson played through', () => {
       const direct = registry.filter((e) => e.waypoints && e.source.businessObject.name === 'Drilled part')[0];
       window.fpbjs.get('modeling').removeElements([direct]);
     });
-    const deburr = await place(modeler, page, 'ProcessOperator', 580, 560, 'Deburring');
+    const deburr = await place(modeler, page, 'ProcessOperator', 730, 560, 'Deburring');
     await modeler.connectWithFlow(await centre(page, 'fpb:Product', 'Drilled part'), deburr);
     await modeler.connectWithFlow(deburr, await centre(page, 'fpb:Product', 'Part'));
     await ticked(page, 4, 'Lesson 7 of 7 · done');

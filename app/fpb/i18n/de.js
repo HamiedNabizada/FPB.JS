@@ -702,7 +702,7 @@ const de = {
 
   'Energy and information': 'Energie und Information',
   'Besides products, a process operator also takes in or gives off energy (diamond) and information (hexagon). Product, energy and information together describe the state before and after the process.': 'Neben Produkten nimmt ein Prozessoperator auch Energie (Raute) und Information (Sechseck) auf oder gibt sie ab. Produkt, Energie und Information beschreiben zusammen den Zustand vor und nach dem Prozess.',
-  'Drilling now takes in Raw part, Electricity and Drilling program. All three enter the process across the system limit.': 'Bohren nimmt jetzt Rohteil, Strom und Bohrprogramm auf. Alle drei kommen über die Systemgrenze in den Prozess.',
+  'Drilling now takes in Raw part, Electricity and Drilling program. All three enter the process across the system limit. Their flows run together on the last stretch: Drilling needs all three at once. More on this in lesson 5.': 'Bohren nimmt jetzt Rohteil, Strom und Bohrprogramm auf. Alle drei kommen über die Systemgrenze in den Prozess. Ihre Flüsse laufen auf dem letzten Stück zusammen: Bohren braucht alle drei zugleich. Mehr dazu in Lektion 5.',
   'Put the energy “Electricity” on the upper border': 'Energie „Strom“ auf den oberen Rand legen',
   'Drilling needs electrical energy.': 'Bohren braucht elektrische Energie.',
   'Put the information “Drilling program” on the upper border': 'Information „Bohrprogramm“ auf den oberen Rand legen',
@@ -754,7 +754,7 @@ const de = {
   'Drag the state outside onto the system limit': 'Den Zustand außerhalb auf die Systemgrenze ziehen',
   'The list of the model check names it. A state outside does not belong to the process.': 'Die Liste der Modellprüfung nennt ihn. Ein Zustand außerhalb gehört nicht zum Prozess.',
   'Drag the technical resource out of the system limit': 'Die technische Ressource aus der Systemgrenze ziehen',
-  'There is room to the right, the usage stays. The resource carries out the process, it is not converted.': 'Rechts ist Platz, die Nutzung bleibt. Die Ressource führt den Prozess aus, sie wird nicht umgewandelt.',
+  'There is room to the left, the usage stays. The resource carries out the process, it is not converted.': 'Links ist Platz, die Nutzung bleibt. Die Ressource führt den Prozess aus, sie wird nicht umgewandelt.',
   'Put a process operator between the two states': 'Einen Prozessoperator zwischen die zwei Zustände setzen',
   'Delete the flow, put the process operator “Deburring” between them, connect again.': 'Fluss löschen, Prozessoperator „Entgraten“ dazwischen legen, neu verbinden.',
 

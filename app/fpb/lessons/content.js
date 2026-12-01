@@ -47,6 +47,9 @@ const IO = {
       text: markText('Add a system limit'),
       hint: markText('The dashed line separates the process from its surroundings.'),
       show: palette('systemlimit'),
+      // a new system limit is about as high as a laptop screen: once it
+      // stands, the view takes it in, so that both borders can be seen
+      fit: true,
       done: (view) => Boolean(view.limitOf())
     },
     {
@@ -83,7 +86,7 @@ const ENERGY_INFORMATION = {
   id: 'energy-information',
   title: markText('Energy and information'),
   intro: markText('Besides products, a process operator also takes in or gives off energy (diamond) and information (hexagon). Product, energy and information together describe the state before and after the process.'),
-  outro: markText('Drilling now takes in Raw part, Electricity and Drilling program. All three enter the process across the system limit.'),
+  outro: markText('Drilling now takes in Raw part, Electricity and Drilling program. All three enter the process across the system limit. Their flows run together on the last stretch: Drilling needs all three at once. More on this in lesson 5.'),
   order: 'sequence',
   start: {
     name: markText('Energy and information'), limitName: PROCESS_NAME, limit: LIMIT,
@@ -192,10 +195,12 @@ const BRANCHING = {
   start: {
     name: markText('Parallel or alternative'), limitName: PROCESS_NAME, limit: TALL,
     nodes: [
-      { key: 'raw', type: 'product', name: NAMES.RAW_PART, x: 625, y: 75 },
-      { key: 'drill', type: 'operator', name: NAMES.DRILLING, x: 575, y: 170 },
-      { key: 'part', type: 'product', name: NAMES.PART, x: 535, y: 320 },
-      { key: 'inspect', type: 'operator', name: NAMES.INSPECTING, x: 485, y: 440 },
+      // drilling stands right of inspecting, so that the flow to the chips
+      // passes clear of it (it looked as if the chips came out of inspecting)
+      { key: 'raw', type: 'product', name: NAMES.RAW_PART, x: 665, y: 75 },
+      { key: 'drill', type: 'operator', name: NAMES.DRILLING, x: 615, y: 170 },
+      { key: 'part', type: 'product', name: NAMES.PART, x: 505, y: 320 },
+      { key: 'inspect', type: 'operator', name: NAMES.INSPECTING, x: 455, y: 440 },
       { key: 'good', type: 'product', name: NAMES.GOOD_PART, x: 520, y: 695 },
       { key: 'scrap', type: 'product', name: NAMES.SCRAP, x: 650, y: 695 },
       { key: 'chips', type: 'product', name: NAMES.CHIPS, x: 780, y: 695 }
@@ -288,21 +293,25 @@ const ERRORS = {
   outro: markText('The model check knows more rules and checks along with every change. All lessons are done.'),
   order: 'any',
   // three errors the editor does not let one draw: electricity above the
-  // limit (B1), the machine in it (B3), a flow from state to state (C2)
+  // limit (B1), the machine in it (B3), a flow from state to state (C2).
+  // The machine stands left of drilling: on the right, the open list of the
+  // model check covers the room it must go to.
   start: {
     name: markText('Finding errors'), limitName: PROCESS_NAME,
     limit: { x: 440, y: 160, width: 420, height: 560 },
     nodes: [
-      { key: 'power', type: 'energy', name: NAMES.ELECTRICITY, x: 660, y: 45 },
-      { key: 'raw', type: 'product', name: NAMES.RAW_PART, x: 555, y: 135 },
-      { key: 'drill', type: 'operator', name: NAMES.DRILLING, x: 505, y: 240 },
-      { key: 'machine', type: 'resource', name: NAMES.DRILLING_MACHINE, x: 705, y: 240 },
-      { key: 'drilled', type: 'product', name: NAMES.DRILLED_PART, x: 555, y: 380 },
-      { key: 'part', type: 'product', name: NAMES.PART, x: 555, y: 695 }
+      // high enough that the bend of its flow stays clear of the border:
+      // a drop there would land on the flow and be refused
+      { key: 'power', type: 'energy', name: NAMES.ELECTRICITY, x: 600, y: 0 },
+      { key: 'raw', type: 'product', name: NAMES.RAW_PART, x: 705, y: 135 },
+      { key: 'drill', type: 'operator', name: NAMES.DRILLING, x: 655, y: 240 },
+      { key: 'machine', type: 'resource', name: NAMES.DRILLING_MACHINE, x: 455, y: 240 },
+      { key: 'drilled', type: 'product', name: NAMES.DRILLED_PART, x: 705, y: 380 },
+      { key: 'part', type: 'product', name: NAMES.PART, x: 705, y: 695 }
     ],
     flows: [
-      // electricity enters the right of drilling, clear of the raw part
-      { from: 'power', to: 'drill', toX: 635 }, { from: 'raw', to: 'drill' },
+      // electricity enters the left of drilling, clear of the raw part
+      { from: 'power', to: 'drill', toX: 680 }, { from: 'raw', to: 'drill' },
       { from: 'drill', to: 'drilled' }, { from: 'drilled', to: 'part' }
     ],
     usages: [{ operator: 'drill', resource: 'machine' }]
@@ -323,7 +332,7 @@ const ERRORS = {
     },
     {
       text: markText('Drag the technical resource out of the system limit'),
-      hint: markText('There is room to the right, the usage stays. The resource carries out the process, it is not converted.'),
+      hint: markText('There is room to the left, the usage stays. The resource carries out the process, it is not converted.'),
       show: null,
       done: (view) => {
         const machine = view.find(RESOURCE, NAMES.DRILLING_MACHINE);

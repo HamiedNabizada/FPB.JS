@@ -1,5 +1,6 @@
 /** @jsx h */
 import { h, render } from '@bpmn-io/properties-panel/preact';
+import { getBBox } from 'diagram-js/lib/util/Elements';
 
 import { is } from '../help/utils';
 import { markText } from '../i18n/markText';
@@ -25,6 +26,8 @@ const HIGHLIGHT_TIME = 2600;
 const SHEET = 'lesson';
 const SHEET_TITLE = markText('Lesson');
 const BAR_GAP = 8;
+// room around the model when the view takes it in, for the states on the borders
+const FIT_MARGIN = 60;
 
 function read(key) {
   try {
@@ -79,6 +82,8 @@ export default function Lessons(eventBus, canvas, injector, translate, config, f
   this._sheetBody = null;
   this._collapsedNow = undefined;
   this._tooLow = false;
+  // a new lesson shows the card from its top, with title and explanation
+  this._scrollTop = false;
   this._destroyed = false;
 
   // no checks while an import replaces the model: the layer switch of the
@@ -122,6 +127,10 @@ export default function Lessons(eventBus, canvas, injector, translate, config, f
     }
   });
   eventBus.on('minimap.toggle', () => this._layout());
+  // the hint that switching layers only navigates (ModelingFeedback) says
+  // nothing a student needs in lesson 6 and covers the model: not while a
+  // lesson runs (found by playing every lesson)
+  eventBus.on('toolTips.processSwitched', 1500, () => (this._active !== null ? false : undefined));
 
   this._onResize = () => this._layout();
   if (typeof window !== 'undefined') {
@@ -297,6 +306,7 @@ Lessons.prototype._begin = function (index) {
   this._lastDone = null;
   this._announcement = null;
   this._checkOpened = false;
+  this._scrollTop = true;
   this._noteCheck();
   this._update();
   this._changed();
@@ -355,7 +365,12 @@ Lessons.prototype._update = function () {
   const index = this._active;
   const lesson = LESSONS[index];
   const progress = progressOf(lesson, this._view(), { checkOpened: this._checkOpened });
+  const before = this._lastDone;
+  const ticked = before ? progress.done.map((value, at) => value && !before[at]) : [];
   this._announce(index, progress);
+  if (lesson.steps.some((step, at) => step.fit && ticked[at])) {
+    this._fit();
+  }
   if (progress.finished) {
     const done = this._doneIds();
     if (!done.includes(lesson.id)) {
@@ -394,6 +409,69 @@ Lessons.prototype._update = function () {
     render(card(this._showCollapsed(), () => this._toggle(), this._announcement), element);
   }
   this._layout();
+  if (!sheets) {
+    this._scroll(progress, ticked.some(Boolean));
+  }
+};
+
+/**
+ * Keeps what matters in the card in sight on a low screen: the top for a
+ * new lesson, the next step after a tick, the next lesson at the end
+ * (found by playing every lesson on a laptop screen).
+ */
+Lessons.prototype._scroll = function (progress, changed) {
+  const element = this._element;
+  if (!element) {
+    return;
+  }
+  if (this._scrollTop) {
+    this._scrollTop = false;
+    element.scrollTop = 0;
+    return;
+  }
+  if (!changed) {
+    return;
+  }
+  const target = progress.finished
+    ? element.querySelector('.fpb-lesson-next') || element.querySelector('.fpb-lesson-outro')
+    : element.querySelector('.fpb-lesson-steps > li.is-current');
+  if (!target) {
+    return;
+  }
+  const frame = element.getBoundingClientRect();
+  const box = target.getBoundingClientRect();
+  if (box.bottom > frame.bottom) {
+    element.scrollTop += box.bottom - frame.bottom + GAP;
+  } else if (box.top < frame.top) {
+    element.scrollTop -= frame.top - box.top + GAP;
+  }
+};
+
+/**
+ * Shows the whole layer with a margin, so that states on the borders can be
+ * seen whole, and no larger than it is
+ */
+Lessons.prototype._fit = function () {
+  const canvas = this._canvas;
+  const root = canvas.getRootElement();
+  const shapes = this._injector.get('elementRegistry').filter((element) => element !== root
+    && !element.waypoints && element.type !== 'label' && typeof element.width === 'number');
+  if (!shapes.length) {
+    return;
+  }
+  const box = getBBox(shapes);
+  const { width, height } = canvas.getSize();
+  const scale = Math.min(1, (width - 2 * FIT_MARGIN) / box.width, (height - 2 * FIT_MARGIN) / box.height);
+  if (!(scale > 0)) {
+    return;
+  }
+  const outer = { width: width / scale, height: height / scale };
+  canvas.viewbox({
+    x: box.x + box.width / 2 - outer.width / 2,
+    y: box.y + box.height / 2 - outer.height / 2,
+    width: outer.width,
+    height: outer.height
+  });
 };
 
 /** Takes the lesson out of a sheet that shows something else now */

@@ -80,6 +80,22 @@ describe('the lessons', () => {
       l.start.nodes.forEach((node) => expect(Object.values(NAMES), l.id).toContain(node.name));
     });
   });
+
+  const node = (id, key) => lesson(id).start.nodes.find((n) => n.key === key);
+
+  it('lesson 5: the flow from drilling to the chips keeps clear of inspecting', () => {
+    // the flow leaves drilling at its centre (operators are 150 wide)
+    const drillCentre = node('branching', 'drill').x + 75;
+    const inspectRight = node('branching', 'inspect').x + 150;
+    expect(drillCentre - inspectRight).toBeGreaterThanOrEqual(40);
+  });
+
+  it('lesson 7: the drilling machine leaves to the left, away from the list of the model check', () => {
+    const machine = node('errors', 'machine');
+    const drill = node('errors', 'drill');
+    expect(machine.x + 150).toBeLessThanOrEqual(drill.x);
+    expect(german(lesson('errors').steps[2].hint)).toMatch(/^Links ist Platz/);
+  });
 });
 
 describe('lesson 1, input and output', () => {

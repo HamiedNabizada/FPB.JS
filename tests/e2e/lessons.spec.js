@@ -248,6 +248,73 @@ test.describe('Lessons', () => {
     expect(imports).toBe(0);
     await expect(page.locator(KICKER)).toHaveText('Lesson 2 of 7 · Step 1 of 3');
   });
+
+  // --- found by playing every lesson on a laptop screen (2026-12-01) ---
+
+  const LAPTOP = { width: 1440, height: 731 };
+
+  /** Whether `selector` lies within the visible part of the card */
+  const shown = (page, selector) => page.evaluate((s) => {
+    const card = document.querySelector('.fpb-lesson').getBoundingClientRect();
+    const element = document.querySelector(s);
+    if (!element) {
+      return false;
+    }
+    const r = element.getBoundingClientRect();
+    return r.top >= card.top - 1 && r.bottom <= card.bottom + 1;
+  }, selector);
+
+  test('on a laptop screen the card scrolls to the current step and, at the end, to the next lesson', async ({ page }) => {
+    const errors = await open(page, LAPTOP);
+    await startLesson(page, 2);
+    const modeler = new ModelerPage(page);
+    const machine = await at(page, 1000, 280);
+    await modeler.createTechnicalResource(machine);
+    await modeler.renameElementAt(machine, 'Drilling machine');
+    await expect(page.locator(STEP(2))).toHaveClass(/is-current/);
+    await expect.poll(() => shown(page, `${STEP(2)}`)).toBe(true);
+    await modeler.connectWithUsage(await at(page, 650, 280), machine);
+    await expect(page.locator(KICKER)).toHaveText('Lesson 3 of 7 · done');
+    await expect.poll(() => shown(page, `${CARD} .fpb-lesson-next`)).toBe(true);
+    expect(errors).toEqual([]);
+  });
+
+  test('the next lesson begins at the top of the card, with its title and explanation', async ({ page }) => {
+    await open(page, LAPTOP);
+    await startLesson(page, 2);
+    await page.evaluate(() => {
+      const card = document.querySelector('.fpb-lesson');
+      card.scrollTop = card.scrollHeight;
+    });
+    await page.evaluate(() => window.fpbjs.get('fpbLessons').next());
+    await expect(page.locator(KICKER)).toHaveText('Lesson 4 of 7 · Step 1 of 3');
+    await expect.poll(() => shown(page, `${CARD} .fpb-lesson-title`)).toBe(true);
+  });
+
+  test('in lesson 1 the view takes in the whole system limit once it is drawn', async ({ page }) => {
+    await open(page, LAPTOP);
+    await startLesson(page, 0);
+    const canvas = await box(page, '.djs-container');
+    // a little above the middle, where one clicks as readily as anywhere
+    await new ModelerPage(page).createSystemLimit({ x: Math.round(canvas.width / 2), y: Math.round(canvas.height * 0.4) });
+    await expect(page.locator(STEP(1))).toHaveClass(/is-done/);
+    await expect.poll(async () => {
+      const limit = await box(page, '.djs-visual.fpb-systemlimit rect');
+      return limit.y >= canvas.y && limit.y + limit.height <= canvas.y + canvas.height;
+    }).toBe(true);
+  });
+
+  test('switching layers in a lesson shows no hint about navigation', async ({ page }) => {
+    const errors = await open(page);
+    await startLesson(page, 5);
+    await new ModelerPage(page).decomposeAt(await at(page, 650, 340));
+    await expect(page.locator(STEP(1))).toHaveClass(/is-done/);
+    await page.locator('.fpb-breadcrumbs .fpb-breadcrumb').first().click();
+    await expect(page.locator('.fpb-breadcrumbs')).toHaveText('Decomposition');
+    const notes = await page.evaluate(() => window.fpbjs.get('fpbNotifications').list().map((note) => note.id));
+    expect(notes).not.toContain('feedback.navigation');
+    expect(errors).toEqual([]);
+  });
 });
 
 test.describe('Lessons in the library', () => {
