@@ -60,6 +60,7 @@ export async function exportPNG(svgString, options = {}) {
     img.src = url;
   });
 
+  let canvas = null;
   try {
     await loadPromise;
 
@@ -68,11 +69,16 @@ export async function exportPNG(svgString, options = {}) {
     if (reduced && onReduced) {
       onReduced(scale / asked);
     }
-    const canvas = document.createElement('canvas');
+    canvas = document.createElement('canvas');
     canvas.width = Math.floor((img.width + 2 * margin) * scale);
     canvas.height = Math.floor((img.height + 2 * margin) * scale);
 
+    // Safari on an iPad shares one memory budget among all canvases and
+    // gives none once it is spent (final review of 038)
     const ctx = canvas.getContext('2d');
+    if (!ctx) {
+      throw new Error('The picture is too large for this browser.');
+    }
     ctx.fillStyle = backgroundColor;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.scale(scale, scale);
@@ -86,5 +92,10 @@ export async function exportPNG(svgString, options = {}) {
     return png;
   } finally {
     URL.revokeObjectURL(url);
+    // give the memory back at once: a PDF draws one canvas per layer
+    if (canvas) {
+      canvas.width = 0;
+      canvas.height = 0;
+    }
   }
 }

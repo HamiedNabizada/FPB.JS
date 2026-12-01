@@ -783,7 +783,7 @@ Files.prototype._reportReduced = function (share) {
     key: 'export.reduced',
     type: 'warning',
     title: translate('The picture was made smaller'),
-    message: translate('The layer is too large for a picture at the usual resolution. FPB.js made it at {percent} % of it, as large as browsers can draw.', {
+    message: translate('A layer is too large for a picture at the usual resolution. FPB.js made it at {percent} % of it, as large as browsers can draw.', {
       percent: String(Math.max(1, Math.floor(share * 100)))
     })
   });
