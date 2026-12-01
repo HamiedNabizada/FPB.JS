@@ -13,7 +13,8 @@ const PASTE_WAIT = 150;
  * - copy and paste (Ctrl/Cmd+C, Ctrl/Cmd+V) through fpbCopyPaste, also
  *   between tabs (040): the keys let the copy and paste events of the browser
  *   through, which carry the text of the clipboard without asking the user.
- * Undo/redo (Ctrl/Cmd+Z, Ctrl/Cmd+Y, Ctrl/Cmd+Shift+Z) come from diagram-js.
+ * Undo/redo (Ctrl/Cmd+Z, Ctrl/Cmd+Y, Ctrl/Cmd+Shift+Z): the keys of
+ * diagram-js, the actions through layerUndoBoundary, also across layers (043).
  */
 export default function FpbEditorActions(injector, eventBus, keyboard, selection, elementRegistry, canvas, fpbDelete, fpbCopyPaste) {
 
@@ -32,6 +33,21 @@ export default function FpbEditorActions(injector, eventBus, keyboard, selection
     });
     editorActions.register('paste', function () {
       fpbCopyPaste.paste();
+    });
+
+    // Ctrl/Cmd+Z and Ctrl/Cmd+Y also across layers (043)
+    ['undo', 'redo'].forEach(function (action) {
+      if (editorActions.isRegistered(action)) {
+        editorActions.unregister(action);
+      }
+      editorActions.register(action, function () {
+        const history = injector.get('layerUndoBoundary', false);
+        if (history) {
+          history[action]();
+        } else {
+          injector.get('commandStack')[action]();
+        }
+      });
     });
 
     editorActions.register('selectAll', function () {

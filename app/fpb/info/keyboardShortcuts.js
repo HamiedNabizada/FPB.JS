@@ -19,7 +19,7 @@ export const keyboardShortcuts = [
   {
     category: markText('Editing'),
     items: [
-      { keys: [`${ctrlKey}+Z`], description: markText('Undo (within the current layer)') },
+      { keys: [`${ctrlKey}+Z`], description: markText('Undo, also of a step on another layer') },
       { keys: [`${ctrlKey}+Y`, `${ctrlKey}+Shift+Z`], description: markText('Redo') },
       { keys: ['Delete', 'Backspace'], description: markText('Delete selected elements (asks first if another layer is affected)') },
       { keys: [`${ctrlKey}+A`], description: markText('Select all elements of the layer') },
