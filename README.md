@@ -16,8 +16,11 @@ For details on VDI/VDE 3682 and its notation, see [VDI 3682 Overview](./docs/VDI
 - **Process Hierarchy:** decompose and compose process operators into sub-processes, with a preview of the layer below
 - **Parallel and Alternative Flows:** model concurrent and alternative process paths
 - **Model Check:** rules of the VDI 3682 catalogue, shown on the elements, at import and before export
-- **Import and Export:** JSON, VDI 3682 XML and AutomationML (AML, keeps the rest of an imported file); export as SVG, PNG and PDF
-- **Editing:** undo, copy and paste, search across all layers, keyboard shortcuts
+- **Import and Export:** JSON, VDI 3682 XML and AutomationML (AML and AMLX packages, keeps the rest of an imported file); export as SVG, PNG and PDF, which can carry the model and open again
+- **Sharing:** a model as a link, opened from the address
+- **Editing:** undo and redo across layers, copy and paste also between tabs, search across all layers, arranging a layer, keyboard shortcuts, modeling without a mouse
+- **Learning:** seven lessons on VDI 3682 that check the model step by step, first steps in Help
+- **Web App:** installable and usable offline
 - **Touch and Accessibility:** works on tablets and phones, keyboard operable panels, a colour scheme for colour vision deficiency
 
 ## Quick Start
@@ -94,6 +97,13 @@ The interface speaks English or German. A host chooses with the option `language
 ```js
 const fpb = await createFpbModeler({ container, language: 'de' });
 fpb.setLanguage('en');
+```
+
+Since 2.2 a host can offer the lessons and the link to a model; both are off by default and on in the web app. Opening a link from the address stays the host's call:
+
+```js
+const fpb = await createFpbModeler({ container, lessons: true, shareLink: true });
+await fpb.get('fpbShare').openFromLocation();
 ```
 
 ## Citation
