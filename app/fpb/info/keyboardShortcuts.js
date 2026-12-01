@@ -106,6 +106,7 @@ const KEY_NAMES = {
   'Backspace': markText('key: Backspace'),
   'Escape': markText('key: Escape'),
   'Space': markText('key: Space'),
+  'Enter': markText('key: Enter'),
   'Mouse': markText('key: Mouse'),
   'Arrow Keys': markText('key: Arrow Keys')
 };

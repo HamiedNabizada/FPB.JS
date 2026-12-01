@@ -56,6 +56,7 @@ const de = {
   'key: Backspace': 'Rücktaste',
   'key: Escape': 'Esc',
   'key: Space': 'Leertaste',
+  'key: Enter': 'Eingabe',
   'key: Mouse': 'Maus',
   'key: Arrow Keys': 'Pfeiltasten',
 

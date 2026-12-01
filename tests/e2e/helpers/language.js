@@ -23,7 +23,7 @@ export const clone = () => JSON.parse(JSON.stringify(basis));
 export function modelData(json) {
   // names of languages, the product and file formats are no English to translate
   const found = new Set(['Deutsch', 'English', 'FPB.js', 'JSON', 'XML', 'SVG', 'PNG', 'PDF',
-    '.json', '.xml', '.aml', '.svg', '.png', '.pdf']);
+    '.json', '.xml', '.aml', '.amlx', '.svg', '.png', '.pdf']);
   const walk = (value) => {
     if (typeof value === 'string') {
       if (value.trim()) {
