@@ -614,6 +614,20 @@ export interface FpbAppend {
   append(source: Shape, type: string): Shape;
 }
 
+/** Modeling without a mouse (039) */
+export interface KeyboardModeling {
+  /** Places an element of `type` at a free place in sight, selects it and opens its name; null when there is none */
+  place(type: string): Shape | null;
+  /** Selects the next (1) or previous (-1) element of the layer from the top left */
+  selectNext(direction: 1 | -1): Shape | null;
+  /** Opens the append menu of the selected element; false when nothing is selected or can be appended */
+  openAppend(): boolean;
+  /** Opens the list of elements the selected one may be connected with; false when nothing is selected */
+  openConnect(): boolean;
+  /** Opens the name of the selected element */
+  rename(): boolean;
+}
+
 /** Copy and paste within and across layers */
 export interface FpbCopyPaste {
   isEmpty(): boolean;
@@ -718,6 +732,7 @@ export interface FpbServiceMap {
   amlOverview: FpbAmlOverview;
   fpbSearch: FpbSearch;
   fpbAppend: FpbAppend;
+  keyboardModeling: KeyboardModeling;
   fpbCopyPaste: FpbCopyPaste;
   layerUndoBoundary: LayerUndoBoundary;
   uiReadiness: UiReadiness;

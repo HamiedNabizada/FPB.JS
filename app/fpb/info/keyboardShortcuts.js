@@ -29,6 +29,16 @@ export const keyboardShortcuts = [
     ]
   },
   {
+    category: markText('Without a mouse'),
+    items: [
+      { keys: ['Enter'], description: markText('On a tool of the palette: place the element of the tool without a mouse and name it') },
+      { keys: ['N', 'Shift+N'], description: markText('Select the next or the previous element') },
+      { keys: ['A'], description: markText('Append a connected element to the selected one') },
+      { keys: ['C'], description: markText('Connect the selected element with another one') },
+      { keys: ['F2'], description: markText('Rename the selected element') }
+    ]
+  },
+  {
     category: markText('Tools'),
     items: [
       { keys: ['H'], description: markText('Hand tool (press again to leave it)') },
