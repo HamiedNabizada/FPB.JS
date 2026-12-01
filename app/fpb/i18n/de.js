@@ -383,6 +383,9 @@ const de = {
   'They are lost when the file opens.': 'Sie gehen verloren, wenn sich die Datei öffnet.',
   'Only {name} was opened. FPB.js opens one file at a time.': 'Nur {name} wurde geöffnet. FPB.js öffnet eine Datei nach der anderen.',
   'The model is empty: there is nothing to save.': 'Das Modell ist leer: Es gibt nichts zu speichern.',
+  // a picture of a very large layer (files/Files.js, 038)
+  'The picture was made smaller': 'Das Bild wurde verkleinert',
+  'A layer is too large for a picture at the usual resolution. FPB.js made it at {percent} % of it, as large as browsers can draw.': 'Eine Ebene ist zu groß für ein Bild in der üblichen Auflösung. FPB.js hat es mit {percent} % davon erstellt, so groß, wie Browser es zeichnen können.',
   '{name} has changed on disk': '{name} wurde auf dem Datenträger geändert',
   'Another program changed the file after FPB.js opened or saved it.': 'Ein anderes Programm hat die Datei geändert, nachdem FPB.js sie geöffnet oder gespeichert hat.',
   'Saving overwrites those changes. Cancel and use Save as to keep both.': 'Speichern überschreibt diese Änderungen. Brich ab und nimm "Speichern unter", um beide zu behalten.',

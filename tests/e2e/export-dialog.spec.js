@@ -613,6 +613,35 @@ test.describe('Export dialog', () => {
       await expect(dialog(page)).toHaveCount(0);
     });
 
+    test('PNG of a very large layer: made smaller than a browser limit, and said so (038)', async ({ page }) => {
+      await load(page);
+      // a technical resource far out makes the layer about 12000 by 7000
+      await page.evaluate(() => {
+        const resource = window.fpbjs.get('elementRegistry').filter((e) => e.type === 'fpb:TechnicalResource')[0];
+        window.fpbjs.get('modeling').moveElements([resource], { x: 11000, y: 6000 });
+      });
+      await openDialog(page);
+      await format(page, 'png').check();
+      const file = await expectDownload(page, () => exportButton(page).click());
+      const width = file.content.readUInt32BE(16);
+      const height = file.content.readUInt32BE(20);
+      expect(width * height).toBeLessThanOrEqual(16000000);
+      expect(Math.max(width, height)).toBeLessThanOrEqual(16384);
+      expect(width).toBeGreaterThan(5000);
+      const note = page.locator('.fpb-notification').filter({ hasText: 'The picture was made smaller' });
+      await expect(note).toBeVisible();
+      await expect(note).toContainText('%');
+    });
+
+    test('PNG of an ordinary layer says nothing about its size', async ({ page }) => {
+      await load(page);
+      await openDialog(page);
+      await format(page, 'png').check();
+      await expectDownload(page, () => exportButton(page).click());
+      await page.waitForTimeout(300);
+      await expect(page.locator('.fpb-notification').filter({ hasText: 'The picture was made smaller' })).toHaveCount(0);
+    });
+
     test('PDF of all layers from the child layer: one page per layer, back on the child layer, history kept', async ({ page }) => {
       const importer = await load(page);
       await importer.switchToChildLayer();
