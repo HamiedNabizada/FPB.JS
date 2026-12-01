@@ -9,8 +9,8 @@ import { validateFileName } from './fileName';
 
 const XML_PAPER = 'https://www.researchgate.net/publication/361951781_Vorschlag_fur_eine_XML-Reprasentation_der_Formalisierten_Prozessbeschreibung_nach_VDIVDE_3682';
 
-const DATA_FORMATS = ['json', 'xml', 'aml'];
-const EXTENSIONS = { json: 'json', xml: 'xml', aml: 'aml', svg: 'svg', png: 'png', pdf: 'pdf' };
+const DATA_FORMATS = ['json', 'xml', 'aml', 'amlx'];
+const EXTENSIONS = { json: 'json', xml: 'xml', aml: 'aml', amlx: 'amlx', svg: 'svg', png: 'png', pdf: 'pdf' };
 const PICTURE_NAMES = { svg: 'SVG', png: 'PNG', pdf: 'PDF' };
 
 /**
@@ -20,7 +20,7 @@ const PICTURE_NAMES = { svg: 'SVG', png: 'PNG', pdf: 'PDF' };
  * is reloaded. A successful export closes the dialog, an error stays in it.
  */
 export default function ExportDialog(props) {
-  const { files, translate, close, titleId, initial, amlSource, aml, eventName, check, hasSelection, hasLayersBelow, shareLink, shareBase } = props;
+  const { files, translate, close, titleId, initial, amlSource, amlPackage, aml, eventName, check, hasSelection, hasLayersBelow, shareLink, shareBase } = props;
   const [format, setFormat] = useState(initial.format);
   const [scope, setScope] = useState(initial.scope);
   const [layout, setLayout] = useState(initial.layout);
@@ -126,6 +126,8 @@ export default function ExportDialog(props) {
       )
     },
     aml && { id: 'aml', label: translate('AutomationML (AML)') },
+    // an AutomationML package (042)
+    aml && { id: 'amlx', label: translate('AutomationML package (AMLX)') },
     { id: 'svg', label: 'SVG' },
     { id: 'png', label: 'PNG' },
     { id: 'pdf', label: 'PDF' },
@@ -135,6 +137,7 @@ export default function ExportDialog(props) {
   const scopeText = {
     xml: translate('XML always contains the whole model.'),
     aml: translate('AML always contains the whole model.'),
+    amlx: translate('AML always contains the whole model.'),
     svg: translate('The current layer.'),
     png: translate('The current layer.'),
     pdf: translate('All layers, one page each.'),
@@ -178,14 +181,26 @@ export default function ExportDialog(props) {
           ))}
           {format === 'aml' && (
             <p class="fpb-export-note aml-target-hint">
-              {amlSource
-                ? translate('Writes the process into {file}; everything else in that file stays.', { file: amlSource })
-                : translate('Writes a new AutomationML file with the FPD libraries.')}
+              {amlPackage
+                // from a package AML writes the main document alone (final review of 042)
+                ? translate('Writes the main document of {file} alone; only AMLX keeps the other parts of the package.', { file: amlSource })
+                : (amlSource
+                  ? translate('Writes the process into {file}; everything else in that file stays.', { file: amlSource })
+                  : translate('Writes a new AutomationML file with the FPD libraries.'))}
             </p>
           )}
-          {format !== 'aml' && amlSource && (
+          {format === 'amlx' && (
+            <p class="fpb-export-note aml-target-hint">
+              {amlPackage
+                ? translate('Writes the process into {file}; every other part of the package stays.', { file: amlSource })
+                : translate('Writes a new AutomationML package with the process as its main document.')}
+            </p>
+          )}
+          {format !== 'aml' && format !== 'amlx' && amlSource && (
             <p class="fpb-export-note aml-kept-hint">
-              {translate('Only an AML export keeps the rest of {file}.', { file: amlSource })}
+              {amlPackage
+                ? translate('Only an AMLX export keeps the rest of {file}.', { file: amlSource })
+                : translate('Only an AML export keeps the rest of {file}.', { file: amlSource })}
             </p>
           )}
         </fieldset>

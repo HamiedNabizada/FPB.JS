@@ -4,7 +4,9 @@ import OpenDialog from './OpenDialog';
 import ExportDialog from './ExportDialog';
 import XMLMapper from '../xml/XMLMapper.js';
 import { serializeModel } from '../export/serializeModel.js';
-import { checkFile, parseModelText, readText } from './readModelFile';
+import { checkFile, parseModelText, readText, readBytes } from './readModelFile';
+// no engine in here: it comes with AmlSupport on first use
+import { isAmlxBytes, decodeDocument } from '../aml/amlxPackage.js';
 import { extractModel, isPictureName } from '../embed/index.js';
 
 // the choice "Write the model into the file" (034)
@@ -74,7 +76,7 @@ export default function Files(eventBus, injector, fpbjs, translate, config) {
     self._replaced = false;
     // an AML file waits for the import of amlSupport, which brings its
     // source; another import meanwhile (a host's) comes from no file (016g A4)
-    if (incoming && incoming.format === 'aml' && !(event && event.amlSource)) {
+    if (incoming && (incoming.format === 'aml' || incoming.format === 'amlx') && !(event && event.amlSource)) {
       self._target = null;
       return;
     }
@@ -184,6 +186,31 @@ Files.prototype.readFile = function (file) {
       throw unreadable;
     });
   }
+  // an AutomationML package (042): its main document, and the package to
+  // keep. The content decides, not the name: a package named .aml is one,
+  // an AML file named .amlx is none (final review of 042)
+  if (amlSupport && /\.amlx?$/i.test(file.name)) {
+    return readBytes(file).then((bytes) => {
+      if (!isAmlxBytes(bytes)) {
+        return parseModelText(decodeDocument(bytes), { aml: amlSupport, convertXml: (xml) => new XMLMapper().convertFromXML(xml) });
+      }
+      return amlSupport.unpack(bytes).then((unpacked) => parseModelText(unpacked.text, {
+        aml: amlSupport,
+        convertXml: () => Promise.reject(new Error('no XML in a package'))
+      }).then((parsed) => {
+        // a package holds AutomationML only: never JSON saved over it
+        if (parsed.kind !== 'aml') {
+          throw new Error('The package has no AutomationML main document.');
+        }
+        return Object.assign(parsed, { package: unpacked.package });
+      }));
+    }).catch((error) => {
+      throw {
+        message: translate('Invalid file format'),
+        details: translate('The selected file could not be parsed: {message}', { message: (error && error.message) || String(error) })
+      };
+    });
+  }
   return readText(file).then(
     (text) => parseModelText(text, {
       aml: amlSupport || undefined,
@@ -215,6 +242,8 @@ Files.prototype.pickToOpen = function () {
   const accept = {
     'application/json': ['.json'],
     'application/xml': amlSupport ? ['.xml', '.aml'] : ['.xml'],
+    // AutomationML packages (042)
+    ...(amlSupport ? { 'application/zip': ['.amlx'] } : {}),
     // pictures that carry the model (034)
     'image/png': ['.png'],
     'image/svg+xml': ['.svg'],
@@ -366,7 +395,7 @@ Files.prototype._importParsed = function (parsed, options = {}) {
     ? { name: fileName.replace(/\.[^.]*$/, '') + '.json', format: 'json', handle: null }
     : {
       name: fileName,
-      format: parsed.kind === 'aml' ? 'aml' : 'json',
+      format: parsed.kind === 'aml' ? (parsed.package ? 'amlx' : 'aml') : 'json',
       handle: options.handle || null,
       lastModified: options.handle ? options.lastModified : undefined
     };
@@ -375,7 +404,8 @@ Files.prototype._importParsed = function (parsed, options = {}) {
     const translate = this._translate;
     return this._amlSupport().importAml(parsed.text, {
       fileName,
-      hierarchyId: options.hierarchyId
+      hierarchyId: options.hierarchyId,
+      package: parsed.package || null
     }).catch((error) => {
       this._abortImport(error);
       this._injector.get('fpbNotifications').show({
@@ -487,7 +517,7 @@ Files.prototype._save = function (asNew) {
       // the model as it goes into the file: what changes while it is built
       // and written stays unsaved (016g A1)
       const baseline = this._serialize();
-      return this._saveContent(file.format).then((content) => this._write(file, content, baseline));
+      return this._saveContent(file.format, file.name).then((content) => this._write(file, content, baseline));
     });
   }).catch((error) => {
     this._saveFailed(error, attempted);
@@ -546,13 +576,19 @@ Files.prototype._defaultTarget = function () {
   const amlSupport = this._amlSupport();
   const source = amlSupport && amlSupport.getSource();
   if (source) {
-    return { name: source.fileName, format: 'aml', handle: null };
+    return { name: source.fileName, format: this._formatOf(source.fileName), handle: null };
   }
   return { name: defaultFileName(this._fpbjs) + '.json', format: 'json', handle: null };
 };
 
 Files.prototype._formatOf = function (name) {
-  return /\.aml$/i.test(name) && this._amlSupport() ? 'aml' : 'json';
+  if (!this._amlSupport()) {
+    return 'json';
+  }
+  if (/\.amlx$/i.test(name)) {
+    return 'amlx';
+  }
+  return /\.aml$/i.test(name) ? 'aml' : 'json';
 };
 
 /** The types of the save picker, the format of the model first */
@@ -563,17 +599,22 @@ Files.prototype._saveTypes = function (format) {
     return [json];
   }
   const aml = { description: translate('AutomationML'), accept: { 'application/xml': ['.aml'] } };
-  return format === 'aml' ? [aml, json] : [json, aml];
+  // an AutomationML package (042)
+  const amlx = { description: translate('AutomationML package'), accept: { 'application/zip': ['.amlx'] } };
+  if (format === 'amlx') {
+    return [amlx, aml, json];
+  }
+  return format === 'aml' ? [aml, amlx, json] : [json, aml, amlx];
 };
 
-/** The whole model with layout: JSON as the download writes it, or AML */
-Files.prototype._saveContent = function (format) {
-  if (format === 'aml') {
-    return this._amlSupport().exportAml().then((result) => {
+/** The whole model with layout: JSON as the download writes it, AML, or an AML package */
+Files.prototype._saveContent = function (format, name) {
+  if (format === 'aml' || format === 'amlx') {
+    return this._amlSupport().exportAml({ package: format === 'amlx', fileName: name }).then((result) => {
       if (result.removedLinks.length) {
         this._reportRemovedLinks(result.removedLinks);
       }
-      return { data: result.bytes, mime: 'application/xml' };
+      return { data: result.bytes, mime: format === 'amlx' ? 'application/zip' : 'application/xml' };
     });
   }
   return Promise.resolve({ data: serializeModel(this._fpbjs.getProcesses()), mime: 'application/json' });
@@ -695,7 +736,7 @@ Files.prototype.export = function () {
   const share = this._injector.get('fpbShare', false);
   const shareLink = !!(share && share.isEnabled());
   const initial = Object.assign({}, choices, {
-    format: (choices.format === 'aml' && !amlSupport) || (choices.format === 'link' && !shareLink) ? 'json' : choices.format,
+    format: ((choices.format === 'aml' || choices.format === 'amlx') && !amlSupport) || (choices.format === 'link' && !shareLink) ? 'json' : choices.format,
     scope: choices.scope === 'selection' && !hasSelection ? 'model' : choices.scope,
     fileName: choices.fileName === null ? defaultFileName(fpbjs) : choices.fileName
   });
@@ -706,6 +747,8 @@ Files.prototype.export = function () {
     initial,
     aml: !!amlSupport,
     amlSource: source ? source.fileName : null,
+    // the kept file is an AutomationML package (042)
+    amlPackage: !!(source && source.package),
     eventName: this._exportEventName(),
     check: this._checkCounts(),
     hasSelection,

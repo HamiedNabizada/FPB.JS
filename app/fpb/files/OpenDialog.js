@@ -143,7 +143,7 @@ export default function OpenDialog(props) {
         <div class={dragging ? 'fpb-drop-zone is-dragover' : 'fpb-drop-zone'}>
           <span class="fpb-drop-zone-text">
             {file ? file.name : (aml
-              ? translate('Drop an FPB.js JSON, XML or AutomationML (.aml) file here')
+              ? translate('Drop an FPB.js JSON, XML or AutomationML (.aml, .amlx) file here')
               : translate('Drop an FPB.js JSON or XML file here'))}
           </span>
           <button type="button" class="fpb-button fpb-choose-file" onClick={pick}>
@@ -156,7 +156,7 @@ export default function OpenDialog(props) {
             class="fpb-open-input"
             tabIndex={-1}
             aria-hidden="true"
-            accept={aml ? '.json,.xml,.aml,.png,.svg,.pdf' : '.json,.xml,.png,.svg,.pdf'}
+            accept={aml ? '.json,.xml,.aml,.amlx,.png,.svg,.pdf' : '.json,.xml,.png,.svg,.pdf'}
             onChange={(event) => {
               choose(event.target.files && event.target.files[0]);
               event.target.value = '';
