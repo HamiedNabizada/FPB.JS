@@ -28,6 +28,21 @@ export default function FpbEditorActions(injector, eventBus, keyboard, selection
       fpbCopyPaste.paste();
     });
 
+    // Ctrl/Cmd+Z and Ctrl/Cmd+Y also across layers (043)
+    ['undo', 'redo'].forEach(function (action) {
+      if (editorActions.isRegistered(action)) {
+        editorActions.unregister(action);
+      }
+      editorActions.register(action, function () {
+        const history = injector.get('layerUndoBoundary', false);
+        if (history) {
+          history[action]();
+        } else {
+          injector.get('commandStack')[action]();
+        }
+      });
+    });
+
     editorActions.register('selectAll', function () {
       const root = canvas.getRootElement();
       selection.select(elementRegistry.filter(function (element) {

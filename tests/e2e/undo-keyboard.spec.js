@@ -94,12 +94,14 @@ test.describe('Rückgängig bei Shapes', () => {
     expect(fehler).toEqual([]);
   });
 
-  test('nach einem Ebenenwechsel nimmt Strg+Z nichts aus der anderen Ebene zurück', async ({ page }) => {
+  // bis 043: nach dem Wechsel nahm Strg+Z nichts mehr zurück; seit 043
+  // reicht die Historie über Ebenen (undo-layers.spec.js)
+  test('nach einem Ebenenwechsel und zurück nimmt Strg+Z die Verschiebung auf dieser Ebene zurück (043)', async ({ page }) => {
     const { importer, fehler } = await vorbereiten(page);
+    const vorher = await exportiere(page);
 
     await klicke(page, 'Prüfen');
     await taste(page, 'Shift+ArrowRight');
-    const verschoben = await exportiere(page);
 
     await importer.switchToChildLayer();
     await page.evaluate(async () => {
@@ -110,7 +112,7 @@ test.describe('Rückgängig bei Shapes', () => {
     await klicke(page, 'Prüfen');
     await taste(page, 'Control+z');
 
-    expect(nachIds(await exportiere(page))).toEqual(nachIds(verschoben));
+    expect(nachIds(await exportiere(page))).toEqual(nachIds(vorher));
     expect(fehler).toEqual([]);
   });
 
