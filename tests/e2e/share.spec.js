@@ -89,7 +89,8 @@ test.describe('Model as a link (035)', () => {
     await expect.poll(() => page.url()).toBe('http://localhost:3001/');
   });
 
-  test('Copy link puts the link on the clipboard', async ({ page, context }) => {
+  test('Copy link puts the link on the clipboard', async ({ page, context, browserName }) => {
+    test.skip(browserName !== 'chromium', 'clipboard permissions are a Chromium feature of Playwright');
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
     await loaded(page);
     const link = await linkFromDialog(page);

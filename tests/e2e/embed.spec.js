@@ -39,7 +39,8 @@ async function chooseFormat(page, format) {
 /** Exports in the open dialog; returns the bytes of the downloaded file */
 async function download(page) {
   const [file] = await Promise.all([
-    page.waitForEvent('download'),
+    // a PDF takes about 17 s in WebKit (B24)
+    page.waitForEvent('download', { timeout: 60000 }),
     page.locator(`${DIALOG} [data-answer=export]`).click()
   ]);
   return { name: file.suggestedFilename(), bytes: fs.readFileSync(await file.path()) };
@@ -72,7 +73,8 @@ test.describe('Pictures that carry the model (034)', () => {
   });
 
   for (const format of ['png', 'svg', 'pdf']) {
-    test(`a ${format.toUpperCase()} with the model opens as that model`, async ({ page }) => {
+    test(`a ${format.toUpperCase()} with the model opens as that model`, async ({ page, browserName }) => {
+      test.slow(format === 'pdf' && browserName === 'webkit', 'PDF in WebKit takes about 17 s (B24)');
       const { errors } = await loaded(page);
       const before = await content(page);
       await chooseFormat(page, format);

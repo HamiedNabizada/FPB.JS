@@ -192,7 +192,8 @@ test.describe('Information (033)', () => {
   });
 
   // Review Focus 4
-  test('the links of Help work by keyboard', async ({ page }) => {
+  test('the links of Help work by keyboard', async ({ page, browserName }) => {
+    test.skip(browserName === 'webkit', 'WebKit, like Safari by default, does not move the focus to links with Tab');
     await start(page);
     await open(page, 'help');
     const notation = dialog(page).getByRole('button', { name: 'Symbols of VDI 3682', exact: true });

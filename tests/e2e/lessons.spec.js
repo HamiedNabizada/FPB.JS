@@ -339,7 +339,8 @@ test.describe('Lessons in the library', () => {
 
 test.describe('Lessons on a touch screen without sheets', () => {
 
-  test('a swipe on the card moves neither the model beneath nor the canvas', async ({ browser }) => {
+  test('a swipe on the card moves neither the model beneath nor the canvas', async ({ browser, browserName }) => {
+    test.skip(browserName !== 'chromium', 'the swipe is sent through CDP, which only Chromium has');
     const context = await browser.newContext({ viewport: { width: 1200, height: 700 }, hasTouch: true, isMobile: false });
     const page = await context.newPage();
     await page.goto('/');
