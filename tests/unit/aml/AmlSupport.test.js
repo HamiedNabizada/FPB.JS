@@ -31,6 +31,32 @@ function aufbauen() {
 
 describe('AmlSupport', () => {
 
+  it('exports into a kept UTF-16 file a UTF-8 document that reads back (B29)', async () => {
+    const fs = await import('fs');
+    const path = await import('path');
+    const { CAEXDocument } = await import('amlengine-js');
+    const { findFpdInstanceHierarchies, convertCaexToFpbJson } = await import('../../../app/fpb/aml/mapper/CaexToFpbJson.js');
+    const examples = path.join(__dirname, '..', '..', '..', 'app', 'examples');
+    const name = fs.readdirSync(examples).find((f) => f.startsWith('Showcase-A'));
+    const utf8 = fs.readFileSync(path.join(examples, name), 'utf8');
+    const utf16 = '\uFEFF' + utf8.replace(/^\uFEFF?<\?xml([^>]*)encoding="[^"]*"/i, '<?xml$1encoding="utf-16"');
+    const read = (text) => {
+      const doc = CAEXDocument.loadFromString(text);
+      return JSON.parse(convertCaexToFpbJson(doc, findFpdInstanceHierarchies(doc)[0]).value);
+    };
+    const model = read(utf8);
+
+    const eventBus = new EventBus();
+    const aml = new AmlSupport(eventBus, { getProcesses: () => model, newModel() {} }, (text) => text);
+    eventBus.on('FPBJS.import', () => eventBus.fire('import.done', {}));
+    await aml.importAml(utf16, { fileName: 'plant.aml' });
+
+    const result = await aml.exportAml();
+    expect(Array.from(result.bytes.slice(0, 3))).toEqual([0xef, 0xbb, 0xbf]);
+    expect(result.text).toMatch(/^<\?xml[^>]*encoding="utf-8"/i);
+    expect(read(result.text).filter((e) => e.process).length).toBe(model.filter((e) => e.process).length);
+  });
+
   it('an AML import keeps its file, an ordinary import drops it', () => {
     const { eventBus, aml } = aufbauen();
     const anlage = datei('Anlage');

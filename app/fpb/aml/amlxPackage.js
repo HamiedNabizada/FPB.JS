@@ -71,6 +71,30 @@ function removeSignature(engine, pkg) {
   return origins.length > 0;
 }
 
+/**
+ * A CAEX document as it goes out: bytes and text, always UTF-8 with a byte
+ * order mark. Aml.Engine saves in the encoding the document declares; a file
+ * read as UTF-16 came back as UTF-16 and was then decoded as UTF-8, which
+ * gave a broken file (B29, final review of 032d). Its declaration says
+ * utf-8 afterwards, so text and bytes agree.
+ *
+ * @return {{ bytes: Uint8Array, text: string }}
+ */
+export function savedDocument(doc) {
+  const saved = doc.saveToStream(true);
+  const isUtf8 = !(saved.length >= 2 && ((saved[0] === 0xff && saved[1] === 0xfe) || (saved[0] === 0xfe && saved[1] === 0xff)));
+  if (isUtf8) {
+    return { bytes: saved, text: new TextDecoder('utf-8').decode(saved) };
+  }
+  const text = decodeDocument(saved)
+    .replace(/^(﻿?<\?xml[^>]*?encoding=["'])utf-16(?:le|be)?(["'])/i, '$1utf-8$2');
+  const body = new TextEncoder().encode(text.replace(/^﻿/, ''));
+  const bytes = new Uint8Array(body.length + 3);
+  bytes.set([0xef, 0xbb, 0xbf]);
+  bytes.set(body, 3);
+  return { bytes, text: new TextDecoder('utf-8').decode(bytes) };
+}
+
 /** The text of a main document: UTF-8, or UTF-16 with its byte order mark */
 export function decodeDocument(bytes) {
   if (bytes.length >= 2 && bytes[0] === 0xff && bytes[1] === 0xfe) {

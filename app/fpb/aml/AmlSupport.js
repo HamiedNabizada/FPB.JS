@@ -4,7 +4,7 @@ import { findForeignLinks, buildFpdElementIndex, amlLinkList } from './foreignLi
 import AmlLinks from '../context-pad/AmlLinks';
 import { isAmlText } from './detect.js';
 import { readingNotes } from './readingNotes.js';
-import { unpackAmlx, packAmlx, toBase64, fromBase64 } from './amlxPackage.js';
+import { unpackAmlx, packAmlx, toBase64, fromBase64, savedDocument } from './amlxPackage.js';
 
 /**
  * AutomationML import and export (feature 028).
@@ -303,8 +303,8 @@ AmlSupport.prototype.exportAml = function (options = {}) {
       hierarchy = target ? { id: hierarchyKey(target, 0), name: target.name } : null;
     }
 
-    const documentBytes = result.value.saveToStream(true);
-    const text = new TextDecoder('utf-8').decode(documentBytes);
+    // always UTF-8, also for a file that came as UTF-16 (B29)
+    const { bytes: documentBytes, text } = savedDocument(result.value);
     // without a kept file, the name the user chose (final review of 042)
     const keptName = source ? source.fileName : (options.fileName || 'fpb-export.aml');
     const baseName = keptName.replace(/\.amlx?$/i, '');
