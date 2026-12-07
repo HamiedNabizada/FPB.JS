@@ -50,7 +50,8 @@ and the OCL rules (validation, not conversion).
   `insert`. See `node_modules/amlengine-js/dist/index.d.ts` and the engine's
   `docs/PORTING.md`. Extension methods are instance methods (`doc.findByPath`).
 - **GUIDs and time** only through `environment.js` (`newGuid()`, `utcNow()`)
-  and `ids.js` (`newId()` for `Guid.NewGuid().ToString("B")`,
+  and `ids.js` (`newId()` for `Guid.NewGuid().ToString()`, bare as the
+  AutomationML Editor writes IDs; braces only in files from before 2026-12,
   `deriveSubProcessId`, `deriveBoundaryStateId`). Never `crypto.randomUUID`.
 - **Numbers**: `double.ToString(InvariantCulture)` and `$"{double}"` are
   `system.formatDouble(v)`; `double.TryParse(s, NumberStyles.Any,

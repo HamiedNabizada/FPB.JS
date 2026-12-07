@@ -16,6 +16,8 @@ const DEFAULTS = Object.freeze({
 /** The options with defaults and the Effective* paths of C# */
 export function resolveOptions(options) {
   const o = Object.assign({}, DEFAULTS, options || {});
+  // a library the options leave out keeps its default location
+  o.libraries = Object.assign({}, DefaultLibraryLocations, (options && options.libraries) || {});
   const pick = (official) => o.refObjAttributeTypePath
     ?? (o.useObjectReferencesLibrary ? official : AttrRefs.RefObj);
   return Object.freeze({

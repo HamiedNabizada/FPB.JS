@@ -43,6 +43,14 @@ describe('FPD libraries of the mapper port', () => {
     expect(paths).toEqual(['libs/base.aml', 'libs/refs.aml', 'libs/dd.aml']);
   });
 
+  it('take the default location for a library the options leave out', () => {
+    const doc = CAEXDocument.new_CAEXDocument();
+    ensureLibraries(doc.caexFile, { libraries: { amlBase: 'libs/base.aml' } });
+    const paths = [...doc.caexFile.externalReference].map((er) => er.path);
+    expect(paths[0]).toBe('libs/base.aml');
+    expect(paths[2]).toBe('https://aml.fpbjs.net/OMG_DD_AttributeTypeLib_v0.1.aml');
+  });
+
   it('adds nothing to a document that has them', () => {
     const doc = CAEXDocument.new_CAEXDocument();
     ensureLibraries(doc.caexFile);
