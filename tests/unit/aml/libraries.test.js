@@ -36,6 +36,13 @@ describe('FPD libraries of the mapper port', () => {
     expect(libraries(decode(doc.saveToStream(true)))).toBe(libraries(expected));
   });
 
+  it('reference the libraries at the locations of the options', () => {
+    const doc = CAEXDocument.new_CAEXDocument();
+    ensureLibraries(doc.caexFile, { libraries: { amlBase: 'libs/base.aml', objectReferences: 'libs/refs.aml', diagramInterchange: 'libs/dd.aml' } });
+    const paths = [...doc.caexFile.externalReference].map((er) => er.path);
+    expect(paths).toEqual(['libs/base.aml', 'libs/refs.aml', 'libs/dd.aml']);
+  });
+
   it('adds nothing to a document that has them', () => {
     const doc = CAEXDocument.new_CAEXDocument();
     ensureLibraries(doc.caexFile);

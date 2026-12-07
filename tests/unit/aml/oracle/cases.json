@@ -357,7 +357,7 @@
       "aml": "expected/convert/fpbjs-MPS500-ohne-grafik.aml",
       "hierarchies": [
         {
-          "id": "{00000000-0000-4000-8000-000000000005}",
+          "id": "00000000-0000-4000-8000-000000000005",
           "name": "MPS500_FPB"
         }
       ],
@@ -418,7 +418,7 @@
       "aml": "expected/convert/fpbjs-Paper-at2026-ohne-grafik.aml",
       "hierarchies": [
         {
-          "id": "{00000000-0000-4000-8000-000000000003}",
+          "id": "00000000-0000-4000-8000-000000000003",
           "name": "FPBJS_Project"
         }
       ],
@@ -479,7 +479,7 @@
       "aml": "expected/convert/fpbjs-temperieren.aml",
       "hierarchies": [
         {
-          "id": "{00000000-0000-4000-8000-000000000003}",
+          "id": "00000000-0000-4000-8000-000000000003",
           "name": "FPBJS_Project"
         }
       ],
@@ -574,7 +574,7 @@
       "aml": "expected/convert/mapper-examples-Temperieren.aml",
       "hierarchies": [
         {
-          "id": "{00000000-0000-4000-8000-000000000003}",
+          "id": "00000000-0000-4000-8000-000000000003",
           "name": "FPBJS_Project"
         }
       ],
@@ -669,7 +669,7 @@
       "aml": "expected/convert/mapper-testdata-Temperieren.aml",
       "hierarchies": [
         {
-          "id": "{00000000-0000-4000-8000-000000000003}",
+          "id": "00000000-0000-4000-8000-000000000003",
           "name": "FPBJS_Project"
         }
       ],
@@ -764,7 +764,7 @@
       "aml": "expected/convert/unnamed.aml",
       "hierarchies": [
         {
-          "id": "{00000000-0000-4000-8000-000000000003}",
+          "id": "00000000-0000-4000-8000-000000000003",
           "name": "Test"
         }
       ],
@@ -812,7 +812,7 @@
           "name": "FPD_Heating"
         },
         {
-          "id": "{00000000-0000-4000-8000-000000000003}",
+          "id": "00000000-0000-4000-8000-000000000003",
           "name": "FPBJS_Project"
         }
       ],
@@ -1245,7 +1245,7 @@
       "args": [
         "abc"
       ],
-      "result": "{9165b4a4-c031-455d-976a-ba3e1d4fe637}",
+      "result": "9165b4a4-c031-455d-976a-ba3e1d4fe637",
       "warnings": []
     },
     {
@@ -1255,7 +1255,7 @@
       "args": [
         "6d37cff1-a715-266d-7750-8ee6e7574a4c"
       ],
-      "result": "{421aba72-073f-5b5f-a49e-6c56a2958a56}",
+      "result": "421aba72-073f-5b5f-a49e-6c56a2958a56",
       "warnings": []
     },
     {
@@ -1265,7 +1265,7 @@
       "args": [
         "\u00C4\u20AC\uD83D\uDE00 unicode"
       ],
-      "result": "{c3aebd00-2f21-c055-80ea-87ef3c837df4}",
+      "result": "c3aebd00-2f21-c055-80ea-87ef3c837df4",
       "warnings": []
     },
     {
@@ -1276,7 +1276,7 @@
         "s1",
         "p1"
       ],
-      "result": "{393a8c68-8bb1-685e-b39f-c9b8a4534e65}",
+      "result": "393a8c68-8bb1-685e-b39f-c9b8a4534e65",
       "warnings": []
     },
     {
@@ -1287,7 +1287,7 @@
         "dd4eb84c-c312-509d-25a0-10a5872a370e",
         "c03bd9e7-bf00-4577-a4d3-fd0cb6d0e89b"
       ],
-      "result": "{d714c554-49c3-3454-9c16-1f070bdc6f97}",
+      "result": "d714c554-49c3-3454-9c16-1f070bdc6f97",
       "warnings": []
     },
     {
@@ -1298,7 +1298,7 @@
         "x",
         ""
       ],
-      "result": "{21a9d564-cce6-b457-93e4-d747fe142663}",
+      "result": "21a9d564-cce6-b457-93e4-d747fe142663",
       "warnings": []
     }
   ]

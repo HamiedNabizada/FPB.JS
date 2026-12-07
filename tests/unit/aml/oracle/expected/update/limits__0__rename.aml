@@ -11,7 +11,7 @@
       <Attribute Name="refObj" AttributeDataType="xs:IDREF" RefAttributeType="ObjectReferences@AutomationML_ObjectReferences_AttributeTypeLib/refAbstractObj">
         <Value>4b3e3a26-9ef3-70b0-698a-148e0d2b3c91</Value>
       </Attribute>
-      <InternalElement Name="Wirkstoff dosieren" ID="{19e2c570-578a-af53-9804-2bbbd346f12a}" RefBaseSystemUnitPath="VDI_FPD_SystemUnitClassLib/FPD_SystemLimit"><Attribute Name="Identification" AttributeDataType="xs:string" RefAttributeType="VDI_FPD_AttributeTypeLib/FPD_Identification">
+      <InternalElement Name="Wirkstoff dosieren" ID="19e2c570-578a-af53-9804-2bbbd346f12a" RefBaseSystemUnitPath="VDI_FPD_SystemUnitClassLib/FPD_SystemLimit"><Attribute Name="Identification" AttributeDataType="xs:string" RefAttributeType="VDI_FPD_AttributeTypeLib/FPD_Identification">
         <Attribute Name="uniqueIdent" AttributeDataType="xs:string" />
         <Attribute Name="longName" AttributeDataType="xs:string" />
         <Attribute Name="shortName" AttributeDataType="xs:string"><Value>Wirkstoff dosieren</Value></Attribute>

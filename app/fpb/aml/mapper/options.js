@@ -1,15 +1,16 @@
-import { AttrRefs, ObjectReferencesLibrary } from './mappings';
+import { AttrRefs, DefaultLibraryLocations, ObjectReferencesLibrary } from './mappings';
 
 /**
  * Port of MapperOptions and MapperTrace (MapperOptions.cs). Plain objects:
- * `{ useObjectReferencesLibrary, refObjAttributeTypePath, trace }`, all
- * optional; `resolveOptions` fills in the defaults and the derived paths.
+ * `{ useObjectReferencesLibrary, refObjAttributeTypePath, trace, libraries }`,
+ * all optional (`libraries`: `{ amlBase, objectReferences, diagramInterchange }`); `resolveOptions` fills in the defaults and the derived paths.
  */
 
 const DEFAULTS = Object.freeze({
   useObjectReferencesLibrary: true,
   refObjAttributeTypePath: null,
-  trace: null
+  trace: null,
+  libraries: DefaultLibraryLocations
 });
 
 /** The options with defaults and the Effective* paths of C# */

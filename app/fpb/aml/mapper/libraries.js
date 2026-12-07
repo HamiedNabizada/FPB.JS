@@ -16,12 +16,12 @@ export function ensureLibraries(caex, options) {
   // A document that already carries the FPD libraries keeps its layout, so the
   // ObjectReferences ExternalReference is only added when they are created here.
   const fresh = caex.systemUnitClassLib.item(LibNames.SystemUnitClassLib) == null;
-  ensureExternalReference(caex, AmlBase.Alias, AmlBase.Path);
+  ensureExternalReference(caex, AmlBase.Alias, options.libraries.amlBase);
   if (options.useObjectReferencesLibrary && fresh) {
-    ensureExternalReference(caex, ObjectReferencesLibrary.Alias, ObjectReferencesLibrary.FileName);
+    ensureExternalReference(caex, ObjectReferencesLibrary.Alias, options.libraries.objectReferences);
   }
   if (fresh) {
-    ensureExternalReference(caex, DiagramInterchangeNames.Alias, DiagramInterchangeNames.FileName);
+    ensureExternalReference(caex, DiagramInterchangeNames.Alias, options.libraries.diagramInterchange);
   }
   ensureInterfaceClassLib(caex);
   ensureRoleClassLib(caex, options);

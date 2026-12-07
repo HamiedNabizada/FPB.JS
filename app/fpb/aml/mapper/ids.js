@@ -1,19 +1,20 @@
 import { newGuid } from './environment';
 
 /**
- * IDs as the C# mapper writes them: new ones in the "B" format ({...}), and
- * the name-based ones of FpbJsonToCaex (DeriveSubProcessId,
- * DeriveBoundaryStateId): SHA-1 over UTF-8, the first 16 bytes with version 5
- * and the RFC 4122 variant, formatted as `new Guid(bytes).ToString("B")`.
+ * IDs as the C# mapper writes them: bare GUIDs like the AutomationML Editor
+ * (until 2026-12 in braces, "{...}"), and the name-based ones of
+ * FpbJsonToCaex (DeriveSubProcessId, DeriveBoundaryStateId): SHA-1 over
+ * UTF-8, the first 16 bytes with version 5 and the RFC 4122 variant,
+ * formatted as `new Guid(bytes).ToString()`.
  *
  * `new Guid(byte[])` reads the first three fields little endian, so the text
  * takes bytes 3 2 1 0, 5 4, 7 6, then 8 9, then 10 to 15. SHA-1 is computed
  * here synchronously: crypto.subtle only offers it as a promise.
  */
 
-/** Guid.NewGuid().ToString("B") */
+/** Guid.NewGuid().ToString() */
 export function newId() {
-  return newGuid().toString('B');
+  return newGuid().toString();
 }
 
 /** SHA-1 of a byte array, synchronous (FIPS 180-4) */
@@ -90,16 +91,16 @@ export function sha1(bytes) {
 
 const hex = (b) => b.toString(16).padStart(2, '0');
 
-/** `new Guid(bytes).ToString("B")` for 16 bytes */
+/** `new Guid(bytes).ToString()` for 16 bytes */
 export function dotNetGuidFromBytes(bytes) {
   const pick = (indices) => indices.map((i) => hex(bytes[i])).join('');
-  return '{' + [
+  return [
     pick([3, 2, 1, 0]),
     pick([5, 4]),
     pick([7, 6]),
     pick([8, 9]),
     pick([10, 11, 12, 13, 14, 15])
-  ].join('-') + '}';
+  ].join('-');
 }
 
 /** Version-5 style GUID from SHA-1 over the UTF-8 of `name`, as in FpbJsonToCaex */
@@ -121,10 +122,10 @@ export function deriveSubProcessId(parentPoBareId) {
 
 /**
  * DeriveSystemLimitId of CaexToFpbJson: the system limit the import adds to a
- * process without one (B26), without braces like the other ids of the JSON
+ * process without one (B26)
  */
 export function deriveSystemLimitId(processBareId) {
-  return nameBasedId('fpd-system-limit-of:' + processBareId).slice(1, -1);
+  return nameBasedId('fpd-system-limit-of:' + processBareId);
 }
 
 /** DeriveBoundaryStateId: the sub-process copy of a boundary state */

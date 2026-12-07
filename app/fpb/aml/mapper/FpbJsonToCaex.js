@@ -1,6 +1,6 @@
 import { CAEXDocument, Guid, InheritanceExtensions, InstanceHierarchyType, InternalElementType, system } from 'amlengine-js';
 
-import { newGuid, utcNow } from './environment';
+import { utcNow } from './environment';
 import { deriveBoundaryStateId, deriveSubProcessId, newId } from './ids';
 import { FpbTypes, IdentificationSchema } from './types';
 import {
@@ -75,13 +75,13 @@ export function createEmptyFpdInstanceHierarchy(doc, ihName, processName = 'NewP
   const sucLookup = toDictionary(sucLib.systemUnitClass, (s) => s.name);
 
   const procIE = createInstance(sucLookup, 'FPD_Process');
-  procIE.id = newGuid().toString('B');
+  procIE.id = newId();
   procIE.name = processName;
   ih.insert(procIE);
   setAttrValue(procIE, 'refObj', '');
 
   const slIE = createInstance(sucLookup, 'FPD_SystemLimit');
-  slIE.id = newGuid().toString('B');
+  slIE.id = newId();
   slIE.name = 'SystemLimit_' + processName.replaceAll(' ', '');
   procIE.insert(slIE);
 
@@ -390,7 +390,7 @@ function addElement(parent, data, sucLookup, visualMap, options = null) {
   }
 
   const ie = createInstance(sucLookup, sucName);
-  ie.id = wrapBraces(data.id);
+  ie.id = amlId(data.id);
   // The fallback of BuildProcess: "ProcessOperator", "Product", ...
   const typeLocalName = data.type.includes(':') ? data.type.split(':')[1] : sucName;
   ie.name = data.name ? data.name : typeLocalName;
@@ -534,11 +534,14 @@ function removeLinksIntoRemovedElements(doc, removedTargets, warnings) {
   return doomed.length;
 }
 
-function wrapBraces(id) {
+// IDs are bare GUIDs as the AutomationML Editor writes them; until 2026-12
+// the mapper wrapped them in braces. Old files keep their IDs (all lookups
+// compare without braces).
+function amlId(id) {
   if (!id) {
-    return newGuid().toString('B');
+    return newId();
   }
-  return (id.length >= 2 && id[0] === '{' && id[id.length - 1] === '}') ? id : '{' + id + '}';
+  return stripBraces(id);
 }
 
 /**
@@ -999,7 +1002,7 @@ function addConnection(procAml, flowData, elementIndex, visualMap, warnings, ifa
     : `${sourceName}_to_${targetName}`;
 
   const link = procAml.internalLink.append(linkName);
-  link.id = wrapBraces(flowData.id);
+  link.id = amlId(flowData.id);
   link.aInterface = sourceIface;
   link.bInterface = targetIface;
   return link;
@@ -1386,7 +1389,7 @@ function buildElementIndex(fpdIH, options = null, warnings = null) {
   return index;
 }
 
-/** StripBraces: the raw GUID form FPB.js uses, without the B-format braces */
+/** StripBraces: the bare GUID form FPB.js uses, without the braces of old files */
 function stripBraces(amlId) {
   if (!amlId) {
     return '';
@@ -1591,7 +1594,7 @@ function buildProcess(ih, processId, processMap, processAmlIds, poToChildProcess
     let elemName = obj.name ? obj.name : obj.type.split(':')[1];
     elemName = elemName.replaceAll('\n', '');
 
-    // AML ID: the FPB.js ID in {GUID} form
+    // AML ID: the FPB.js ID as a bare GUID
     let elemAmlId;
     const normalizedId = normalizeId(obj.id);
     if (usedAmlIds.has(normalizedId)) {
@@ -1735,7 +1738,7 @@ function buildProcess(ih, processId, processMap, processAmlIds, poToChildProcess
       : `${sourceName}_to_${targetName}`;
 
     const link = procIE.internalLink.append(linkName);
-    // The FPB.js flow ID (B-format), so NormalizeId(link.ID) on the way back
+    // The FPB.js flow ID, so NormalizeId(link.ID) on the way back
     // recovers it
     link.id = normalizeId(flowId);
     link.aInterface = ifs.outIf;
@@ -1978,11 +1981,11 @@ function normalizeId(id) {
     return newId();
   }
   if (id.startsWith('{') && id.endsWith('}')) {
-    return id;
+    return id.slice(1, -1);
   }
   const guid = Guid.tryParse(id);
   if (guid !== null) {
-    return guid.toString('B');
+    return guid.toString();
   }
   return id;
 }

@@ -2,16 +2,16 @@
 <CAEXFile SchemaVersion="3.0" FileName="Showcase-A-WaermetauscherMitRegelung.aml" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://www.dke.de/CAEX" xsi:schemaLocation="http://www.dke.de/CAEX CAEX_ClassModel_V.3.0.xsd">
   <SuperiorStandardVersion>AutomationML 2.1</SuperiorStandardVersion>
   <SourceDocumentInformation OriginName="fpb-aml-mapper" OriginID="fpb-aml-mapper-1.0" OriginVersion="0.1.0" LastWritingDateTime="2026-11-10T20:42:08.6549607+01:00" />
-  <ExternalReference Path="AutomationML_Base_Libraries_AMLEd2_2.11.0.aml" Alias="AutomationMLBaseLibrariesAMLEd22_11_0" />
-  <ExternalReference Path="AutomationML_ObjectReferences_AttributeTypeLib_AMLEd2_1.1.1-beta.aml" Alias="ObjectReferences" />
-  <ExternalReference Path="OMG_DD_AttributeTypeLib_v0.1.aml" Alias="OMG_DD" />
-  <InstanceHierarchy Name="FPD_Heating" ID="{45eff7ea-0fea-4f5a-bf5d-8e9ea376b265}">
+  <ExternalReference Path="https://9t4kqL7NX8JsW6o@automationml.ovgu.de/public.php/webdav/AutomationML_Base_Libraries_AMLEd2_2.11.0.aml" Alias="AutomationMLBaseLibrariesAMLEd22_11_0" />
+  <ExternalReference Path="https://9t4kqL7NX8JsW6o@automationml.ovgu.de/public.php/webdav/AutomationML_ObjectReferences_AttributeTypeLib_AMLEd2_1.1.1-beta.aml" Alias="ObjectReferences" />
+  <ExternalReference Path="https://aml.fpbjs.net/OMG_DD_AttributeTypeLib_v0.1.aml" Alias="OMG_DD" />
+  <InstanceHierarchy Name="FPD_Heating" ID="45eff7ea-0fea-4f5a-bf5d-8e9ea376b265">
     <Version>1.0.0</Version>
-    <InternalElement Name="Druckregelung" ID="{fcebf595-8aa3-4365-a609-970d557ddbb0}" RefBaseSystemUnitPath="VDI_FPD_SystemUnitClassLib/FPD_Process">
+    <InternalElement Name="Druckregelung" ID="fcebf595-8aa3-4365-a609-970d557ddbb0" RefBaseSystemUnitPath="VDI_FPD_SystemUnitClassLib/FPD_Process">
       <Attribute Name="refObj" AttributeDataType="xs:IDREF" RefAttributeType="ObjectReferences@AutomationML_ObjectReferences_AttributeTypeLib/refAbstractObj">
         <Value>6d37cff1-a715-266d-7750-8ee6e7574a4c</Value>
       </Attribute>
-      <InternalElement Name="Druck-Istwert" ID="{5f88aec1-1819-bc36-ff03-46c21bf4a921}" RefBaseSystemUnitPath="VDI_FPD_SystemUnitClassLib/FPD_Information">
+      <InternalElement Name="Druck-Istwert" ID="5f88aec1-1819-bc36-ff03-46c21bf4a921" RefBaseSystemUnitPath="VDI_FPD_SystemUnitClassLib/FPD_Information">
         <Attribute Name="Identification" AttributeDataType="xs:string" RefAttributeType="VDI_FPD_AttributeTypeLib/FPD_Identification">
           <Attribute Name="uniqueIdent" AttributeDataType="xs:string">
             <Value>5f88aec1-1819-bc36-ff03-46c21bf4a921</Value>
@@ -39,13 +39,13 @@
           <Attribute Name="height" AttributeDataType="xs:double"><Value>50</Value></Attribute>
         </Attribute>
         <Attribute Name="refObj" AttributeDataType="xs:IDREF" RefAttributeType="ObjectReferences@AutomationML_ObjectReferences_AttributeTypeLib/refBaseObj" />
-        <ExternalInterface Name="FPD_FlowOut" ID="{e4f4f1dc-0648-4bae-9fe4-34d1785d28ca}" RefBaseClassPath="VDI_FPD_InterfaceClassLib/FPD_FlowOut">
+        <ExternalInterface Name="FPD_FlowOut" ID="e4f4f1dc-0648-4bae-9fe4-34d1785d28ca" RefBaseClassPath="VDI_FPD_InterfaceClassLib/FPD_FlowOut">
           <Attribute Name="PortCoordinate" AttributeDataType="xs:string" RefAttributeType="OMG_DD@OMG_DD_AttributeTypeLib/DD_Point">
             <Attribute Name="x" AttributeDataType="xs:double"><Value>535</Value></Attribute>
             <Attribute Name="y" AttributeDataType="xs:double"><Value>355</Value></Attribute>
           </Attribute><Attribute Name="Waypoint_1" AttributeDataType="xs:string" RefAttributeType="OMG_DD@OMG_DD_AttributeTypeLib/DD_Waypoint"><Attribute Name="position" AttributeDataType="xs:string" RefAttributeType="OMG_DD@OMG_DD_AttributeTypeLib/DD_Point"><Attribute Name="x" AttributeDataType="xs:double"><Value>535</Value></Attribute><Attribute Name="y" AttributeDataType="xs:double"><Value>385</Value></Attribute></Attribute></Attribute><Attribute Name="Waypoint_2" AttributeDataType="xs:string" RefAttributeType="OMG_DD@OMG_DD_AttributeTypeLib/DD_Waypoint"><Attribute Name="position" AttributeDataType="xs:string" RefAttributeType="OMG_DD@OMG_DD_AttributeTypeLib/DD_Point"><Attribute Name="x" AttributeDataType="xs:double"><Value>640</Value></Attribute><Attribute Name="y" AttributeDataType="xs:double"><Value>385</Value></Attribute></Attribute></Attribute>
         </ExternalInterface>
-        <ExternalInterface Name="FPD_FlowIn" ID="{053a88f8-c2f5-4dc1-a72c-13a0d627b6ad}" RefBaseClassPath="VDI_FPD_InterfaceClassLib/FPD_FlowIn">
+        <ExternalInterface Name="FPD_FlowIn" ID="053a88f8-c2f5-4dc1-a72c-13a0d627b6ad" RefBaseClassPath="VDI_FPD_InterfaceClassLib/FPD_FlowIn">
           <Attribute Name="PortCoordinate" AttributeDataType="xs:string" RefAttributeType="OMG_DD@OMG_DD_AttributeTypeLib/DD_Point">
             <Attribute Name="x" AttributeDataType="xs:double"><Value>535</Value></Attribute>
             <Attribute Name="y" AttributeDataType="xs:double"><Value>305</Value></Attribute>
@@ -53,7 +53,7 @@
         </ExternalInterface>
         <RoleRequirements RefBaseRoleClassPath="VDI_FPD_RoleClassLib/FPD_Information" />
       </InternalElement>
-      <InternalElement Name="Heizmedium gemessen" ID="{32c54135-d324-2e77-a5e0-0eef99f482c5}" RefBaseSystemUnitPath="VDI_FPD_SystemUnitClassLib/FPD_Product">
+      <InternalElement Name="Heizmedium gemessen" ID="32c54135-d324-2e77-a5e0-0eef99f482c5" RefBaseSystemUnitPath="VDI_FPD_SystemUnitClassLib/FPD_Product">
         <Attribute Name="Identification" AttributeDataType="xs:string" RefAttributeType="VDI_FPD_AttributeTypeLib/FPD_Identification">
           <Attribute Name="uniqueIdent" AttributeDataType="xs:string">
             <Value>32c54135-d324-2e77-a5e0-0eef99f482c5</Value>
@@ -81,13 +81,13 @@
           <Attribute Name="height" AttributeDataType="xs:double"><Value>50</Value></Attribute>
         </Attribute>
         <Attribute Name="refObj" AttributeDataType="xs:IDREF" RefAttributeType="ObjectReferences@AutomationML_ObjectReferences_AttributeTypeLib/refBaseObj" />
-        <ExternalInterface Name="FPD_FlowOut" ID="{0ba96d6e-a5c9-4f98-bdaf-d5469a7e70ff}" RefBaseClassPath="VDI_FPD_InterfaceClassLib/FPD_FlowOut">
+        <ExternalInterface Name="FPD_FlowOut" ID="0ba96d6e-a5c9-4f98-bdaf-d5469a7e70ff" RefBaseClassPath="VDI_FPD_InterfaceClassLib/FPD_FlowOut">
           <Attribute Name="PortCoordinate" AttributeDataType="xs:string" RefAttributeType="OMG_DD@OMG_DD_AttributeTypeLib/DD_Point">
             <Attribute Name="x" AttributeDataType="xs:double"><Value>745</Value></Attribute>
             <Attribute Name="y" AttributeDataType="xs:double"><Value>355</Value></Attribute>
           </Attribute><Attribute Name="Waypoint_1" AttributeDataType="xs:string" RefAttributeType="OMG_DD@OMG_DD_AttributeTypeLib/DD_Waypoint"><Attribute Name="position" AttributeDataType="xs:string" RefAttributeType="OMG_DD@OMG_DD_AttributeTypeLib/DD_Point"><Attribute Name="x" AttributeDataType="xs:double"><Value>745</Value></Attribute><Attribute Name="y" AttributeDataType="xs:double"><Value>385</Value></Attribute></Attribute></Attribute><Attribute Name="Waypoint_2" AttributeDataType="xs:string" RefAttributeType="OMG_DD@OMG_DD_AttributeTypeLib/DD_Waypoint"><Attribute Name="position" AttributeDataType="xs:string" RefAttributeType="OMG_DD@OMG_DD_AttributeTypeLib/DD_Point"><Attribute Name="x" AttributeDataType="xs:double"><Value>640</Value></Attribute><Attribute Name="y" AttributeDataType="xs:double"><Value>385</Value></Attribute></Attribute></Attribute>
         </ExternalInterface>
-        <ExternalInterface Name="FPD_FlowIn" ID="{a0ee2aef-971d-4887-bfef-d12128b41323}" RefBaseClassPath="VDI_FPD_InterfaceClassLib/FPD_FlowIn">
+        <ExternalInterface Name="FPD_FlowIn" ID="a0ee2aef-971d-4887-bfef-d12128b41323" RefBaseClassPath="VDI_FPD_InterfaceClassLib/FPD_FlowIn">
           <Attribute Name="PortCoordinate" AttributeDataType="xs:string" RefAttributeType="OMG_DD@OMG_DD_AttributeTypeLib/DD_Point">
             <Attribute Name="x" AttributeDataType="xs:double"><Value>745</Value></Attribute>
             <Attribute Name="y" AttributeDataType="xs:double"><Value>305</Value></Attribute>
@@ -96,7 +96,7 @@
         <RoleRequirements RefBaseRoleClassPath="VDI_FPD_RoleClassLib/FPD_Product" />
         <RoleRequirements RefBaseRoleClassPath="AutomationMLBaseLibrariesAMLEd22_11_0@AutomationMLBaseRoleClassLib/AutomationMLBaseRole/Product" />
       </InternalElement>
-      <InternalElement Name="Stellventil betätigen" ID="{cdbbc438-9e8c-826f-4d5f-097eb84f4816}" RefBaseSystemUnitPath="VDI_FPD_SystemUnitClassLib/FPD_ProcessOperator">
+      <InternalElement Name="Stellventil betätigen" ID="cdbbc438-9e8c-826f-4d5f-097eb84f4816" RefBaseSystemUnitPath="VDI_FPD_SystemUnitClassLib/FPD_ProcessOperator">
         <Attribute Name="Identification" AttributeDataType="xs:string" RefAttributeType="VDI_FPD_AttributeTypeLib/FPD_Identification">
           <Attribute Name="uniqueIdent" AttributeDataType="xs:string">
             <Value>cdbbc438-9e8c-826f-4d5f-097eb84f4816</Value>
@@ -126,29 +126,29 @@
           <Attribute Name="height" AttributeDataType="xs:double"><Value>80</Value></Attribute>
         </Attribute>
         <Attribute Name="refProcess" AttributeDataType="xs:IDREF" RefAttributeType="ObjectReferences@AutomationML_ObjectReferences_AttributeTypeLib/refDetailObj" />
-        <ExternalInterface Name="FPD_FlowOut" ID="{4ec50460-fe9c-49a2-82b4-2961f898a5b3}" RefBaseClassPath="VDI_FPD_InterfaceClassLib/FPD_FlowOut">
+        <ExternalInterface Name="FPD_FlowOut" ID="4ec50460-fe9c-49a2-82b4-2961f898a5b3" RefBaseClassPath="VDI_FPD_InterfaceClassLib/FPD_FlowOut">
           <Attribute Name="PortCoordinate" AttributeDataType="xs:string" RefAttributeType="OMG_DD@OMG_DD_AttributeTypeLib/DD_Point">
             <Attribute Name="x" AttributeDataType="xs:double"><Value>640</Value></Attribute>
             <Attribute Name="y" AttributeDataType="xs:double"><Value>495</Value></Attribute>
           </Attribute>
         </ExternalInterface>
-        <ExternalInterface Name="FPD_FlowIn" ID="{dcb82d36-b3c7-4fd6-9d78-3631c6848b3a}" RefBaseClassPath="VDI_FPD_InterfaceClassLib/FPD_FlowIn">
+        <ExternalInterface Name="FPD_FlowIn" ID="dcb82d36-b3c7-4fd6-9d78-3631c6848b3a" RefBaseClassPath="VDI_FPD_InterfaceClassLib/FPD_FlowIn">
           <Attribute Name="PortCoordinate" AttributeDataType="xs:string" RefAttributeType="OMG_DD@OMG_DD_AttributeTypeLib/DD_Point">
             <Attribute Name="x" AttributeDataType="xs:double"><Value>640</Value></Attribute>
             <Attribute Name="y" AttributeDataType="xs:double"><Value>415</Value></Attribute>
           </Attribute>
         </ExternalInterface>
-        <ExternalInterface Name="FPD_FlowIn_2" ID="{6d6fe40e-1fb7-4e6b-b10d-fcb6feeae79f}" RefBaseClassPath="VDI_FPD_InterfaceClassLib/FPD_FlowIn">
+        <ExternalInterface Name="FPD_FlowIn_2" ID="6d6fe40e-1fb7-4e6b-b10d-fcb6feeae79f" RefBaseClassPath="VDI_FPD_InterfaceClassLib/FPD_FlowIn">
           <Attribute Name="PortCoordinate" AttributeDataType="xs:string" RefAttributeType="OMG_DD@OMG_DD_AttributeTypeLib/DD_Point">
             <Attribute Name="x" AttributeDataType="xs:double"><Value>640</Value></Attribute>
             <Attribute Name="y" AttributeDataType="xs:double"><Value>415</Value></Attribute>
           </Attribute>
         </ExternalInterface>
-        <InternalLink RefPartnerSideA="{4ec50460-fe9c-49a2-82b4-2961f898a5b3}" RefPartnerSideB="42544f7a-968a-4fa5-8dd1-15ba72485d44" Name="VentilToPressureCtl" />
+        <InternalLink RefPartnerSideA="4ec50460-fe9c-49a2-82b4-2961f898a5b3" RefPartnerSideB="42544f7a-968a-4fa5-8dd1-15ba72485d44" Name="VentilToPressureCtl" />
         <RoleRequirements RefBaseRoleClassPath="VDI_FPD_RoleClassLib/FPD_ProcessOperator" />
         <RoleRequirements RefBaseRoleClassPath="AutomationMLBaseLibrariesAMLEd22_11_0@AutomationMLBaseRoleClassLib/AutomationMLBaseRole/Process" />
       </InternalElement>
-      <InternalElement Name="Druckmessung" ID="{7fd3c2e5-2766-aaaa-dff2-a9f90a69ce0f}" RefBaseSystemUnitPath="VDI_FPD_SystemUnitClassLib/FPD_ProcessOperator">
+      <InternalElement Name="Druckmessung" ID="7fd3c2e5-2766-aaaa-dff2-a9f90a69ce0f" RefBaseSystemUnitPath="VDI_FPD_SystemUnitClassLib/FPD_ProcessOperator">
         <Attribute Name="Identification" AttributeDataType="xs:string" RefAttributeType="VDI_FPD_AttributeTypeLib/FPD_Identification">
           <Attribute Name="uniqueIdent" AttributeDataType="xs:string">
             <Value>7fd3c2e5-2766-aaaa-dff2-a9f90a69ce0f</Value>
@@ -176,19 +176,19 @@
           <Attribute Name="height" AttributeDataType="xs:double"><Value>80</Value></Attribute>
         </Attribute>
         <Attribute Name="refProcess" AttributeDataType="xs:IDREF" RefAttributeType="ObjectReferences@AutomationML_ObjectReferences_AttributeTypeLib/refDetailObj" />
-        <ExternalInterface Name="FPD_FlowOut" ID="{ca30582d-b182-4c59-9dad-d6b4ac9e1b7a}" RefBaseClassPath="VDI_FPD_InterfaceClassLib/FPD_FlowOut">
+        <ExternalInterface Name="FPD_FlowOut" ID="ca30582d-b182-4c59-9dad-d6b4ac9e1b7a" RefBaseClassPath="VDI_FPD_InterfaceClassLib/FPD_FlowOut">
           <Attribute Name="PortCoordinate" AttributeDataType="xs:string" RefAttributeType="OMG_DD@OMG_DD_AttributeTypeLib/DD_Point">
             <Attribute Name="x" AttributeDataType="xs:double"><Value>640</Value></Attribute>
             <Attribute Name="y" AttributeDataType="xs:double"><Value>215</Value></Attribute>
           </Attribute><Attribute Name="Waypoint_1" AttributeDataType="xs:string" RefAttributeType="OMG_DD@OMG_DD_AttributeTypeLib/DD_Waypoint"><Attribute Name="position" AttributeDataType="xs:string" RefAttributeType="OMG_DD@OMG_DD_AttributeTypeLib/DD_Point"><Attribute Name="x" AttributeDataType="xs:double"><Value>640</Value></Attribute><Attribute Name="y" AttributeDataType="xs:double"><Value>245</Value></Attribute></Attribute></Attribute><Attribute Name="Waypoint_2" AttributeDataType="xs:string" RefAttributeType="OMG_DD@OMG_DD_AttributeTypeLib/DD_Waypoint"><Attribute Name="position" AttributeDataType="xs:string" RefAttributeType="OMG_DD@OMG_DD_AttributeTypeLib/DD_Point"><Attribute Name="x" AttributeDataType="xs:double"><Value>745</Value></Attribute><Attribute Name="y" AttributeDataType="xs:double"><Value>245</Value></Attribute></Attribute></Attribute>
         </ExternalInterface>
-        <ExternalInterface Name="FPD_FlowOut_2" ID="{92ea6f22-6fcb-4cd5-be59-51698fe43616}" RefBaseClassPath="VDI_FPD_InterfaceClassLib/FPD_FlowOut">
+        <ExternalInterface Name="FPD_FlowOut_2" ID="92ea6f22-6fcb-4cd5-be59-51698fe43616" RefBaseClassPath="VDI_FPD_InterfaceClassLib/FPD_FlowOut">
           <Attribute Name="PortCoordinate" AttributeDataType="xs:string" RefAttributeType="OMG_DD@OMG_DD_AttributeTypeLib/DD_Point">
             <Attribute Name="x" AttributeDataType="xs:double"><Value>640</Value></Attribute>
             <Attribute Name="y" AttributeDataType="xs:double"><Value>215</Value></Attribute>
           </Attribute><Attribute Name="Waypoint_1" AttributeDataType="xs:string" RefAttributeType="OMG_DD@OMG_DD_AttributeTypeLib/DD_Waypoint"><Attribute Name="position" AttributeDataType="xs:string" RefAttributeType="OMG_DD@OMG_DD_AttributeTypeLib/DD_Point"><Attribute Name="x" AttributeDataType="xs:double"><Value>640</Value></Attribute><Attribute Name="y" AttributeDataType="xs:double"><Value>245</Value></Attribute></Attribute></Attribute><Attribute Name="Waypoint_2" AttributeDataType="xs:string" RefAttributeType="OMG_DD@OMG_DD_AttributeTypeLib/DD_Waypoint"><Attribute Name="position" AttributeDataType="xs:string" RefAttributeType="OMG_DD@OMG_DD_AttributeTypeLib/DD_Point"><Attribute Name="x" AttributeDataType="xs:double"><Value>535</Value></Attribute><Attribute Name="y" AttributeDataType="xs:double"><Value>245</Value></Attribute></Attribute></Attribute>
         </ExternalInterface>
-        <ExternalInterface Name="FPD_FlowIn" ID="{63346981-58c1-4375-8dc1-bdf850d0359c}" RefBaseClassPath="VDI_FPD_InterfaceClassLib/FPD_FlowIn">
+        <ExternalInterface Name="FPD_FlowIn" ID="63346981-58c1-4375-8dc1-bdf850d0359c" RefBaseClassPath="VDI_FPD_InterfaceClassLib/FPD_FlowIn">
           <Attribute Name="PortCoordinate" AttributeDataType="xs:string" RefAttributeType="OMG_DD@OMG_DD_AttributeTypeLib/DD_Point">
             <Attribute Name="x" AttributeDataType="xs:double"><Value>640</Value></Attribute>
             <Attribute Name="y" AttributeDataType="xs:double"><Value>135</Value></Attribute>
@@ -197,7 +197,7 @@
         <RoleRequirements RefBaseRoleClassPath="VDI_FPD_RoleClassLib/FPD_ProcessOperator" />
         <RoleRequirements RefBaseRoleClassPath="AutomationMLBaseLibrariesAMLEd22_11_0@AutomationMLBaseRoleClassLib/AutomationMLBaseRole/Process" />
       </InternalElement>
-      <InternalElement Name="Heizmedium druckgeregelt" ID="{24ff96d2-1ff7-7c50-94c2-7b47058377b1}" RefBaseSystemUnitPath="VDI_FPD_SystemUnitClassLib/FPD_Product">
+      <InternalElement Name="Heizmedium druckgeregelt" ID="24ff96d2-1ff7-7c50-94c2-7b47058377b1" RefBaseSystemUnitPath="VDI_FPD_SystemUnitClassLib/FPD_Product">
         <Attribute Name="Identification" AttributeDataType="xs:string" RefAttributeType="VDI_FPD_AttributeTypeLib/FPD_Identification">
           <Attribute Name="uniqueIdent" AttributeDataType="xs:string">
             <Value>874d1928-ee52-d911-5f16-4f064ae0b7f3</Value>
@@ -227,7 +227,7 @@
         <Attribute Name="refObj" AttributeDataType="xs:IDREF" RefAttributeType="ObjectReferences@AutomationML_ObjectReferences_AttributeTypeLib/refBaseObj">
           <Value>874d1928-ee52-d911-5f16-4f064ae0b7f3</Value>
         </Attribute>
-        <ExternalInterface Name="FPD_FlowIn" ID="{b721afe0-47a9-4ef9-9372-c6596445450f}" RefBaseClassPath="VDI_FPD_InterfaceClassLib/FPD_FlowIn">
+        <ExternalInterface Name="FPD_FlowIn" ID="b721afe0-47a9-4ef9-9372-c6596445450f" RefBaseClassPath="VDI_FPD_InterfaceClassLib/FPD_FlowIn">
           <Attribute Name="PortCoordinate" AttributeDataType="xs:string" RefAttributeType="OMG_DD@OMG_DD_AttributeTypeLib/DD_Point">
             <Attribute Name="x" AttributeDataType="xs:double"><Value>640</Value></Attribute>
             <Attribute Name="y" AttributeDataType="xs:double"><Value>585</Value></Attribute>
@@ -236,7 +236,7 @@
         <RoleRequirements RefBaseRoleClassPath="VDI_FPD_RoleClassLib/FPD_Product" />
         <RoleRequirements RefBaseRoleClassPath="AutomationMLBaseLibrariesAMLEd22_11_0@AutomationMLBaseRoleClassLib/AutomationMLBaseRole/Product" />
       </InternalElement>
-      <InternalElement Name="Heizmedium ungeregelt" ID="{988e75d7-b2fe-f454-9129-533c33810c87}" RefBaseSystemUnitPath="VDI_FPD_SystemUnitClassLib/FPD_Product">
+      <InternalElement Name="Heizmedium ungeregelt" ID="988e75d7-b2fe-f454-9129-533c33810c87" RefBaseSystemUnitPath="VDI_FPD_SystemUnitClassLib/FPD_Product">
         <Attribute Name="Identification" AttributeDataType="xs:string" RefAttributeType="VDI_FPD_AttributeTypeLib/FPD_Identification">
           <Attribute Name="uniqueIdent" AttributeDataType="xs:string">
             <Value>dd4eb84c-c312-509d-25a0-10a5872a370e</Value>
@@ -266,7 +266,7 @@
         <Attribute Name="refObj" AttributeDataType="xs:IDREF" RefAttributeType="ObjectReferences@AutomationML_ObjectReferences_AttributeTypeLib/refBaseObj">
           <Value>dd4eb84c-c312-509d-25a0-10a5872a370e</Value>
         </Attribute>
-        <ExternalInterface Name="FPD_FlowOut" ID="{f269e20e-7108-4a97-9323-eb4fd57c41b8}" RefBaseClassPath="VDI_FPD_InterfaceClassLib/FPD_FlowOut">
+        <ExternalInterface Name="FPD_FlowOut" ID="f269e20e-7108-4a97-9323-eb4fd57c41b8" RefBaseClassPath="VDI_FPD_InterfaceClassLib/FPD_FlowOut">
           <Attribute Name="PortCoordinate" AttributeDataType="xs:string" RefAttributeType="OMG_DD@OMG_DD_AttributeTypeLib/DD_Point">
             <Attribute Name="x" AttributeDataType="xs:double"><Value>640</Value></Attribute>
             <Attribute Name="y" AttributeDataType="xs:double"><Value>75</Value></Attribute>
@@ -275,7 +275,7 @@
         <RoleRequirements RefBaseRoleClassPath="VDI_FPD_RoleClassLib/FPD_Product" />
         <RoleRequirements RefBaseRoleClassPath="AutomationMLBaseLibrariesAMLEd22_11_0@AutomationMLBaseRoleClassLib/AutomationMLBaseRole/Product" />
       </InternalElement>
-      <InternalElement Name="Druckregelung Detail" ID="{6695a194-f5cd-718b-1983-04371668e17b}" RefBaseSystemUnitPath="VDI_FPD_SystemUnitClassLib/FPD_SystemLimit">
+      <InternalElement Name="Druckregelung Detail" ID="6695a194-f5cd-718b-1983-04371668e17b" RefBaseSystemUnitPath="VDI_FPD_SystemUnitClassLib/FPD_SystemLimit">
         <Attribute Name="Identification" AttributeDataType="xs:string" RefAttributeType="VDI_FPD_AttributeTypeLib/FPD_Identification">
           <Attribute Name="uniqueIdent" AttributeDataType="xs:string" />
           <Attribute Name="longName" AttributeDataType="xs:string" />
@@ -295,20 +295,20 @@
         </Attribute>
         <RoleRequirements RefBaseRoleClassPath="VDI_FPD_RoleClassLib/FPD_SystemLimit" />
       </InternalElement>
-      <InternalLink RefPartnerSideA="{f269e20e-7108-4a97-9323-eb4fd57c41b8}" RefPartnerSideB="{63346981-58c1-4375-8dc1-bdf850d0359c}" Name="Heizmediumungeregelt_to_Druckmessung" ID="{97c35c78-d93e-45fe-0aca-8481973b42ef}" />
-      <InternalLink RefPartnerSideA="{4ec50460-fe9c-49a2-82b4-2961f898a5b3}" RefPartnerSideB="{b721afe0-47a9-4ef9-9372-c6596445450f}" Name="Stellventilbetätigen_to_Heizmediumdruckgeregelt" ID="{b8addb59-3664-a095-2d79-b85edccc60c1}" />
-      <InternalLink RefPartnerSideA="{ca30582d-b182-4c59-9dad-d6b4ac9e1b7a}" RefPartnerSideB="{a0ee2aef-971d-4887-bfef-d12128b41323}" Name="Druckmessung_to_Heizmediumgemessen" ID="{e829487c-9ccf-e1b4-157b-19831e7dfa63}" />
-      <InternalLink RefPartnerSideA="{92ea6f22-6fcb-4cd5-be59-51698fe43616}" RefPartnerSideB="{053a88f8-c2f5-4dc1-a72c-13a0d627b6ad}" Name="Druckmessung_to_Druck-Istwert" ID="{cd6a1e2a-af8d-99d5-346f-4388d518e068}" />
-      <InternalLink RefPartnerSideA="{0ba96d6e-a5c9-4f98-bdaf-d5469a7e70ff}" RefPartnerSideB="{dcb82d36-b3c7-4fd6-9d78-3631c6848b3a}" Name="Heizmediumgemessen_to_Stellventilbetätigen" ID="{c7f118b2-5ed0-727c-a0f0-9295f4c2873b}" />
-      <InternalLink RefPartnerSideA="{e4f4f1dc-0648-4bae-9fe4-34d1785d28ca}" RefPartnerSideB="{6d6fe40e-1fb7-4e6b-b10d-fcb6feeae79f}" Name="Druck-Istwert_to_Stellventilbetätigen" ID="{eeeed95c-b500-e8a1-52fd-eb573dd5fc32}" />
+      <InternalLink RefPartnerSideA="f269e20e-7108-4a97-9323-eb4fd57c41b8" RefPartnerSideB="63346981-58c1-4375-8dc1-bdf850d0359c" Name="Heizmediumungeregelt_to_Druckmessung" ID="97c35c78-d93e-45fe-0aca-8481973b42ef" />
+      <InternalLink RefPartnerSideA="4ec50460-fe9c-49a2-82b4-2961f898a5b3" RefPartnerSideB="b721afe0-47a9-4ef9-9372-c6596445450f" Name="Stellventilbetätigen_to_Heizmediumdruckgeregelt" ID="b8addb59-3664-a095-2d79-b85edccc60c1" />
+      <InternalLink RefPartnerSideA="ca30582d-b182-4c59-9dad-d6b4ac9e1b7a" RefPartnerSideB="a0ee2aef-971d-4887-bfef-d12128b41323" Name="Druckmessung_to_Heizmediumgemessen" ID="e829487c-9ccf-e1b4-157b-19831e7dfa63" />
+      <InternalLink RefPartnerSideA="92ea6f22-6fcb-4cd5-be59-51698fe43616" RefPartnerSideB="053a88f8-c2f5-4dc1-a72c-13a0d627b6ad" Name="Druckmessung_to_Druck-Istwert" ID="cd6a1e2a-af8d-99d5-346f-4388d518e068" />
+      <InternalLink RefPartnerSideA="0ba96d6e-a5c9-4f98-bdaf-d5469a7e70ff" RefPartnerSideB="dcb82d36-b3c7-4fd6-9d78-3631c6848b3a" Name="Heizmediumgemessen_to_Stellventilbetätigen" ID="c7f118b2-5ed0-727c-a0f0-9295f4c2873b" />
+      <InternalLink RefPartnerSideA="e4f4f1dc-0648-4bae-9fe4-34d1785d28ca" RefPartnerSideB="6d6fe40e-1fb7-4e6b-b10d-fcb6feeae79f" Name="Druck-Istwert_to_Stellventilbetätigen" ID="eeeed95c-b500-e8a1-52fd-eb573dd5fc32" />
       <RoleRequirements RefBaseRoleClassPath="VDI_FPD_RoleClassLib/FPD_Process" />
       <RoleRequirements RefBaseRoleClassPath="AutomationMLBaseLibrariesAMLEd22_11_0@AutomationMLBaseRoleClassLib/AutomationMLBaseRole/Structure" />
     </InternalElement>
-    <InternalElement Name="Heizmedium aufbereiten" ID="{6cc81c86-89b8-425c-8c13-2cc7cef3e273}" RefBaseSystemUnitPath="VDI_FPD_SystemUnitClassLib/FPD_Process">
+    <InternalElement Name="Heizmedium aufbereiten" ID="6cc81c86-89b8-425c-8c13-2cc7cef3e273" RefBaseSystemUnitPath="VDI_FPD_SystemUnitClassLib/FPD_Process">
       <Attribute Name="refObj" AttributeDataType="xs:IDREF" RefAttributeType="ObjectReferences@AutomationML_ObjectReferences_AttributeTypeLib/refAbstractObj">
         <Value>0af743ab-f96f-a476-cf50-a5ff03231bb8</Value>
       </Attribute>
-      <InternalElement Name="Heizmedium druckgeregelt" ID="{874d1928-ee52-d911-5f16-4f064ae0b7f3}" RefBaseSystemUnitPath="VDI_FPD_SystemUnitClassLib/FPD_Product">
+      <InternalElement Name="Heizmedium druckgeregelt" ID="874d1928-ee52-d911-5f16-4f064ae0b7f3" RefBaseSystemUnitPath="VDI_FPD_SystemUnitClassLib/FPD_Product">
         <Attribute Name="Identification" AttributeDataType="xs:string" RefAttributeType="VDI_FPD_AttributeTypeLib/FPD_Identification">
           <Attribute Name="uniqueIdent" AttributeDataType="xs:string">
             <Value>874d1928-ee52-d911-5f16-4f064ae0b7f3</Value>
@@ -336,13 +336,13 @@
           <Attribute Name="height" AttributeDataType="xs:double"><Value>50</Value></Attribute>
         </Attribute>
         <Attribute Name="refObj" AttributeDataType="xs:IDREF" RefAttributeType="ObjectReferences@AutomationML_ObjectReferences_AttributeTypeLib/refBaseObj" />
-        <ExternalInterface Name="FPD_FlowOut" ID="{12a6822a-dfc0-456d-bfbe-340d5c50bef3}" RefBaseClassPath="VDI_FPD_InterfaceClassLib/FPD_FlowOut">
+        <ExternalInterface Name="FPD_FlowOut" ID="12a6822a-dfc0-456d-bfbe-340d5c50bef3" RefBaseClassPath="VDI_FPD_InterfaceClassLib/FPD_FlowOut">
           <Attribute Name="PortCoordinate" AttributeDataType="xs:string" RefAttributeType="OMG_DD@OMG_DD_AttributeTypeLib/DD_Point">
             <Attribute Name="x" AttributeDataType="xs:double"><Value>535</Value></Attribute>
             <Attribute Name="y" AttributeDataType="xs:double"><Value>355</Value></Attribute>
           </Attribute>
         </ExternalInterface>
-        <ExternalInterface Name="FPD_FlowIn" ID="{97fba6d6-7cd6-4c51-aff9-11b3dfc94bfc}" RefBaseClassPath="VDI_FPD_InterfaceClassLib/FPD_FlowIn">
+        <ExternalInterface Name="FPD_FlowIn" ID="97fba6d6-7cd6-4c51-aff9-11b3dfc94bfc" RefBaseClassPath="VDI_FPD_InterfaceClassLib/FPD_FlowIn">
           <Attribute Name="PortCoordinate" AttributeDataType="xs:string" RefAttributeType="OMG_DD@OMG_DD_AttributeTypeLib/DD_Point">
             <Attribute Name="x" AttributeDataType="xs:double"><Value>535</Value></Attribute>
             <Attribute Name="y" AttributeDataType="xs:double"><Value>305</Value></Attribute>
@@ -351,7 +351,7 @@
         <RoleRequirements RefBaseRoleClassPath="VDI_FPD_RoleClassLib/FPD_Product" />
         <RoleRequirements RefBaseRoleClassPath="AutomationMLBaseLibrariesAMLEd22_11_0@AutomationMLBaseRoleClassLib/AutomationMLBaseRole/Product" />
       </InternalElement>
-      <InternalElement Name="Temperatur-Sollwert prüfen" ID="{f44249c9-f7f4-2e3b-dbf8-110976a1fb02}" RefBaseSystemUnitPath="VDI_FPD_SystemUnitClassLib/FPD_ProcessOperator">
+      <InternalElement Name="Temperatur-Sollwert prüfen" ID="f44249c9-f7f4-2e3b-dbf8-110976a1fb02" RefBaseSystemUnitPath="VDI_FPD_SystemUnitClassLib/FPD_ProcessOperator">
         <Attribute Name="Identification" AttributeDataType="xs:string" RefAttributeType="VDI_FPD_AttributeTypeLib/FPD_Identification">
           <Attribute Name="uniqueIdent" AttributeDataType="xs:string">
             <Value>f44249c9-f7f4-2e3b-dbf8-110976a1fb02</Value>
@@ -381,13 +381,13 @@
           <Attribute Name="height" AttributeDataType="xs:double"><Value>80</Value></Attribute>
         </Attribute>
         <Attribute Name="refProcess" AttributeDataType="xs:IDREF" RefAttributeType="ObjectReferences@AutomationML_ObjectReferences_AttributeTypeLib/refDetailObj" />
-        <ExternalInterface Name="FPD_FlowOut" ID="{1fd66bdd-59ef-430a-b97b-02bab7b9a24b}" RefBaseClassPath="VDI_FPD_InterfaceClassLib/FPD_FlowOut">
+        <ExternalInterface Name="FPD_FlowOut" ID="1fd66bdd-59ef-430a-b97b-02bab7b9a24b" RefBaseClassPath="VDI_FPD_InterfaceClassLib/FPD_FlowOut">
           <Attribute Name="PortCoordinate" AttributeDataType="xs:string" RefAttributeType="OMG_DD@OMG_DD_AttributeTypeLib/DD_Point">
             <Attribute Name="x" AttributeDataType="xs:double"><Value>535</Value></Attribute>
             <Attribute Name="y" AttributeDataType="xs:double"><Value>495</Value></Attribute>
           </Attribute>
         </ExternalInterface>
-        <ExternalInterface Name="FPD_FlowIn" ID="{8ecb5e8d-c138-4381-b5ec-6762192e1dfd}" RefBaseClassPath="VDI_FPD_InterfaceClassLib/FPD_FlowIn">
+        <ExternalInterface Name="FPD_FlowIn" ID="8ecb5e8d-c138-4381-b5ec-6762192e1dfd" RefBaseClassPath="VDI_FPD_InterfaceClassLib/FPD_FlowIn">
           <Attribute Name="PortCoordinate" AttributeDataType="xs:string" RefAttributeType="OMG_DD@OMG_DD_AttributeTypeLib/DD_Point">
             <Attribute Name="x" AttributeDataType="xs:double"><Value>535</Value></Attribute>
             <Attribute Name="y" AttributeDataType="xs:double"><Value>415</Value></Attribute>
@@ -396,7 +396,7 @@
         <RoleRequirements RefBaseRoleClassPath="VDI_FPD_RoleClassLib/FPD_ProcessOperator" />
         <RoleRequirements RefBaseRoleClassPath="AutomationMLBaseLibrariesAMLEd22_11_0@AutomationMLBaseRoleClassLib/AutomationMLBaseRole/Process" />
       </InternalElement>
-      <InternalElement Name="Druckregelung" ID="{6d37cff1-a715-266d-7750-8ee6e7574a4c}" RefBaseSystemUnitPath="VDI_FPD_SystemUnitClassLib/FPD_ProcessOperator">
+      <InternalElement Name="Druckregelung" ID="6d37cff1-a715-266d-7750-8ee6e7574a4c" RefBaseSystemUnitPath="VDI_FPD_SystemUnitClassLib/FPD_ProcessOperator">
         <Attribute Name="Identification" AttributeDataType="xs:string" RefAttributeType="VDI_FPD_AttributeTypeLib/FPD_Identification">
           <Attribute Name="uniqueIdent" AttributeDataType="xs:string">
             <Value>6d37cff1-a715-266d-7750-8ee6e7574a4c</Value>
@@ -424,15 +424,15 @@
           <Attribute Name="height" AttributeDataType="xs:double"><Value>80</Value></Attribute>
         </Attribute>
         <Attribute Name="refProcess" AttributeDataType="xs:IDREF" RefAttributeType="ObjectReferences@AutomationML_ObjectReferences_AttributeTypeLib/refDetailObj">
-          <Value>{fcebf595-8aa3-4365-a609-970d557ddbb0}</Value>
+          <Value>fcebf595-8aa3-4365-a609-970d557ddbb0</Value>
         </Attribute>
-        <ExternalInterface Name="FPD_FlowOut" ID="{622374be-6d84-4ad0-a010-d080fc9c2fe6}" RefBaseClassPath="VDI_FPD_InterfaceClassLib/FPD_FlowOut">
+        <ExternalInterface Name="FPD_FlowOut" ID="622374be-6d84-4ad0-a010-d080fc9c2fe6" RefBaseClassPath="VDI_FPD_InterfaceClassLib/FPD_FlowOut">
           <Attribute Name="PortCoordinate" AttributeDataType="xs:string" RefAttributeType="OMG_DD@OMG_DD_AttributeTypeLib/DD_Point">
             <Attribute Name="x" AttributeDataType="xs:double"><Value>535</Value></Attribute>
             <Attribute Name="y" AttributeDataType="xs:double"><Value>215</Value></Attribute>
           </Attribute>
         </ExternalInterface>
-        <ExternalInterface Name="FPD_FlowIn" ID="{299e0438-3ed3-4cd3-810e-7d316abaab34}" RefBaseClassPath="VDI_FPD_InterfaceClassLib/FPD_FlowIn">
+        <ExternalInterface Name="FPD_FlowIn" ID="299e0438-3ed3-4cd3-810e-7d316abaab34" RefBaseClassPath="VDI_FPD_InterfaceClassLib/FPD_FlowIn">
           <Attribute Name="PortCoordinate" AttributeDataType="xs:string" RefAttributeType="OMG_DD@OMG_DD_AttributeTypeLib/DD_Point">
             <Attribute Name="x" AttributeDataType="xs:double"><Value>535</Value></Attribute>
             <Attribute Name="y" AttributeDataType="xs:double"><Value>135</Value></Attribute>
@@ -441,7 +441,7 @@
         <RoleRequirements RefBaseRoleClassPath="VDI_FPD_RoleClassLib/FPD_ProcessOperator" />
         <RoleRequirements RefBaseRoleClassPath="AutomationMLBaseLibrariesAMLEd22_11_0@AutomationMLBaseRoleClassLib/AutomationMLBaseRole/Process" />
       </InternalElement>
-      <InternalElement Name="Heizmedium-Ausgang" ID="{97673933-0a1b-495b-91f1-5c963a7c9d9f}" RefBaseSystemUnitPath="VDI_FPD_SystemUnitClassLib/FPD_Product">
+      <InternalElement Name="Heizmedium-Ausgang" ID="97673933-0a1b-495b-91f1-5c963a7c9d9f" RefBaseSystemUnitPath="VDI_FPD_SystemUnitClassLib/FPD_Product">
         <Attribute Name="Identification" AttributeDataType="xs:string" RefAttributeType="VDI_FPD_AttributeTypeLib/FPD_Identification">
           <Attribute Name="uniqueIdent" AttributeDataType="xs:string">
             <Value>13aef4ac-8315-1752-0073-2ee9e9a4a790</Value>
@@ -471,7 +471,7 @@
         <Attribute Name="refObj" AttributeDataType="xs:IDREF" RefAttributeType="ObjectReferences@AutomationML_ObjectReferences_AttributeTypeLib/refBaseObj">
           <Value>13aef4ac-8315-1752-0073-2ee9e9a4a790</Value>
         </Attribute>
-        <ExternalInterface Name="FPD_FlowIn" ID="{51511136-b980-4d0a-917d-58e72b1ac30e}" RefBaseClassPath="VDI_FPD_InterfaceClassLib/FPD_FlowIn">
+        <ExternalInterface Name="FPD_FlowIn" ID="51511136-b980-4d0a-917d-58e72b1ac30e" RefBaseClassPath="VDI_FPD_InterfaceClassLib/FPD_FlowIn">
           <Attribute Name="PortCoordinate" AttributeDataType="xs:string" RefAttributeType="OMG_DD@OMG_DD_AttributeTypeLib/DD_Point">
             <Attribute Name="x" AttributeDataType="xs:double"><Value>535</Value></Attribute>
             <Attribute Name="y" AttributeDataType="xs:double"><Value>585</Value></Attribute>
@@ -480,7 +480,7 @@
         <RoleRequirements RefBaseRoleClassPath="VDI_FPD_RoleClassLib/FPD_Product" />
         <RoleRequirements RefBaseRoleClassPath="AutomationMLBaseLibrariesAMLEd22_11_0@AutomationMLBaseRoleClassLib/AutomationMLBaseRole/Product" />
       </InternalElement>
-      <InternalElement Name="Heizmedium-Eingang" ID="{9a2fde69-ecec-ea50-ae01-0331ada8c449}" RefBaseSystemUnitPath="VDI_FPD_SystemUnitClassLib/FPD_Product">
+      <InternalElement Name="Heizmedium-Eingang" ID="9a2fde69-ecec-ea50-ae01-0331ada8c449" RefBaseSystemUnitPath="VDI_FPD_SystemUnitClassLib/FPD_Product">
         <Attribute Name="Identification" AttributeDataType="xs:string" RefAttributeType="VDI_FPD_AttributeTypeLib/FPD_Identification">
           <Attribute Name="uniqueIdent" AttributeDataType="xs:string">
             <Value>dd4eb84c-c312-509d-25a0-10a5872a370e</Value>
@@ -510,7 +510,7 @@
         <Attribute Name="refObj" AttributeDataType="xs:IDREF" RefAttributeType="ObjectReferences@AutomationML_ObjectReferences_AttributeTypeLib/refBaseObj">
           <Value>dd4eb84c-c312-509d-25a0-10a5872a370e</Value>
         </Attribute>
-        <ExternalInterface Name="FPD_FlowOut" ID="{16d80c65-4787-4ebd-bfcb-1ef1a1689dc2}" RefBaseClassPath="VDI_FPD_InterfaceClassLib/FPD_FlowOut">
+        <ExternalInterface Name="FPD_FlowOut" ID="16d80c65-4787-4ebd-bfcb-1ef1a1689dc2" RefBaseClassPath="VDI_FPD_InterfaceClassLib/FPD_FlowOut">
           <Attribute Name="PortCoordinate" AttributeDataType="xs:string" RefAttributeType="OMG_DD@OMG_DD_AttributeTypeLib/DD_Point">
             <Attribute Name="x" AttributeDataType="xs:double"><Value>535</Value></Attribute>
             <Attribute Name="y" AttributeDataType="xs:double"><Value>75</Value></Attribute>
@@ -519,7 +519,7 @@
         <RoleRequirements RefBaseRoleClassPath="VDI_FPD_RoleClassLib/FPD_Product" />
         <RoleRequirements RefBaseRoleClassPath="AutomationMLBaseLibrariesAMLEd22_11_0@AutomationMLBaseRoleClassLib/AutomationMLBaseRole/Product" />
       </InternalElement>
-      <InternalElement Name="Heizmedium aufbereiten Detail" ID="{bff79b5d-d0b4-f7b9-674a-7a7a9904613b}" RefBaseSystemUnitPath="VDI_FPD_SystemUnitClassLib/FPD_SystemLimit">
+      <InternalElement Name="Heizmedium aufbereiten Detail" ID="bff79b5d-d0b4-f7b9-674a-7a7a9904613b" RefBaseSystemUnitPath="VDI_FPD_SystemUnitClassLib/FPD_SystemLimit">
         <Attribute Name="Identification" AttributeDataType="xs:string" RefAttributeType="VDI_FPD_AttributeTypeLib/FPD_Identification">
           <Attribute Name="uniqueIdent" AttributeDataType="xs:string" />
           <Attribute Name="longName" AttributeDataType="xs:string" />
@@ -539,18 +539,18 @@
         </Attribute>
         <RoleRequirements RefBaseRoleClassPath="VDI_FPD_RoleClassLib/FPD_SystemLimit" />
       </InternalElement>
-      <InternalLink RefPartnerSideA="{16d80c65-4787-4ebd-bfcb-1ef1a1689dc2}" RefPartnerSideB="{299e0438-3ed3-4cd3-810e-7d316abaab34}" Name="Heizmedium-Eingang_to_Druckregelung" ID="{10f10229-361d-84da-4217-c54ee7cd7fa5}" />
-      <InternalLink RefPartnerSideA="{1fd66bdd-59ef-430a-b97b-02bab7b9a24b}" RefPartnerSideB="{51511136-b980-4d0a-917d-58e72b1ac30e}" Name="Temperatur-Sollwertprüfen_to_Heizmedium-Ausgang" ID="{82ba0e13-2999-f55f-5132-02ea7c919d48}" />
-      <InternalLink RefPartnerSideA="{622374be-6d84-4ad0-a010-d080fc9c2fe6}" RefPartnerSideB="{97fba6d6-7cd6-4c51-aff9-11b3dfc94bfc}" Name="Druckregelung_to_Heizmediumdruckgeregelt" ID="{4cc37254-334f-276f-ac17-6b70625fe400}" />
-      <InternalLink RefPartnerSideA="{12a6822a-dfc0-456d-bfbe-340d5c50bef3}" RefPartnerSideB="{8ecb5e8d-c138-4381-b5ec-6762192e1dfd}" Name="Heizmediumdruckgeregelt_to_Temperatur-Sollwertprüfen" ID="{f275d1a6-0a24-3453-c61c-3d5cce824a7b}" />
+      <InternalLink RefPartnerSideA="16d80c65-4787-4ebd-bfcb-1ef1a1689dc2" RefPartnerSideB="299e0438-3ed3-4cd3-810e-7d316abaab34" Name="Heizmedium-Eingang_to_Druckregelung" ID="10f10229-361d-84da-4217-c54ee7cd7fa5" />
+      <InternalLink RefPartnerSideA="1fd66bdd-59ef-430a-b97b-02bab7b9a24b" RefPartnerSideB="51511136-b980-4d0a-917d-58e72b1ac30e" Name="Temperatur-Sollwertprüfen_to_Heizmedium-Ausgang" ID="82ba0e13-2999-f55f-5132-02ea7c919d48" />
+      <InternalLink RefPartnerSideA="622374be-6d84-4ad0-a010-d080fc9c2fe6" RefPartnerSideB="97fba6d6-7cd6-4c51-aff9-11b3dfc94bfc" Name="Druckregelung_to_Heizmediumdruckgeregelt" ID="4cc37254-334f-276f-ac17-6b70625fe400" />
+      <InternalLink RefPartnerSideA="12a6822a-dfc0-456d-bfbe-340d5c50bef3" RefPartnerSideB="8ecb5e8d-c138-4381-b5ec-6762192e1dfd" Name="Heizmediumdruckgeregelt_to_Temperatur-Sollwertprüfen" ID="f275d1a6-0a24-3453-c61c-3d5cce824a7b" />
       <RoleRequirements RefBaseRoleClassPath="VDI_FPD_RoleClassLib/FPD_Process" />
       <RoleRequirements RefBaseRoleClassPath="AutomationMLBaseLibrariesAMLEd22_11_0@AutomationMLBaseRoleClassLib/AutomationMLBaseRole/Structure" />
     </InternalElement>
-    <InternalElement Name="Wärmeübertragen" ID="{154f3a52-e24f-4336-9ff5-1324032763f8}" RefBaseSystemUnitPath="VDI_FPD_SystemUnitClassLib/FPD_Process">
+    <InternalElement Name="Wärmeübertragen" ID="154f3a52-e24f-4336-9ff5-1324032763f8" RefBaseSystemUnitPath="VDI_FPD_SystemUnitClassLib/FPD_Process">
       <Attribute Name="refObj" AttributeDataType="xs:IDREF" RefAttributeType="ObjectReferences@AutomationML_ObjectReferences_AttributeTypeLib/refAbstractObj">
         <Value>ab7eea01-4aca-f679-ace3-4933ae99838a</Value>
       </Attribute>
-      <InternalElement Name="Heizmedium-Ausgang" ID="{13aef4ac-8315-1752-0073-2ee9e9a4a790}" RefBaseSystemUnitPath="VDI_FPD_SystemUnitClassLib/FPD_Product">
+      <InternalElement Name="Heizmedium-Ausgang" ID="13aef4ac-8315-1752-0073-2ee9e9a4a790" RefBaseSystemUnitPath="VDI_FPD_SystemUnitClassLib/FPD_Product">
         <Attribute Name="Identification" AttributeDataType="xs:string" RefAttributeType="VDI_FPD_AttributeTypeLib/FPD_Identification">
           <Attribute Name="uniqueIdent" AttributeDataType="xs:string">
             <Value>13aef4ac-8315-1752-0073-2ee9e9a4a790</Value>
@@ -578,13 +578,13 @@
           <Attribute Name="height" AttributeDataType="xs:double"><Value>50</Value></Attribute>
         </Attribute>
         <Attribute Name="refObj" AttributeDataType="xs:IDREF" RefAttributeType="ObjectReferences@AutomationML_ObjectReferences_AttributeTypeLib/refBaseObj" />
-        <ExternalInterface Name="FPD_FlowOut" ID="{d1dc8876-8e87-4f9a-ac67-d651feac5d10}" RefBaseClassPath="VDI_FPD_InterfaceClassLib/FPD_FlowOut">
+        <ExternalInterface Name="FPD_FlowOut" ID="d1dc8876-8e87-4f9a-ac67-d651feac5d10" RefBaseClassPath="VDI_FPD_InterfaceClassLib/FPD_FlowOut">
           <Attribute Name="PortCoordinate" AttributeDataType="xs:string" RefAttributeType="OMG_DD@OMG_DD_AttributeTypeLib/DD_Point">
             <Attribute Name="x" AttributeDataType="xs:double"><Value>745</Value></Attribute>
             <Attribute Name="y" AttributeDataType="xs:double"><Value>355</Value></Attribute>
           </Attribute><Attribute Name="Waypoint_1" AttributeDataType="xs:string" RefAttributeType="OMG_DD@OMG_DD_AttributeTypeLib/DD_Waypoint"><Attribute Name="position" AttributeDataType="xs:string" RefAttributeType="OMG_DD@OMG_DD_AttributeTypeLib/DD_Point"><Attribute Name="x" AttributeDataType="xs:double"><Value>745</Value></Attribute><Attribute Name="y" AttributeDataType="xs:double"><Value>385</Value></Attribute></Attribute></Attribute><Attribute Name="Waypoint_2" AttributeDataType="xs:string" RefAttributeType="OMG_DD@OMG_DD_AttributeTypeLib/DD_Waypoint"><Attribute Name="position" AttributeDataType="xs:string" RefAttributeType="OMG_DD@OMG_DD_AttributeTypeLib/DD_Point"><Attribute Name="x" AttributeDataType="xs:double"><Value>652.5</Value></Attribute><Attribute Name="y" AttributeDataType="xs:double"><Value>385</Value></Attribute></Attribute></Attribute>
         </ExternalInterface>
-        <ExternalInterface Name="FPD_FlowIn" ID="{51826072-ff93-4851-a810-b749ea093253}" RefBaseClassPath="VDI_FPD_InterfaceClassLib/FPD_FlowIn">
+        <ExternalInterface Name="FPD_FlowIn" ID="51826072-ff93-4851-a810-b749ea093253" RefBaseClassPath="VDI_FPD_InterfaceClassLib/FPD_FlowIn">
           <Attribute Name="PortCoordinate" AttributeDataType="xs:string" RefAttributeType="OMG_DD@OMG_DD_AttributeTypeLib/DD_Point">
             <Attribute Name="x" AttributeDataType="xs:double"><Value>745</Value></Attribute>
             <Attribute Name="y" AttributeDataType="xs:double"><Value>305</Value></Attribute>
@@ -593,7 +593,7 @@
         <RoleRequirements RefBaseRoleClassPath="VDI_FPD_RoleClassLib/FPD_Product" />
         <RoleRequirements RefBaseRoleClassPath="AutomationMLBaseLibrariesAMLEd22_11_0@AutomationMLBaseRoleClassLib/AutomationMLBaseRole/Product" />
       </InternalElement>
-      <InternalElement Name="Plattenwärmeübertragung" ID="{ab489182-d5a0-7fed-4460-fd600360882c}" RefBaseSystemUnitPath="VDI_FPD_SystemUnitClassLib/FPD_ProcessOperator">
+      <InternalElement Name="Plattenwärmeübertragung" ID="ab489182-d5a0-7fed-4460-fd600360882c" RefBaseSystemUnitPath="VDI_FPD_SystemUnitClassLib/FPD_ProcessOperator">
         <Attribute Name="Identification" AttributeDataType="xs:string" RefAttributeType="VDI_FPD_AttributeTypeLib/FPD_Identification">
           <Attribute Name="uniqueIdent" AttributeDataType="xs:string">
             <Value>ab489182-d5a0-7fed-4460-fd600360882c</Value>
@@ -624,35 +624,35 @@
           <Attribute Name="height" AttributeDataType="xs:double"><Value>80</Value></Attribute>
         </Attribute>
         <Attribute Name="refProcess" AttributeDataType="xs:IDREF" RefAttributeType="ObjectReferences@AutomationML_ObjectReferences_AttributeTypeLib/refDetailObj" />
-        <ExternalInterface Name="FPD_FlowOut" ID="{83545526-785b-4599-9759-32bb4c6b72b9}" RefBaseClassPath="VDI_FPD_InterfaceClassLib/FPD_FlowOut">
+        <ExternalInterface Name="FPD_FlowOut" ID="83545526-785b-4599-9759-32bb4c6b72b9" RefBaseClassPath="VDI_FPD_InterfaceClassLib/FPD_FlowOut">
           <Attribute Name="PortCoordinate" AttributeDataType="xs:string" RefAttributeType="OMG_DD@OMG_DD_AttributeTypeLib/DD_Point">
             <Attribute Name="x" AttributeDataType="xs:double"><Value>652.5</Value></Attribute>
             <Attribute Name="y" AttributeDataType="xs:double"><Value>495</Value></Attribute>
           </Attribute><Attribute Name="Waypoint_1" AttributeDataType="xs:string" RefAttributeType="OMG_DD@OMG_DD_AttributeTypeLib/DD_Waypoint"><Attribute Name="position" AttributeDataType="xs:string" RefAttributeType="OMG_DD@OMG_DD_AttributeTypeLib/DD_Point"><Attribute Name="x" AttributeDataType="xs:double"><Value>652.5</Value></Attribute><Attribute Name="y" AttributeDataType="xs:double"><Value>525</Value></Attribute></Attribute></Attribute><Attribute Name="Waypoint_2" AttributeDataType="xs:string" RefAttributeType="OMG_DD@OMG_DD_AttributeTypeLib/DD_Waypoint"><Attribute Name="position" AttributeDataType="xs:string" RefAttributeType="OMG_DD@OMG_DD_AttributeTypeLib/DD_Point"><Attribute Name="x" AttributeDataType="xs:double"><Value>757.5</Value></Attribute><Attribute Name="y" AttributeDataType="xs:double"><Value>525</Value></Attribute></Attribute></Attribute>
         </ExternalInterface>
-        <ExternalInterface Name="FPD_FlowOut_2" ID="{2ed613f0-fb49-4b58-b278-8619d4cc3776}" RefBaseClassPath="VDI_FPD_InterfaceClassLib/FPD_FlowOut">
+        <ExternalInterface Name="FPD_FlowOut_2" ID="2ed613f0-fb49-4b58-b278-8619d4cc3776" RefBaseClassPath="VDI_FPD_InterfaceClassLib/FPD_FlowOut">
           <Attribute Name="PortCoordinate" AttributeDataType="xs:string" RefAttributeType="OMG_DD@OMG_DD_AttributeTypeLib/DD_Point">
             <Attribute Name="x" AttributeDataType="xs:double"><Value>652.5</Value></Attribute>
             <Attribute Name="y" AttributeDataType="xs:double"><Value>495</Value></Attribute>
           </Attribute><Attribute Name="Waypoint_1" AttributeDataType="xs:string" RefAttributeType="OMG_DD@OMG_DD_AttributeTypeLib/DD_Waypoint"><Attribute Name="position" AttributeDataType="xs:string" RefAttributeType="OMG_DD@OMG_DD_AttributeTypeLib/DD_Point"><Attribute Name="x" AttributeDataType="xs:double"><Value>652.5</Value></Attribute><Attribute Name="y" AttributeDataType="xs:double"><Value>525</Value></Attribute></Attribute></Attribute><Attribute Name="Waypoint_2" AttributeDataType="xs:string" RefAttributeType="OMG_DD@OMG_DD_AttributeTypeLib/DD_Waypoint"><Attribute Name="position" AttributeDataType="xs:string" RefAttributeType="OMG_DD@OMG_DD_AttributeTypeLib/DD_Point"><Attribute Name="x" AttributeDataType="xs:double"><Value>547.5</Value></Attribute><Attribute Name="y" AttributeDataType="xs:double"><Value>525</Value></Attribute></Attribute></Attribute>
         </ExternalInterface>
-        <ExternalInterface Name="FPD_FlowIn" ID="{3d04bdf3-0681-423d-9421-6e74f2264842}" RefBaseClassPath="VDI_FPD_InterfaceClassLib/FPD_FlowIn">
+        <ExternalInterface Name="FPD_FlowIn" ID="3d04bdf3-0681-423d-9421-6e74f2264842" RefBaseClassPath="VDI_FPD_InterfaceClassLib/FPD_FlowIn">
           <Attribute Name="PortCoordinate" AttributeDataType="xs:string" RefAttributeType="OMG_DD@OMG_DD_AttributeTypeLib/DD_Point">
             <Attribute Name="x" AttributeDataType="xs:double"><Value>652.5</Value></Attribute>
             <Attribute Name="y" AttributeDataType="xs:double"><Value>415</Value></Attribute>
           </Attribute>
         </ExternalInterface>
-        <ExternalInterface Name="FPD_FlowIn_2" ID="{03a11547-e234-4a3e-95fb-0e7a52700d39}" RefBaseClassPath="VDI_FPD_InterfaceClassLib/FPD_FlowIn">
+        <ExternalInterface Name="FPD_FlowIn_2" ID="03a11547-e234-4a3e-95fb-0e7a52700d39" RefBaseClassPath="VDI_FPD_InterfaceClassLib/FPD_FlowIn">
           <Attribute Name="PortCoordinate" AttributeDataType="xs:string" RefAttributeType="OMG_DD@OMG_DD_AttributeTypeLib/DD_Point">
             <Attribute Name="x" AttributeDataType="xs:double"><Value>652.5</Value></Attribute>
             <Attribute Name="y" AttributeDataType="xs:double"><Value>415</Value></Attribute>
           </Attribute>
         </ExternalInterface>
-        <InternalLink RefPartnerSideA="{83545526-785b-4599-9759-32bb4c6b72b9}" RefPartnerSideB="2620c8cd-6ba7-42df-82fc-da8ab764d4b4" Name="PlatteToTempSensor" />
+        <InternalLink RefPartnerSideA="83545526-785b-4599-9759-32bb4c6b72b9" RefPartnerSideB="2620c8cd-6ba7-42df-82fc-da8ab764d4b4" Name="PlatteToTempSensor" />
         <RoleRequirements RefBaseRoleClassPath="VDI_FPD_RoleClassLib/FPD_ProcessOperator" />
         <RoleRequirements RefBaseRoleClassPath="AutomationMLBaseLibrariesAMLEd22_11_0@AutomationMLBaseRoleClassLib/AutomationMLBaseRole/Process" />
       </InternalElement>
-      <InternalElement Name="Heizmedium aufbereiten" ID="{0af743ab-f96f-a476-cf50-a5ff03231bb8}" RefBaseSystemUnitPath="VDI_FPD_SystemUnitClassLib/FPD_ProcessOperator">
+      <InternalElement Name="Heizmedium aufbereiten" ID="0af743ab-f96f-a476-cf50-a5ff03231bb8" RefBaseSystemUnitPath="VDI_FPD_SystemUnitClassLib/FPD_ProcessOperator">
         <Attribute Name="Identification" AttributeDataType="xs:string" RefAttributeType="VDI_FPD_AttributeTypeLib/FPD_Identification">
           <Attribute Name="uniqueIdent" AttributeDataType="xs:string">
             <Value>0af743ab-f96f-a476-cf50-a5ff03231bb8</Value>
@@ -680,15 +680,15 @@
           <Attribute Name="height" AttributeDataType="xs:double"><Value>80</Value></Attribute>
         </Attribute>
         <Attribute Name="refProcess" AttributeDataType="xs:IDREF" RefAttributeType="ObjectReferences@AutomationML_ObjectReferences_AttributeTypeLib/refDetailObj">
-          <Value>{6cc81c86-89b8-425c-8c13-2cc7cef3e273}</Value>
+          <Value>6cc81c86-89b8-425c-8c13-2cc7cef3e273</Value>
         </Attribute>
-        <ExternalInterface Name="FPD_FlowOut" ID="{a4097925-be17-4a56-ae71-bd4c59993943}" RefBaseClassPath="VDI_FPD_InterfaceClassLib/FPD_FlowOut">
+        <ExternalInterface Name="FPD_FlowOut" ID="a4097925-be17-4a56-ae71-bd4c59993943" RefBaseClassPath="VDI_FPD_InterfaceClassLib/FPD_FlowOut">
           <Attribute Name="PortCoordinate" AttributeDataType="xs:string" RefAttributeType="OMG_DD@OMG_DD_AttributeTypeLib/DD_Point">
             <Attribute Name="x" AttributeDataType="xs:double"><Value>745</Value></Attribute>
             <Attribute Name="y" AttributeDataType="xs:double"><Value>215</Value></Attribute>
           </Attribute>
         </ExternalInterface>
-        <ExternalInterface Name="FPD_FlowIn" ID="{33f4ffd3-c1a2-4c90-833f-d823a43d05ad}" RefBaseClassPath="VDI_FPD_InterfaceClassLib/FPD_FlowIn">
+        <ExternalInterface Name="FPD_FlowIn" ID="33f4ffd3-c1a2-4c90-833f-d823a43d05ad" RefBaseClassPath="VDI_FPD_InterfaceClassLib/FPD_FlowIn">
           <Attribute Name="PortCoordinate" AttributeDataType="xs:string" RefAttributeType="OMG_DD@OMG_DD_AttributeTypeLib/DD_Point">
             <Attribute Name="x" AttributeDataType="xs:double"><Value>745</Value></Attribute>
             <Attribute Name="y" AttributeDataType="xs:double"><Value>135</Value></Attribute>
@@ -697,7 +697,7 @@
         <RoleRequirements RefBaseRoleClassPath="VDI_FPD_RoleClassLib/FPD_ProcessOperator" />
         <RoleRequirements RefBaseRoleClassPath="AutomationMLBaseLibrariesAMLEd22_11_0@AutomationMLBaseRoleClassLib/AutomationMLBaseRole/Process" />
       </InternalElement>
-      <InternalElement Name="Austritt Heiß (abgekühlt)" ID="{c3793545-fadd-b253-9bbe-75a018cde3db}" RefBaseSystemUnitPath="VDI_FPD_SystemUnitClassLib/FPD_Product">
+      <InternalElement Name="Austritt Heiß (abgekühlt)" ID="c3793545-fadd-b253-9bbe-75a018cde3db" RefBaseSystemUnitPath="VDI_FPD_SystemUnitClassLib/FPD_Product">
         <Attribute Name="Identification" AttributeDataType="xs:string" RefAttributeType="VDI_FPD_AttributeTypeLib/FPD_Identification">
           <Attribute Name="uniqueIdent" AttributeDataType="xs:string">
             <Value>8891b025-4d01-3179-be62-74c48ee6c819</Value>
@@ -727,7 +727,7 @@
         <Attribute Name="refObj" AttributeDataType="xs:IDREF" RefAttributeType="ObjectReferences@AutomationML_ObjectReferences_AttributeTypeLib/refBaseObj">
           <Value>8891b025-4d01-3179-be62-74c48ee6c819</Value>
         </Attribute>
-        <ExternalInterface Name="FPD_FlowIn" ID="{ab6e6214-6332-42b2-abe7-d66b48ec8c67}" RefBaseClassPath="VDI_FPD_InterfaceClassLib/FPD_FlowIn">
+        <ExternalInterface Name="FPD_FlowIn" ID="ab6e6214-6332-42b2-abe7-d66b48ec8c67" RefBaseClassPath="VDI_FPD_InterfaceClassLib/FPD_FlowIn">
           <Attribute Name="PortCoordinate" AttributeDataType="xs:string" RefAttributeType="OMG_DD@OMG_DD_AttributeTypeLib/DD_Point">
             <Attribute Name="x" AttributeDataType="xs:double"><Value>547.5</Value></Attribute>
             <Attribute Name="y" AttributeDataType="xs:double"><Value>585</Value></Attribute>
@@ -736,7 +736,7 @@
         <RoleRequirements RefBaseRoleClassPath="VDI_FPD_RoleClassLib/FPD_Product" />
         <RoleRequirements RefBaseRoleClassPath="AutomationMLBaseLibrariesAMLEd22_11_0@AutomationMLBaseRoleClassLib/AutomationMLBaseRole/Product" />
       </InternalElement>
-      <InternalElement Name="Austritt Kalt (erwärmt)" ID="{9dfa9a2d-99c6-e653-af17-62b86a4da0ca}" RefBaseSystemUnitPath="VDI_FPD_SystemUnitClassLib/FPD_Product">
+      <InternalElement Name="Austritt Kalt (erwärmt)" ID="9dfa9a2d-99c6-e653-af17-62b86a4da0ca" RefBaseSystemUnitPath="VDI_FPD_SystemUnitClassLib/FPD_Product">
         <Attribute Name="Identification" AttributeDataType="xs:string" RefAttributeType="VDI_FPD_AttributeTypeLib/FPD_Identification">
           <Attribute Name="uniqueIdent" AttributeDataType="xs:string">
             <Value>0484884e-5dee-9bb0-043e-10c87ce2ea13</Value>
@@ -766,7 +766,7 @@
         <Attribute Name="refObj" AttributeDataType="xs:IDREF" RefAttributeType="ObjectReferences@AutomationML_ObjectReferences_AttributeTypeLib/refBaseObj">
           <Value>0484884e-5dee-9bb0-043e-10c87ce2ea13</Value>
         </Attribute>
-        <ExternalInterface Name="FPD_FlowIn" ID="{13277db8-313c-4b08-aa4b-9aaee4560ba8}" RefBaseClassPath="VDI_FPD_InterfaceClassLib/FPD_FlowIn">
+        <ExternalInterface Name="FPD_FlowIn" ID="13277db8-313c-4b08-aa4b-9aaee4560ba8" RefBaseClassPath="VDI_FPD_InterfaceClassLib/FPD_FlowIn">
           <Attribute Name="PortCoordinate" AttributeDataType="xs:string" RefAttributeType="OMG_DD@OMG_DD_AttributeTypeLib/DD_Point">
             <Attribute Name="x" AttributeDataType="xs:double"><Value>757.5</Value></Attribute>
             <Attribute Name="y" AttributeDataType="xs:double"><Value>585</Value></Attribute>
@@ -775,7 +775,7 @@
         <RoleRequirements RefBaseRoleClassPath="VDI_FPD_RoleClassLib/FPD_Product" />
         <RoleRequirements RefBaseRoleClassPath="AutomationMLBaseLibrariesAMLEd22_11_0@AutomationMLBaseRoleClassLib/AutomationMLBaseRole/Product" />
       </InternalElement>
-      <InternalElement Name="Eintritt Kalt" ID="{c2e3b0b4-d363-2756-90d3-9a37cb9c8be6}" RefBaseSystemUnitPath="VDI_FPD_SystemUnitClassLib/FPD_Product">
+      <InternalElement Name="Eintritt Kalt" ID="c2e3b0b4-d363-2756-90d3-9a37cb9c8be6" RefBaseSystemUnitPath="VDI_FPD_SystemUnitClassLib/FPD_Product">
         <Attribute Name="Identification" AttributeDataType="xs:string" RefAttributeType="VDI_FPD_AttributeTypeLib/FPD_Identification">
           <Attribute Name="uniqueIdent" AttributeDataType="xs:string">
             <Value>6a4e4dc8-adc7-3c6e-4e01-95c95e9571d5</Value>
@@ -805,7 +805,7 @@
         <Attribute Name="refObj" AttributeDataType="xs:IDREF" RefAttributeType="ObjectReferences@AutomationML_ObjectReferences_AttributeTypeLib/refBaseObj">
           <Value>6a4e4dc8-adc7-3c6e-4e01-95c95e9571d5</Value>
         </Attribute>
-        <ExternalInterface Name="FPD_FlowOut" ID="{5f647e7c-3d06-4973-ba30-1f9943582ffc}" RefBaseClassPath="VDI_FPD_InterfaceClassLib/FPD_FlowOut">
+        <ExternalInterface Name="FPD_FlowOut" ID="5f647e7c-3d06-4973-ba30-1f9943582ffc" RefBaseClassPath="VDI_FPD_InterfaceClassLib/FPD_FlowOut">
           <Attribute Name="PortCoordinate" AttributeDataType="xs:string" RefAttributeType="OMG_DD@OMG_DD_AttributeTypeLib/DD_Point">
             <Attribute Name="x" AttributeDataType="xs:double"><Value>535</Value></Attribute>
             <Attribute Name="y" AttributeDataType="xs:double"><Value>75</Value></Attribute>
@@ -814,7 +814,7 @@
         <RoleRequirements RefBaseRoleClassPath="VDI_FPD_RoleClassLib/FPD_Product" />
         <RoleRequirements RefBaseRoleClassPath="AutomationMLBaseLibrariesAMLEd22_11_0@AutomationMLBaseRoleClassLib/AutomationMLBaseRole/Product" />
       </InternalElement>
-      <InternalElement Name="Eintritt Heiß" ID="{7e2b2954-bd0f-b85a-bbd6-f87f56cbcb33}" RefBaseSystemUnitPath="VDI_FPD_SystemUnitClassLib/FPD_Product">
+      <InternalElement Name="Eintritt Heiß" ID="7e2b2954-bd0f-b85a-bbd6-f87f56cbcb33" RefBaseSystemUnitPath="VDI_FPD_SystemUnitClassLib/FPD_Product">
         <Attribute Name="Identification" AttributeDataType="xs:string" RefAttributeType="VDI_FPD_AttributeTypeLib/FPD_Identification">
           <Attribute Name="uniqueIdent" AttributeDataType="xs:string">
             <Value>dd4eb84c-c312-509d-25a0-10a5872a370e</Value>
@@ -844,7 +844,7 @@
         <Attribute Name="refObj" AttributeDataType="xs:IDREF" RefAttributeType="ObjectReferences@AutomationML_ObjectReferences_AttributeTypeLib/refBaseObj">
           <Value>dd4eb84c-c312-509d-25a0-10a5872a370e</Value>
         </Attribute>
-        <ExternalInterface Name="FPD_FlowOut" ID="{a0fc550c-5236-4811-88aa-360d7e8e2373}" RefBaseClassPath="VDI_FPD_InterfaceClassLib/FPD_FlowOut">
+        <ExternalInterface Name="FPD_FlowOut" ID="a0fc550c-5236-4811-88aa-360d7e8e2373" RefBaseClassPath="VDI_FPD_InterfaceClassLib/FPD_FlowOut">
           <Attribute Name="PortCoordinate" AttributeDataType="xs:string" RefAttributeType="OMG_DD@OMG_DD_AttributeTypeLib/DD_Point">
             <Attribute Name="x" AttributeDataType="xs:double"><Value>745</Value></Attribute>
             <Attribute Name="y" AttributeDataType="xs:double"><Value>75</Value></Attribute>
@@ -853,7 +853,7 @@
         <RoleRequirements RefBaseRoleClassPath="VDI_FPD_RoleClassLib/FPD_Product" />
         <RoleRequirements RefBaseRoleClassPath="AutomationMLBaseLibrariesAMLEd22_11_0@AutomationMLBaseRoleClassLib/AutomationMLBaseRole/Product" />
       </InternalElement>
-      <InternalElement Name="Wärmeübertragen Detail" ID="{09a1afc1-79d3-a4be-97ec-965af1a3fb00}" RefBaseSystemUnitPath="VDI_FPD_SystemUnitClassLib/FPD_SystemLimit">
+      <InternalElement Name="Wärmeübertragen Detail" ID="09a1afc1-79d3-a4be-97ec-965af1a3fb00" RefBaseSystemUnitPath="VDI_FPD_SystemUnitClassLib/FPD_SystemLimit">
         <Attribute Name="Identification" AttributeDataType="xs:string" RefAttributeType="VDI_FPD_AttributeTypeLib/FPD_Identification">
           <Attribute Name="uniqueIdent" AttributeDataType="xs:string" />
           <Attribute Name="longName" AttributeDataType="xs:string" />
@@ -873,18 +873,18 @@
         </Attribute>
         <RoleRequirements RefBaseRoleClassPath="VDI_FPD_RoleClassLib/FPD_SystemLimit" />
       </InternalElement>
-      <InternalLink RefPartnerSideA="{a0fc550c-5236-4811-88aa-360d7e8e2373}" RefPartnerSideB="{33f4ffd3-c1a2-4c90-833f-d823a43d05ad}" Name="EintrittHeiß_to_Heizmediumaufbereiten" ID="{885f86f9-fb3e-7fe6-5dd4-753f0acc1449}" />
-      <InternalLink RefPartnerSideA="{5f647e7c-3d06-4973-ba30-1f9943582ffc}" RefPartnerSideB="{03a11547-e234-4a3e-95fb-0e7a52700d39}" Name="EintrittKalt_to_Plattenwärmeübertragung" ID="{7226b409-e9b5-1dd1-3cca-6084693b25ab}" />
-      <InternalLink RefPartnerSideA="{83545526-785b-4599-9759-32bb4c6b72b9}" RefPartnerSideB="{13277db8-313c-4b08-aa4b-9aaee4560ba8}" Name="Plattenwärmeübertragung_to_AustrittKalt(erwärmt)" ID="{ad9293b9-5742-831d-6ac8-959d9ef24129}" />
-      <InternalLink RefPartnerSideA="{2ed613f0-fb49-4b58-b278-8619d4cc3776}" RefPartnerSideB="{ab6e6214-6332-42b2-abe7-d66b48ec8c67}" Name="Plattenwärmeübertragung_to_AustrittHeiß(abgekühlt)" ID="{228e937b-dd43-45a9-728d-85678061d536}" />
-      <InternalLink RefPartnerSideA="{a4097925-be17-4a56-ae71-bd4c59993943}" RefPartnerSideB="{51826072-ff93-4851-a810-b749ea093253}" Name="Heizmediumaufbereiten_to_Heizmedium-Ausgang" ID="{72eb72dd-72aa-0f7a-3ff5-335c3a15233c}" />
-      <InternalLink RefPartnerSideA="{d1dc8876-8e87-4f9a-ac67-d651feac5d10}" RefPartnerSideB="{3d04bdf3-0681-423d-9421-6e74f2264842}" Name="Heizmedium-Ausgang_to_Plattenwärmeübertragung" ID="{5d0e208d-a611-492a-0c80-d5b2e54ce571}" />
+      <InternalLink RefPartnerSideA="a0fc550c-5236-4811-88aa-360d7e8e2373" RefPartnerSideB="33f4ffd3-c1a2-4c90-833f-d823a43d05ad" Name="EintrittHeiß_to_Heizmediumaufbereiten" ID="885f86f9-fb3e-7fe6-5dd4-753f0acc1449" />
+      <InternalLink RefPartnerSideA="5f647e7c-3d06-4973-ba30-1f9943582ffc" RefPartnerSideB="03a11547-e234-4a3e-95fb-0e7a52700d39" Name="EintrittKalt_to_Plattenwärmeübertragung" ID="7226b409-e9b5-1dd1-3cca-6084693b25ab" />
+      <InternalLink RefPartnerSideA="83545526-785b-4599-9759-32bb4c6b72b9" RefPartnerSideB="13277db8-313c-4b08-aa4b-9aaee4560ba8" Name="Plattenwärmeübertragung_to_AustrittKalt(erwärmt)" ID="ad9293b9-5742-831d-6ac8-959d9ef24129" />
+      <InternalLink RefPartnerSideA="2ed613f0-fb49-4b58-b278-8619d4cc3776" RefPartnerSideB="ab6e6214-6332-42b2-abe7-d66b48ec8c67" Name="Plattenwärmeübertragung_to_AustrittHeiß(abgekühlt)" ID="228e937b-dd43-45a9-728d-85678061d536" />
+      <InternalLink RefPartnerSideA="a4097925-be17-4a56-ae71-bd4c59993943" RefPartnerSideB="51826072-ff93-4851-a810-b749ea093253" Name="Heizmediumaufbereiten_to_Heizmedium-Ausgang" ID="72eb72dd-72aa-0f7a-3ff5-335c3a15233c" />
+      <InternalLink RefPartnerSideA="d1dc8876-8e87-4f9a-ac67-d651feac5d10" RefPartnerSideB="3d04bdf3-0681-423d-9421-6e74f2264842" Name="Heizmedium-Ausgang_to_Plattenwärmeübertragung" ID="5d0e208d-a611-492a-0c80-d5b2e54ce571" />
       <RoleRequirements RefBaseRoleClassPath="VDI_FPD_RoleClassLib/FPD_Process" />
       <RoleRequirements RefBaseRoleClassPath="AutomationMLBaseLibrariesAMLEd22_11_0@AutomationMLBaseRoleClassLib/AutomationMLBaseRole/Structure" />
     </InternalElement>
-    <InternalElement Name="Wärmetauschen" ID="{ea22a5e4-2767-4a47-8c85-958730f188df}" RefBaseSystemUnitPath="VDI_FPD_SystemUnitClassLib/FPD_Process">
+    <InternalElement Name="Wärmetauschen" ID="ea22a5e4-2767-4a47-8c85-958730f188df" RefBaseSystemUnitPath="VDI_FPD_SystemUnitClassLib/FPD_Process">
       <Attribute Name="refObj" AttributeDataType="xs:IDREF" RefAttributeType="ObjectReferences@AutomationML_ObjectReferences_AttributeTypeLib/refAbstractObj" />
-      <InternalElement Name="Temperatursensor" ID="{8dbe3703-0485-b372-7a39-54e1342684af}" RefBaseSystemUnitPath="VDI_FPD_SystemUnitClassLib/FPD_TechnicalResource">
+      <InternalElement Name="Temperatursensor" ID="8dbe3703-0485-b372-7a39-54e1342684af" RefBaseSystemUnitPath="VDI_FPD_SystemUnitClassLib/FPD_TechnicalResource">
         <Attribute Name="Identification" AttributeDataType="xs:string" RefAttributeType="VDI_FPD_AttributeTypeLib/FPD_Identification">
           <Attribute Name="uniqueIdent" AttributeDataType="xs:string">
             <Value>8dbe3703-0485-b372-7a39-54e1342684af</Value>
@@ -911,7 +911,7 @@
           <Attribute Name="width" AttributeDataType="xs:double"><Value>150</Value></Attribute>
           <Attribute Name="height" AttributeDataType="xs:double"><Value>80</Value></Attribute>
         </Attribute>
-        <ExternalInterface Name="FPD_Usage" ID="{4b0e2849-5965-486e-9261-addb0c395fa1}" RefBaseClassPath="VDI_FPD_InterfaceClassLib/FPD_Usage">
+        <ExternalInterface Name="FPD_Usage" ID="4b0e2849-5965-486e-9261-addb0c395fa1" RefBaseClassPath="VDI_FPD_InterfaceClassLib/FPD_Usage">
           <Attribute Name="PortCoordinate" AttributeDataType="xs:string" RefAttributeType="OMG_DD@OMG_DD_AttributeTypeLib/DD_Point">
             <Attribute Name="x" AttributeDataType="xs:double"><Value>972.5</Value></Attribute>
             <Attribute Name="y" AttributeDataType="xs:double"><Value>175</Value></Attribute>
@@ -920,7 +920,7 @@
         <RoleRequirements RefBaseRoleClassPath="VDI_FPD_RoleClassLib/FPD_TechnicalResource" />
         <RoleRequirements RefBaseRoleClassPath="AutomationMLBaseLibrariesAMLEd22_11_0@AutomationMLBaseRoleClassLib/AutomationMLBaseRole/Resource" />
       </InternalElement>
-      <InternalElement Name="Abgekühltes Medium" ID="{8891b025-4d01-3179-be62-74c48ee6c819}" RefBaseSystemUnitPath="VDI_FPD_SystemUnitClassLib/FPD_Product">
+      <InternalElement Name="Abgekühltes Medium" ID="8891b025-4d01-3179-be62-74c48ee6c819" RefBaseSystemUnitPath="VDI_FPD_SystemUnitClassLib/FPD_Product">
         <Attribute Name="Identification" AttributeDataType="xs:string" RefAttributeType="VDI_FPD_AttributeTypeLib/FPD_Identification">
           <Attribute Name="uniqueIdent" AttributeDataType="xs:string">
             <Value>8891b025-4d01-3179-be62-74c48ee6c819</Value>
@@ -950,7 +950,7 @@
           <Attribute Name="height" AttributeDataType="xs:double"><Value>50</Value></Attribute>
         </Attribute>
         <Attribute Name="refObj" AttributeDataType="xs:IDREF" RefAttributeType="ObjectReferences@AutomationML_ObjectReferences_AttributeTypeLib/refBaseObj" />
-        <ExternalInterface Name="FPD_FlowIn" ID="{1e1ab774-94a4-46bc-9e22-adb3977e47e6}" RefBaseClassPath="VDI_FPD_InterfaceClassLib/FPD_FlowIn">
+        <ExternalInterface Name="FPD_FlowIn" ID="1e1ab774-94a4-46bc-9e22-adb3977e47e6" RefBaseClassPath="VDI_FPD_InterfaceClassLib/FPD_FlowIn">
           <Attribute Name="PortCoordinate" AttributeDataType="xs:string" RefAttributeType="OMG_DD@OMG_DD_AttributeTypeLib/DD_Point">
             <Attribute Name="x" AttributeDataType="xs:double"><Value>535</Value></Attribute>
             <Attribute Name="y" AttributeDataType="xs:double"><Value>305</Value></Attribute>
@@ -959,7 +959,7 @@
         <RoleRequirements RefBaseRoleClassPath="VDI_FPD_RoleClassLib/FPD_Product" />
         <RoleRequirements RefBaseRoleClassPath="AutomationMLBaseLibrariesAMLEd22_11_0@AutomationMLBaseRoleClassLib/AutomationMLBaseRole/Product" />
       </InternalElement>
-      <InternalElement Name="Erwärmtes Medium" ID="{0484884e-5dee-9bb0-043e-10c87ce2ea13}" RefBaseSystemUnitPath="VDI_FPD_SystemUnitClassLib/FPD_Product">
+      <InternalElement Name="Erwärmtes Medium" ID="0484884e-5dee-9bb0-043e-10c87ce2ea13" RefBaseSystemUnitPath="VDI_FPD_SystemUnitClassLib/FPD_Product">
         <Attribute Name="Identification" AttributeDataType="xs:string" RefAttributeType="VDI_FPD_AttributeTypeLib/FPD_Identification">
           <Attribute Name="uniqueIdent" AttributeDataType="xs:string">
             <Value>0484884e-5dee-9bb0-043e-10c87ce2ea13</Value>
@@ -989,7 +989,7 @@
           <Attribute Name="height" AttributeDataType="xs:double"><Value>50</Value></Attribute>
         </Attribute>
         <Attribute Name="refObj" AttributeDataType="xs:IDREF" RefAttributeType="ObjectReferences@AutomationML_ObjectReferences_AttributeTypeLib/refBaseObj" />
-        <ExternalInterface Name="FPD_FlowIn" ID="{995ff49c-1ab2-4546-b144-d11f2ba1e29e}" RefBaseClassPath="VDI_FPD_InterfaceClassLib/FPD_FlowIn">
+        <ExternalInterface Name="FPD_FlowIn" ID="995ff49c-1ab2-4546-b144-d11f2ba1e29e" RefBaseClassPath="VDI_FPD_InterfaceClassLib/FPD_FlowIn">
           <Attribute Name="PortCoordinate" AttributeDataType="xs:string" RefAttributeType="OMG_DD@OMG_DD_AttributeTypeLib/DD_Point">
             <Attribute Name="x" AttributeDataType="xs:double"><Value>745</Value></Attribute>
             <Attribute Name="y" AttributeDataType="xs:double"><Value>305</Value></Attribute>
@@ -998,7 +998,7 @@
         <RoleRequirements RefBaseRoleClassPath="VDI_FPD_RoleClassLib/FPD_Product" />
         <RoleRequirements RefBaseRoleClassPath="AutomationMLBaseLibrariesAMLEd22_11_0@AutomationMLBaseRoleClassLib/AutomationMLBaseRole/Product" />
       </InternalElement>
-      <InternalElement Name="Wärmeübertragen" ID="{ab7eea01-4aca-f679-ace3-4933ae99838a}" RefBaseSystemUnitPath="VDI_FPD_SystemUnitClassLib/FPD_ProcessOperator">
+      <InternalElement Name="Wärmeübertragen" ID="ab7eea01-4aca-f679-ace3-4933ae99838a" RefBaseSystemUnitPath="VDI_FPD_SystemUnitClassLib/FPD_ProcessOperator">
         <Attribute Name="Identification" AttributeDataType="xs:string" RefAttributeType="VDI_FPD_AttributeTypeLib/FPD_Identification">
           <Attribute Name="uniqueIdent" AttributeDataType="xs:string">
             <Value>ab7eea01-4aca-f679-ace3-4933ae99838a</Value>
@@ -1026,33 +1026,33 @@
           <Attribute Name="height" AttributeDataType="xs:double"><Value>80</Value></Attribute>
         </Attribute>
         <Attribute Name="refProcess" AttributeDataType="xs:IDREF" RefAttributeType="ObjectReferences@AutomationML_ObjectReferences_AttributeTypeLib/refDetailObj">
-          <Value>{154f3a52-e24f-4336-9ff5-1324032763f8}</Value>
+          <Value>154f3a52-e24f-4336-9ff5-1324032763f8</Value>
         </Attribute>
-        <ExternalInterface Name="FPD_FlowOut" ID="{97eb437d-e631-437f-ba6e-c7bc8651cda0}" RefBaseClassPath="VDI_FPD_InterfaceClassLib/FPD_FlowOut">
+        <ExternalInterface Name="FPD_FlowOut" ID="97eb437d-e631-437f-ba6e-c7bc8651cda0" RefBaseClassPath="VDI_FPD_InterfaceClassLib/FPD_FlowOut">
           <Attribute Name="PortCoordinate" AttributeDataType="xs:string" RefAttributeType="OMG_DD@OMG_DD_AttributeTypeLib/DD_Point">
             <Attribute Name="x" AttributeDataType="xs:double"><Value>640</Value></Attribute>
             <Attribute Name="y" AttributeDataType="xs:double"><Value>215</Value></Attribute>
           </Attribute><Attribute Name="Waypoint_1" AttributeDataType="xs:string" RefAttributeType="OMG_DD@OMG_DD_AttributeTypeLib/DD_Waypoint"><Attribute Name="position" AttributeDataType="xs:string" RefAttributeType="OMG_DD@OMG_DD_AttributeTypeLib/DD_Point"><Attribute Name="x" AttributeDataType="xs:double"><Value>640</Value></Attribute><Attribute Name="y" AttributeDataType="xs:double"><Value>245</Value></Attribute></Attribute></Attribute><Attribute Name="Waypoint_2" AttributeDataType="xs:string" RefAttributeType="OMG_DD@OMG_DD_AttributeTypeLib/DD_Waypoint"><Attribute Name="position" AttributeDataType="xs:string" RefAttributeType="OMG_DD@OMG_DD_AttributeTypeLib/DD_Point"><Attribute Name="x" AttributeDataType="xs:double"><Value>745</Value></Attribute><Attribute Name="y" AttributeDataType="xs:double"><Value>245</Value></Attribute></Attribute></Attribute>
         </ExternalInterface>
-        <ExternalInterface Name="FPD_FlowOut_2" ID="{ba296e91-3594-47c1-a495-88473977597e}" RefBaseClassPath="VDI_FPD_InterfaceClassLib/FPD_FlowOut">
+        <ExternalInterface Name="FPD_FlowOut_2" ID="ba296e91-3594-47c1-a495-88473977597e" RefBaseClassPath="VDI_FPD_InterfaceClassLib/FPD_FlowOut">
           <Attribute Name="PortCoordinate" AttributeDataType="xs:string" RefAttributeType="OMG_DD@OMG_DD_AttributeTypeLib/DD_Point">
             <Attribute Name="x" AttributeDataType="xs:double"><Value>640</Value></Attribute>
             <Attribute Name="y" AttributeDataType="xs:double"><Value>215</Value></Attribute>
           </Attribute><Attribute Name="Waypoint_1" AttributeDataType="xs:string" RefAttributeType="OMG_DD@OMG_DD_AttributeTypeLib/DD_Waypoint"><Attribute Name="position" AttributeDataType="xs:string" RefAttributeType="OMG_DD@OMG_DD_AttributeTypeLib/DD_Point"><Attribute Name="x" AttributeDataType="xs:double"><Value>640</Value></Attribute><Attribute Name="y" AttributeDataType="xs:double"><Value>245</Value></Attribute></Attribute></Attribute><Attribute Name="Waypoint_2" AttributeDataType="xs:string" RefAttributeType="OMG_DD@OMG_DD_AttributeTypeLib/DD_Waypoint"><Attribute Name="position" AttributeDataType="xs:string" RefAttributeType="OMG_DD@OMG_DD_AttributeTypeLib/DD_Point"><Attribute Name="x" AttributeDataType="xs:double"><Value>535</Value></Attribute><Attribute Name="y" AttributeDataType="xs:double"><Value>245</Value></Attribute></Attribute></Attribute>
         </ExternalInterface>
-        <ExternalInterface Name="FPD_Usage" ID="{7a2dfff2-b813-4451-b525-be3ecda8c810}" RefBaseClassPath="VDI_FPD_InterfaceClassLib/FPD_Usage">
+        <ExternalInterface Name="FPD_Usage" ID="7a2dfff2-b813-4451-b525-be3ecda8c810" RefBaseClassPath="VDI_FPD_InterfaceClassLib/FPD_Usage">
           <Attribute Name="PortCoordinate" AttributeDataType="xs:string" RefAttributeType="OMG_DD@OMG_DD_AttributeTypeLib/DD_Point">
             <Attribute Name="x" AttributeDataType="xs:double"><Value>715</Value></Attribute>
             <Attribute Name="y" AttributeDataType="xs:double"><Value>175</Value></Attribute>
           </Attribute>
         </ExternalInterface>
-        <ExternalInterface Name="FPD_FlowIn" ID="{371234a2-149d-4500-82b1-3bb293241902}" RefBaseClassPath="VDI_FPD_InterfaceClassLib/FPD_FlowIn">
+        <ExternalInterface Name="FPD_FlowIn" ID="371234a2-149d-4500-82b1-3bb293241902" RefBaseClassPath="VDI_FPD_InterfaceClassLib/FPD_FlowIn">
           <Attribute Name="PortCoordinate" AttributeDataType="xs:string" RefAttributeType="OMG_DD@OMG_DD_AttributeTypeLib/DD_Point">
             <Attribute Name="x" AttributeDataType="xs:double"><Value>640</Value></Attribute>
             <Attribute Name="y" AttributeDataType="xs:double"><Value>135</Value></Attribute>
           </Attribute>
         </ExternalInterface>
-        <ExternalInterface Name="FPD_FlowIn_2" ID="{e41d636c-f414-49fc-8d1a-7675cb8afebf}" RefBaseClassPath="VDI_FPD_InterfaceClassLib/FPD_FlowIn">
+        <ExternalInterface Name="FPD_FlowIn_2" ID="e41d636c-f414-49fc-8d1a-7675cb8afebf" RefBaseClassPath="VDI_FPD_InterfaceClassLib/FPD_FlowIn">
           <Attribute Name="PortCoordinate" AttributeDataType="xs:string" RefAttributeType="OMG_DD@OMG_DD_AttributeTypeLib/DD_Point">
             <Attribute Name="x" AttributeDataType="xs:double"><Value>640</Value></Attribute>
             <Attribute Name="y" AttributeDataType="xs:double"><Value>135</Value></Attribute>
@@ -1061,7 +1061,7 @@
         <RoleRequirements RefBaseRoleClassPath="VDI_FPD_RoleClassLib/FPD_ProcessOperator" />
         <RoleRequirements RefBaseRoleClassPath="AutomationMLBaseLibrariesAMLEd22_11_0@AutomationMLBaseRoleClassLib/AutomationMLBaseRole/Process" />
       </InternalElement>
-      <InternalElement Name="Kaltes Medium" ID="{6a4e4dc8-adc7-3c6e-4e01-95c95e9571d5}" RefBaseSystemUnitPath="VDI_FPD_SystemUnitClassLib/FPD_Product">
+      <InternalElement Name="Kaltes Medium" ID="6a4e4dc8-adc7-3c6e-4e01-95c95e9571d5" RefBaseSystemUnitPath="VDI_FPD_SystemUnitClassLib/FPD_Product">
         <Attribute Name="Identification" AttributeDataType="xs:string" RefAttributeType="VDI_FPD_AttributeTypeLib/FPD_Identification">
           <Attribute Name="uniqueIdent" AttributeDataType="xs:string">
             <Value>6a4e4dc8-adc7-3c6e-4e01-95c95e9571d5</Value>
@@ -1089,7 +1089,7 @@
           <Attribute Name="height" AttributeDataType="xs:double"><Value>50</Value></Attribute>
         </Attribute>
         <Attribute Name="refObj" AttributeDataType="xs:IDREF" RefAttributeType="ObjectReferences@AutomationML_ObjectReferences_AttributeTypeLib/refBaseObj" />
-        <ExternalInterface Name="FPD_FlowOut" ID="{1ebbd4b7-6982-44d8-80f0-f8599d6335d3}" RefBaseClassPath="VDI_FPD_InterfaceClassLib/FPD_FlowOut">
+        <ExternalInterface Name="FPD_FlowOut" ID="1ebbd4b7-6982-44d8-80f0-f8599d6335d3" RefBaseClassPath="VDI_FPD_InterfaceClassLib/FPD_FlowOut">
           <Attribute Name="PortCoordinate" AttributeDataType="xs:string" RefAttributeType="OMG_DD@OMG_DD_AttributeTypeLib/DD_Point">
             <Attribute Name="x" AttributeDataType="xs:double"><Value>535</Value></Attribute>
             <Attribute Name="y" AttributeDataType="xs:double"><Value>75</Value></Attribute>
@@ -1098,7 +1098,7 @@
         <RoleRequirements RefBaseRoleClassPath="VDI_FPD_RoleClassLib/FPD_Product" />
         <RoleRequirements RefBaseRoleClassPath="AutomationMLBaseLibrariesAMLEd22_11_0@AutomationMLBaseRoleClassLib/AutomationMLBaseRole/Product" />
       </InternalElement>
-      <InternalElement Name="Heißes Medium" ID="{dd4eb84c-c312-509d-25a0-10a5872a370e}" RefBaseSystemUnitPath="VDI_FPD_SystemUnitClassLib/FPD_Product">
+      <InternalElement Name="Heißes Medium" ID="dd4eb84c-c312-509d-25a0-10a5872a370e" RefBaseSystemUnitPath="VDI_FPD_SystemUnitClassLib/FPD_Product">
         <Attribute Name="Identification" AttributeDataType="xs:string" RefAttributeType="VDI_FPD_AttributeTypeLib/FPD_Identification">
           <Attribute Name="uniqueIdent" AttributeDataType="xs:string">
             <Value>dd4eb84c-c312-509d-25a0-10a5872a370e</Value>
@@ -1126,7 +1126,7 @@
           <Attribute Name="height" AttributeDataType="xs:double"><Value>50</Value></Attribute>
         </Attribute>
         <Attribute Name="refObj" AttributeDataType="xs:IDREF" RefAttributeType="ObjectReferences@AutomationML_ObjectReferences_AttributeTypeLib/refBaseObj" />
-        <ExternalInterface Name="FPD_FlowOut" ID="{81d7a8ea-6354-463c-bbb7-0db9fb7026e5}" RefBaseClassPath="VDI_FPD_InterfaceClassLib/FPD_FlowOut">
+        <ExternalInterface Name="FPD_FlowOut" ID="81d7a8ea-6354-463c-bbb7-0db9fb7026e5" RefBaseClassPath="VDI_FPD_InterfaceClassLib/FPD_FlowOut">
           <Attribute Name="PortCoordinate" AttributeDataType="xs:string" RefAttributeType="OMG_DD@OMG_DD_AttributeTypeLib/DD_Point">
             <Attribute Name="x" AttributeDataType="xs:double"><Value>745</Value></Attribute>
             <Attribute Name="y" AttributeDataType="xs:double"><Value>75</Value></Attribute>
@@ -1135,7 +1135,7 @@
         <RoleRequirements RefBaseRoleClassPath="VDI_FPD_RoleClassLib/FPD_Product" />
         <RoleRequirements RefBaseRoleClassPath="AutomationMLBaseLibrariesAMLEd22_11_0@AutomationMLBaseRoleClassLib/AutomationMLBaseRole/Product" />
       </InternalElement>
-      <InternalElement Name="Wärmetauschen" ID="{54f458ab-a379-eadc-3a56-01e8bfb9858a}" RefBaseSystemUnitPath="VDI_FPD_SystemUnitClassLib/FPD_SystemLimit">
+      <InternalElement Name="Wärmetauschen" ID="54f458ab-a379-eadc-3a56-01e8bfb9858a" RefBaseSystemUnitPath="VDI_FPD_SystemUnitClassLib/FPD_SystemLimit">
         <Attribute Name="Identification" AttributeDataType="xs:string" RefAttributeType="VDI_FPD_AttributeTypeLib/FPD_Identification">
           <Attribute Name="uniqueIdent" AttributeDataType="xs:string" />
           <Attribute Name="longName" AttributeDataType="xs:string" />
@@ -1155,11 +1155,11 @@
         </Attribute>
         <RoleRequirements RefBaseRoleClassPath="VDI_FPD_RoleClassLib/FPD_SystemLimit" />
       </InternalElement>
-      <InternalLink RefPartnerSideA="{81d7a8ea-6354-463c-bbb7-0db9fb7026e5}" RefPartnerSideB="{371234a2-149d-4500-82b1-3bb293241902}" Name="HeißesMedium_to_Wärmeübertragen" ID="{7e259e25-8ab3-5cdb-33c9-767a262301b7}" />
-      <InternalLink RefPartnerSideA="{1ebbd4b7-6982-44d8-80f0-f8599d6335d3}" RefPartnerSideB="{e41d636c-f414-49fc-8d1a-7675cb8afebf}" Name="KaltesMedium_to_Wärmeübertragen" ID="{54e5c6b6-d465-13c8-ad8c-9f83697bf295}" />
-      <InternalLink RefPartnerSideA="{97eb437d-e631-437f-ba6e-c7bc8651cda0}" RefPartnerSideB="{995ff49c-1ab2-4546-b144-d11f2ba1e29e}" Name="Wärmeübertragen_to_ErwärmtesMedium" ID="{6cba2962-26af-06cf-b70d-b59729a7a4cb}" />
-      <InternalLink RefPartnerSideA="{ba296e91-3594-47c1-a495-88473977597e}" RefPartnerSideB="{1e1ab774-94a4-46bc-9e22-adb3977e47e6}" Name="Wärmeübertragen_to_AbgekühltesMedium" ID="{d5fd16c3-3c0c-0a69-c135-2c9b5da70174}" />
-      <InternalLink RefPartnerSideA="{7a2dfff2-b813-4451-b525-be3ecda8c810}" RefPartnerSideB="{4b0e2849-5965-486e-9261-addb0c395fa1}" Name="Wärmeübertragen_uses_Temperatursensor" ID="{5eccd209-b2a3-ad7b-5b1e-0ab67efbd7de}" />
+      <InternalLink RefPartnerSideA="81d7a8ea-6354-463c-bbb7-0db9fb7026e5" RefPartnerSideB="371234a2-149d-4500-82b1-3bb293241902" Name="HeißesMedium_to_Wärmeübertragen" ID="7e259e25-8ab3-5cdb-33c9-767a262301b7" />
+      <InternalLink RefPartnerSideA="1ebbd4b7-6982-44d8-80f0-f8599d6335d3" RefPartnerSideB="e41d636c-f414-49fc-8d1a-7675cb8afebf" Name="KaltesMedium_to_Wärmeübertragen" ID="54e5c6b6-d465-13c8-ad8c-9f83697bf295" />
+      <InternalLink RefPartnerSideA="97eb437d-e631-437f-ba6e-c7bc8651cda0" RefPartnerSideB="995ff49c-1ab2-4546-b144-d11f2ba1e29e" Name="Wärmeübertragen_to_ErwärmtesMedium" ID="6cba2962-26af-06cf-b70d-b59729a7a4cb" />
+      <InternalLink RefPartnerSideA="ba296e91-3594-47c1-a495-88473977597e" RefPartnerSideB="1e1ab774-94a4-46bc-9e22-adb3977e47e6" Name="Wärmeübertragen_to_AbgekühltesMedium" ID="d5fd16c3-3c0c-0a69-c135-2c9b5da70174" />
+      <InternalLink RefPartnerSideA="7a2dfff2-b813-4451-b525-be3ecda8c810" RefPartnerSideB="4b0e2849-5965-486e-9261-addb0c395fa1" Name="Wärmeübertragen_uses_Temperatursensor" ID="5eccd209-b2a3-ad7b-5b1e-0ab67efbd7de" />
       <RoleRequirements RefBaseRoleClassPath="VDI_FPD_RoleClassLib/FPD_Process" />
       <RoleRequirements RefBaseRoleClassPath="AutomationMLBaseLibrariesAMLEd22_11_0@AutomationMLBaseRoleClassLib/AutomationMLBaseRole/Structure" />
     </InternalElement>

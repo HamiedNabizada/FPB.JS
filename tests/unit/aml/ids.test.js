@@ -18,7 +18,7 @@ describe('ids of the mapper port', () => {
   /** new Guid(byte[]).ToString("B") of .NET, checked with dotnet: bytes 00..0f */
   it('formats bytes as new Guid(bytes) does in .NET (first three fields little endian)', () => {
     const bytes = Uint8Array.from({ length: 16 }, (_, i) => i);
-    expect(dotNetGuidFromBytes(bytes)).toBe('{03020100-0504-0706-0809-0a0b0c0d0e0f}');
+    expect(dotNetGuidFromBytes(bytes)).toBe('03020100-0504-0706-0809-0a0b0c0d0e0f');
   });
 
   /** Values of the C# mapper, called by reflection in tools/aml-oracle */

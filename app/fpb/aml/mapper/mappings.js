@@ -118,3 +118,17 @@ export const AmlBase = Object.freeze({
   Process: BASE_ALIAS + '@AutomationMLBaseRoleClassLib/AutomationMLBaseRole/Process',
   Resource: BASE_ALIAS + '@AutomationMLBaseRoleClassLib/AutomationMLBaseRole/Resource'
 });
+
+// The share of the AutomationML e.V. that the AutomationML Editor resolves;
+// the OMG library is ours and served next to the FPD library
+const AML_SHARE = 'https://9t4kqL7NX8JsW6o@automationml.ovgu.de/public.php/webdav/';
+
+/**
+ * LibraryLocations.Default: where the three libraries can be fetched, written
+ * as the Path of the ExternalReferences (the aliases stay)
+ */
+export const DefaultLibraryLocations = Object.freeze({
+  amlBase: AML_SHARE + AmlBase.Path,
+  objectReferences: AML_SHARE + ObjectReferencesLibrary.FileName,
+  diagramInterchange: 'https://aml.fpbjs.net/' + DiagramInterchangeNames.FileName
+});
