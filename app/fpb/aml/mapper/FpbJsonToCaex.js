@@ -54,9 +54,10 @@ export function convertFpbJsonToCaex(json, options = null) {
 /**
  * CreateEmptyFpdInstanceHierarchy: a new, empty FPD InstanceHierarchy in an
  * existing document (one FPD_Process with one FPD_SystemLimit), returned so
- * the caller can open it in the editor and fill it from the palette.
+ * the caller can open it in the editor and fill it from the palette. The
+ * options say where the libraries are, as for convertFpbJsonToCaex.
  */
-export function createEmptyFpdInstanceHierarchy(doc, ihName, processName = 'NewProcess') {
+export function createEmptyFpdInstanceHierarchy(doc, ihName, processName = 'NewProcess', options = null) {
   if (doc == null) {
     throw new ArgumentNullException('doc');
   }
@@ -67,7 +68,7 @@ export function createEmptyFpdInstanceHierarchy(doc, ihName, processName = 'NewP
     processName = 'NewProcess';
   }
 
-  ensureLibraries(doc.caexFile);
+  ensureLibraries(doc.caexFile, options);
 
   const ih = doc.caexFile.instanceHierarchy.append(ihName);
 

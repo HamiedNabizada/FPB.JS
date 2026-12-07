@@ -5,6 +5,7 @@ import path from 'path';
 import { CAEXDocument } from 'amlengine-js';
 
 import { ensureLibraries } from '../../../app/fpb/aml/mapper/libraries.js';
+import { createEmptyFpdInstanceHierarchy } from '../../../app/fpb/aml/mapper/FpbJsonToCaex.js';
 import { buildDiagramInterchangeDocument } from '../../../app/fpb/aml/mapper/diagramInterchange.js';
 import { fixedEnvironment } from '../../../app/fpb/aml/mapper/environment.js';
 import { maskRandomGuids } from './oracleMask.js';
@@ -49,6 +50,13 @@ describe('FPD libraries of the mapper port', () => {
     const paths = [...doc.caexFile.externalReference].map((er) => er.path);
     expect(paths[0]).toBe('libs/base.aml');
     expect(paths[2]).toBe('https://aml.fpbjs.net/OMG_DD_AttributeTypeLib_v0.1.aml');
+  });
+
+  it('are referenced at the locations of the options in a new empty hierarchy, as in C#', () => {
+    const doc = CAEXDocument.new_CAEXDocument();
+    createEmptyFpdInstanceHierarchy(doc, 'IH', 'P', { libraries: { amlBase: 'libs/base.aml' } });
+    const paths = [...doc.caexFile.externalReference].map((er) => er.path);
+    expect(paths[0]).toBe('libs/base.aml');
   });
 
   it('adds nothing to a document that has them', () => {
