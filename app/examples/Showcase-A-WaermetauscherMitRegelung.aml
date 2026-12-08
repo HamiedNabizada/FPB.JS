@@ -1166,7 +1166,7 @@
   </InstanceHierarchy>
   <InstanceHierarchy Name="Plant_Control_Signals">
     <Version>1.0.0</Version>
-    <InternalElement Name="PIC_4711" ID="29f340d9-58c6-4579-9450-6e973ed46abf" RefBaseSystemUnitPath="">
+    <InternalElement Name="PIC_4711" ID="29f340d9-58c6-4579-9450-6e973ed46abf">
       <ExternalInterface Name="PV_Signal" ID="42544f7a-968a-4fa5-8dd1-15ba72485d44" />
     </InternalElement>
     <InternalElement Name="TT_8042" ID="44f3ca73-b9c4-40ac-ae5a-52e6ac37039f">
