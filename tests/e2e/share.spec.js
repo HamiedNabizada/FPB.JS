@@ -38,10 +38,15 @@ async function linkFromDialog(page, { layout = true } = {}) {
   await page.evaluate(() => window.fpbjs.get('fpbFiles').export());
   await page.locator(`${DIALOG} #exportFormat-link`).check();
   const layoutBox = page.locator(`${DIALOG} #exportLayout`);
-  if ((await layoutBox.isChecked()) !== layout) {
-    await layoutBox.setChecked(layout);
-  }
   const field = page.locator(`${DIALOG} textarea.fpb-share-link`);
+  if ((await layoutBox.isChecked()) !== layout) {
+    // the dialog packs the link again after the next frame: until then the
+    // field still holds the link of the other choice, which also has #m=1
+    await expect(field).toHaveValue(/#m=1/);
+    const before = await field.inputValue();
+    await layoutBox.setChecked(layout);
+    await expect(field).not.toHaveValue(before);
+  }
   await expect(field).toHaveValue(/#m=1/);
   return field.inputValue();
 }
